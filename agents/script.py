@@ -20,17 +20,31 @@ Rules:
 Reply in JSON."""
 
 
+def count_words(segments: list[dict]) -> int:
+    return sum(len(seg["text"].split()) for seg in segments)
+
+
+def trim_to_length(segments: list[dict], max_words: int) -> list[dict]:
+    """Drop middle segments (never the hook or the looping last line) until the narration fits."""
+    segments = list(segments)
+    while count_words(segments) > max_words and len(segments) > 4:
+        del segments[-2]  # the line before the ending: usually the least essential fact
+    return segments
+
+
 def run(cfg: dict, state: dict, run_dir) -> dict:
     s = cfg.get("script", {})
     target = s.get("target_words", 75)
     lo, hi = int(target * 0.75), int(target * 1.25)
+    lines = max(6, round(target / 8))  # models follow "N short lines" far better than a word count
     research = state["research"]
     facts = "\n".join(f"- {f['fact']}" for f in research["facts"])
     user = (
         f"Topic: {state['trend']['topic']}\nAngle: {research.get('angle', '')}\n"
         f"Most surprising fact: {research['best_hook_fact']}\nFacts:\n{facts}\n\n"
-        f"Language: {s.get('language', 'English')}. Total narration: about {target} words.\n"
-        "Split the narration into 8-14 segments (one short sentence each). For each segment give:\n"
+        f"Language: {s.get('language', 'English')}. Write EXACTLY {lines} segments, each ONE short spoken "
+        f"sentence of 6 to 10 words (about {target} words in total).\n"
+        "For each segment give:\n"
         "- search_terms: 1-2 short ENGLISH stock-footage search terms showing generic visuals "
         "(e.g. 'ocean waves', 'city night'), never people's names or brands;\n"
         "- scene: ONE English sentence describing a 3D animated shot that illustrates the line, built to stop "
@@ -49,18 +63,26 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         '"segments": [{"text": "...", "search_terms": ["..."], "scene": "..."}], '
         '"description": "...", "tags": ["..."]}'
     )
-    feedback = ""
-    for _ in range(3):
+    feedback, best = "", None
+    for _ in range(4):
         out = ask_llm_json(cfg, SYSTEM, user + feedback, ["title", "segments", "description", "chosen_hook"])
-        segments = [seg for seg in out["segments"] if seg.get("text", "").strip()]
-        script = " ".join(seg["text"].strip() for seg in segments)
-        words = len(script.split())
-        if lo <= words <= hi and segments:
+        out["segments"] = [seg for seg in out["segments"] if seg.get("text", "").strip()]
+        words = count_words(out["segments"])
+        if best is None or abs(words - target) < abs(count_words(best["segments"]) - target):
+            best = out
+        if lo <= words <= hi:
             break
-        feedback = f"\n\nYour last narration had {words} words. It MUST be between {lo} and {hi} words."
+        feedback = (f"\n\nYour last answer had {len(out['segments'])} segments and {words} words. "
+                    f"Write exactly {lines} segments of 6 to 10 words each.")
         log("script", f"Narration was {words} words; asking for a rewrite.")
-    else:
-        raise RuntimeError(f"Could not get a script between {lo} and {hi} words.")
+    out = best
+    segments = trim_to_length(out["segments"], hi)
+    words = count_words(segments)
+    if words < lo * 0.8 or len(segments) < 3:
+        raise RuntimeError(f"Script too short ({words} words) even after retries.")
+    if words != count_words(out["segments"]):
+        log("script", f"Trimmed the best draft to {words} words (kept the hook and the ending).")
+    script = " ".join(seg["text"].strip() for seg in segments)
     out["segments"] = segments
     out["script"] = script
     out["title"] = out["title"].strip()[:90]

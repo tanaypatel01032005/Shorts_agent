@@ -321,3 +321,21 @@ def test_publish_only_uploads_after_yes(cfg, monkeypatch, tmp_path):
     assert "Stock footage from Pixabay." in with_stock["snippet"]["description"]
     assert body["snippet"]["title"] == "Octopuses #Shorts"
     assert body["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False}
+
+
+def test_script_never_fails_on_a_too_long_draft_and_keeps_hook_and_ending(cfg, tmp_path):
+    # today's real failure: the model kept writing ~120-140 words for a 75-word target
+    cfg["script"] = {"target_words": 75}
+    state = {"trend": {"topic": "Octopus"}, "research": {"facts": [{"fact": "f"}], "best_hook_fact": "h", "sources": []}}
+    out = script.run(cfg, state, tmp_path)
+    words = len(out["script"].split())
+    assert 56 <= words <= 93
+    assert out["segments"][0]["text"].startswith("An octopus has three hearts")  # hook kept
+    assert out["segments"][-1]["text"].startswith("Which octopus fact surprised you most")  # loop ending kept
+    assert fake_ollama.State.script_calls >= 4  # kept retrying, then trimmed the best draft instead of failing
+
+
+def test_trim_drops_middle_lines_only():
+    segs = [{"text": w} for w in ["hook a b", "m1 a b", "m2 a b", "m3 a b", "m4 a b", "end a b"]]
+    out = script.trim_to_length(segs, 12)
+    assert [s["text"] for s in out] == ["hook a b", "m1 a b", "m2 a b", "end a b"]
