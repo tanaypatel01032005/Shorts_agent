@@ -45,14 +45,25 @@ def background(cmd: list[str], log_name: str, cwd=None, env=None):
     return subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **(env or {})}, stdout=log, stderr=subprocess.STDOUT)
 
 
+def is_up(url: str) -> bool:
+    try:
+        urllib.request.urlopen(url, timeout=3)
+        return True
+    except Exception:
+        return False
+
+
 def setup(cfg: dict):
+    """Safe to run twice in the same session: each step is skipped if it is already done."""
     missing = [tool for tool in ("ffmpeg", "zstd") if not shutil.which(tool)]  # Ollama's installer needs zstd
     if missing:
         sh(f"apt-get -qq update && apt-get -qq install -y {' '.join(missing)}")
 
     # Local LLM
-    sh("curl -fsSL https://ollama.com/install.sh | sh")
-    background(["ollama", "serve"], "ollama.log", env={"OLLAMA_MODELS": str(TMP / "ollama")})
+    if not shutil.which("ollama"):
+        sh("curl -fsSL https://ollama.com/install.sh | sh")
+    if not is_up("http://127.0.0.1:11434"):
+        background(["ollama", "serve"], "ollama.log", env={"OLLAMA_MODELS": str(TMP / "ollama")})
     wait_for("http://127.0.0.1:11434")
     sh(f"ollama pull {cfg['llm']['model']}")
 
@@ -61,11 +72,15 @@ def setup(cfg: dict):
 
     # MoneyPrinterTurbo render server
     mpt = TMP / "mpt"
-    sh(f"git clone -q {MPT_REPO} {mpt} && git -C {mpt} checkout -q {MPT_COMMIT}")
+    if not (mpt / ".git").exists():
+        shutil.rmtree(mpt, ignore_errors=True)
+        sh(f"git clone -q {MPT_REPO} {mpt}")
+    sh(f"git -C {mpt} checkout -q {MPT_COMMIT}")
     sh("pip install -q uv && uv sync --frozen", cwd=mpt)
     config = (mpt / "config.example.toml").read_text().replace('listen_host = "0.0.0.0"', 'listen_host = "127.0.0.1"')
     (mpt / "config.toml").write_text(config)
-    background(["uv", "run", "python", "main.py"], "mpt.log", cwd=mpt)
+    if not is_up("http://127.0.0.1:8080/docs"):
+        background(["uv", "run", "python", "main.py"], "mpt.log", cwd=mpt)
     wait_for("http://127.0.0.1:8080/docs")
 
 
