@@ -117,6 +117,9 @@ kaggle_user = ""
 # Your GitHub repo as "username/repo-name", e.g. "tanay010305/shorts-agent". Used to open the right page
 # when you renew the YouTube login.
 github_repo = ""
+# false: you start each video yourself ("Make today's Short.bat" + Run in Kaggle).
+# true: the nightly GitHub schedule starts it and failed runs are restarted automatically.
+auto_retry = false
 
 [telegram]
 # Your approval buttons arrive here. In Telegram, message @BotFather, send /newbot, follow the steps,

@@ -13,6 +13,14 @@ Eight agents run one after another. Each saves its work to `runs/<id>/<agent>.js
 | 7 | **compile** | Has MoneyPrinterTurbo add the voiceover, subtitles and music and render 1080×1920, shows captions **word by word with a pop animation**, burns the hook in as big text for the first 3 s (for viewers on mute), then checks size, length and audio | [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) (MIT), FFmpeg |
 | 8 | **publish** | Sends the video to your **Telegram** with ✅ Upload / ❌ Skip buttons, and uploads to YouTube only when you tap ✅ | Telegram Bot API, YouTube Data API |
 
+## Making a video (manual start)
+Kaggle kept free *background* runs queued for hours, while the notebook editor gets a GPU straight away. So you start each video yourself:
+1. Double-click **`Make today's Short.bat`** in `D:\shorts-agent` (tip: right-click it → **Send to → Desktop (create shortcut)**). It uploads the latest code, settings and topic history, then opens the Kaggle notebook.
+2. In Kaggle: right panel → **Session options → Accelerator = GPU T4 x2**, then click **Run All**. Keep the tab open.
+3. About 2–3 hours later the video arrives in Telegram. Tap ✅ Upload or ❌ Skip; the hourly GitHub check uploads it.
+
+If it fails, the bot sends the exact error. Forward it to Claude. (To go back to fully automatic nightly runs, see the comment at the top of `.github/workflows/daily.yml` and set `auto_retry = true` in config.toml.)
+
 ## How the daily run works (you only tap a button)
 
 ```

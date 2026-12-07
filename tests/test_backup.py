@@ -9,7 +9,7 @@ import pytest
 from agents import animate, common
 from cloud import approve_cloud, kaggle_job, watchdog
 
-CFG = {"cloud": {"kaggle_user": "alice", "github_repo": "alice/Shorts_agent"},
+CFG = {"cloud": {"kaggle_user": "alice", "github_repo": "alice/Shorts_agent", "auto_retry": True},
        "telegram": {"bot_token": "T", "chat_id": "1"}}
 
 
@@ -177,3 +177,62 @@ def test_failure_message_includes_the_error_lines(monkeypatch):
     assert lines[-2] == "[trend] FAILED: LLM did not return valid JSON" and "[trend] starting" in lines
     text = kaggle_job.failure_text(CFG, {"attempt": 1, "pipeline_exit_code": 1, "last_lines": lines})
     assert "FAILED: LLM did not return valid JSON" in text and len(text) < 4096
+
+
+def test_manual_mode_watchdog_does_nothing_and_message_says_what_to_do(monkeypatch):
+    manual = {**CFG, "cloud": {**CFG["cloud"], "auto_retry": False}}
+    calls = []
+    monkeypatch.setattr(watchdog, "load_config", lambda: manual)
+    monkeypatch.setattr(watchdog, "kernel_state", lambda user: calls.append(user) or "COMPLETE")
+    watchdog.main()
+    assert calls == []  # didn't even look at Kaggle
+    text = kaggle_job.failure_text(manual, {"attempt": 1, "error": "boom"})
+    assert "Make today's Short.bat" in text and "restarted automatically" not in text
+
+
+def test_boot_prefers_freshly_downloaded_bundle(tmp_path, monkeypatch):
+    from cloud import kaggle_boot
+    def make_bundle(where, marker):
+        src = tmp_path / f"src-{marker}"
+        (src / "cloud").mkdir(parents=True)
+        (src / "run.py").write_text(marker)
+        (src / "cloud" / "kaggle_job.py").write_text(
+            "from pathlib import Path; import os; Path(os.environ['OUT']).write_text(Path(os.environ['SHORTS_APP_DIR'], 'run.py').read_text())")
+        (src / "kaggle.json").write_text('{"username": "alice", "key": "k"}')
+        where.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(where / "bundle.tar.gz", "w:gz") as tar:
+            for f in src.rglob("*"):
+                tar.add(f, arcname=str(f.relative_to(src)), recursive=False)
+    mounted = tmp_path / "input" / "shorts-agent-bundle"
+    make_bundle(mounted, "old")
+    monkeypatch.setattr(kaggle_boot, "FRESH", tmp_path / "fresh")
+    monkeypatch.setattr(kaggle_boot, "APP_SRC", tmp_path / "app")
+    monkeypatch.setattr(kaggle_boot.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    real_rglob = kaggle_boot.Path.rglob
+    monkeypatch.setattr(kaggle_boot.Path, "rglob",
+                        lambda self, pat: real_rglob(tmp_path / "input" if str(self) == "/kaggle/input" else self, pat))
+
+    def fake_run(cmd, **kw):
+        if "download" in cmd:
+            make_bundle(tmp_path / "fresh", "new")
+        return subprocess.CompletedProcess(cmd, 0)
+    monkeypatch.setattr(kaggle_boot.subprocess, "run", fake_run)
+    monkeypatch.setenv("OUT", str(tmp_path / "out.txt"))
+    kaggle_boot.main()
+    assert (tmp_path / "out.txt").read_text() == "new"  # ran the job from the latest upload
+
+
+def test_launch_upload_only_does_not_push_the_notebook(tmp_path, monkeypatch):
+    from cloud import launch
+    root = tmp_path / "repo"
+    (root / "agents").mkdir(parents=True)
+    (root / "cloud").mkdir()
+    for f in ("run.py", "requirements.txt"):
+        (root / f).write_text("x")
+    (root / "config.toml").write_text('[cloud]\nkaggle_user = "alice"\n')
+    monkeypatch.setattr(launch, "ROOT", root)
+    calls = []
+    monkeypatch.setattr(launch, "kaggle", lambda *a, **k: calls.append(" ".join(a[:2])) or
+                        subprocess.CompletedProcess(a, 0, "status: ready", ""))
+    launch.main(run=False)
+    assert "datasets version" in calls and "kernels push" not in calls

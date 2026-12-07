@@ -102,6 +102,10 @@ def failure_text(cfg: dict, status: dict) -> str:
     if status.get("last_lines"):
         reason += "\n\nLast lines:\n" + "\n".join(status["last_lines"])
     attempt = status.get("attempt", 1)
+    if not cfg.get("cloud", {}).get("auto_retry", False):
+        return (f"⚠️ The Short failed: {reason}\n\n"
+                "Forward this message to Claude to get it fixed, then double-click \"Make today's Short.bat\" "
+                "and press Run in Kaggle again.")
     if PLATFORM == "kaggle" and attempt < MAX_ATTEMPTS:
         return (f"⚠️ Tonight's Short failed (attempt {attempt} of {MAX_ATTEMPTS}): {reason}\n"
                 "🔁 It will be restarted automatically within the hour.")
@@ -152,6 +156,9 @@ def share_run(cfg: dict, run: Path):
     folder = TMP / "share"
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(run, folder / run.name)
+    history = APP / "data" / "history.json"
+    if history.exists():  # editor sessions keep no files, so the topic history lives here too
+        shutil.copy(history, folder / "history.json")
     (folder / "dataset-metadata.json").write_text(json.dumps(
         {"title": RUNS_DATASET, "id": f"{user}/{RUNS_DATASET}", "licenses": [{"name": "other"}]}))
     version = subprocess.run(["kaggle", "datasets", "version", "-p", str(folder), "-m", run.name, "-r", "tar"])

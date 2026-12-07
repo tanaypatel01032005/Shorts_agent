@@ -15,6 +15,7 @@ def test_launch_bundles_code_config_history_and_pushes_gpu_kernel(tmp_path, monk
     (root / "agents" / "__pycache__").mkdir()
     (root / "cloud").mkdir()
     (root / "cloud" / "kaggle_job.py").write_text("print('job')")
+    (root / "cloud" / "kaggle_boot.py").write_text("print('boot')")
     for f in ("run.py", "requirements.txt"):
         (root / f).write_text("x")
     (root / "config.toml").write_text('[cloud]\nkaggle_user = "alice"\n')
@@ -42,7 +43,7 @@ def test_launch_bundles_code_config_history_and_pushes_gpu_kernel(tmp_path, monk
     monkeypatch.setattr(launch, "kaggle", fake_kaggle)
     launch.main()
     assert seen["bundle"] == ["bundle.tar.gz", "dataset-metadata.json"]
-    assert seen["tar"] == ["agents", "agents/trend.py", "cloud", "cloud/kaggle_job.py", "config.toml",
+    assert seen["tar"] == ["agents", "agents/trend.py", "cloud", "cloud/kaggle_boot.py", "cloud/kaggle_job.py", "config.toml",
                            "data/attempt.json", "data/history.json", "requirements.txt", "run.py"]
     assert "Octopus" in seen["history"]
     assert seen["meta"]["id"] == "alice/shorts-agent-bundle"
@@ -50,7 +51,7 @@ def test_launch_bundles_code_config_history_and_pushes_gpu_kernel(tmp_path, monk
     assert (k["id"], k["enable_gpu"], k["enable_internet"], k["is_private"], k["machine_shape"]) == \
         ("alice/shorts-daily", True, True, True, "NvidiaTeslaT4")
     assert k["dataset_sources"] == ["alice/shorts-agent-bundle"]
-    assert seen["kernel_files"] == ["kaggle_job.py", "kernel-metadata.json"]
+    assert seen["kernel_files"] == ["kaggle_boot.py", "kernel-metadata.json"]
 
 
 def test_run_until_stops_before_later_agents(tmp_path):

@@ -4,10 +4,13 @@
 #   SHORTS_CONFIG                 the full text of your config.toml
 name: daily-short
 
+# The nightly schedule is OFF: Kaggle kept free background runs queued for hours, so you start each
+# video with "Make today's Short.bat" and press Run in the Kaggle editor. To turn the schedule back on,
+# put these two lines back under "on:":
+#   schedule:
+#     - cron: "17 19 * * *"   # 19:17 UTC = 00:47 IST
 on:
-  schedule:
-    - cron: "17 19 * * *"   # 19:17 UTC = 00:47 IST
-  workflow_dispatch: {}      # also lets you start it by hand from the Actions tab
+  workflow_dispatch: {}      # start a background run by hand from the Actions tab
 
 jobs:
   launch:

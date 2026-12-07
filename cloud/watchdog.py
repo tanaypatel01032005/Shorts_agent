@@ -44,6 +44,9 @@ def failed(state: str, status: dict) -> bool:
 
 def main():
     cfg = load_config()
+    if not cfg.get("cloud", {}).get("auto_retry", False):
+        print("Automatic retries are off (you start runs yourself); nothing to do.")
+        return
     user, tg = cfg["cloud"]["kaggle_user"], cfg.get("telegram", {})
     state = kernel_state(user)
     if state in ("QUEUED", "RUNNING", "NEW_SCRIPT", "UNKNOWN"):

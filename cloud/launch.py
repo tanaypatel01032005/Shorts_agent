@@ -8,6 +8,7 @@ or by hand:  python cloud/launch.py
 Needs the kaggle CLI (pip install kaggle) with your Kaggle API credentials.
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -30,17 +31,38 @@ def kaggle(*args, check=True) -> subprocess.CompletedProcess:
     return result
 
 
+def kaggle_key_file() -> Path:
+    """kaggle.json: in KAGGLE_CONFIG_DIR if set (your PC uses D:\\shorts-agent\\.kaggle), else ~/.kaggle."""
+    folder = os.environ.get("KAGGLE_CONFIG_DIR")
+    return Path(folder) / "kaggle.json" if folder else Path.home() / ".kaggle" / "kaggle.json"
+
+
+def latest_history(user: str, work: Path) -> Path | None:
+    """The longest history.json from the last background run or the shorts-runs dataset (editor runs)."""
+    kaggle("kernels", "output", f"{user}/shorts-daily", "-p", str(work / "k"), "--file-pattern", "history.json",
+           "-q", check=False)
+    kaggle("datasets", "download", f"{user}/shorts-runs", "-f", "history.json", "-p", str(work / "d"), "--unzip",
+           "-q", check=False)
+    found = list(work.rglob("history.json"))
+
+    def entries(path: Path) -> int:
+        try:
+            return len(json.loads(path.read_text()))
+        except Exception:
+            return -1
+    return max(found, key=entries) if found else None
+
+
 def build_bundle(user: str, folder: Path, attempt: int = 1):
     """One bundle.tar.gz holding the code, config.toml, the topic history and the attempt number."""
-    hist_dir = folder.parent / "hist"
-    kaggle("kernels", "output", f"{user}/shorts-daily", "-p", str(hist_dir), "--file-pattern", "history.json", "-q", check=False)
-    found = list(hist_dir.rglob("history.json"))
+    history = latest_history(user, folder.parent / "hist")
+    found = [history] if history else []
     with tarfile.open(folder / "bundle.tar.gz", "w:gz") as tar:
         for name in BUNDLE_FILES:
             tar.add(ROOT / name, arcname=name, filter=lambda t: None if "__pycache__" in t.name else t)
         if found:
             tar.add(found[0], arcname="data/history.json")
-        kaggle_key = Path.home() / ".kaggle" / "kaggle.json"
+        kaggle_key = kaggle_key_file()
         if kaggle_key.exists():  # lets the job save its video where approval can always find it
             tar.add(kaggle_key, arcname="kaggle.json")
         attempt_file = folder.parent / "attempt.json"
@@ -56,7 +78,7 @@ def kernel_metadata(user: str) -> dict:
     return {
         "id": f"{user}/shorts-daily",
         "title": "shorts-daily",
-        "code_file": "kaggle_job.py",
+        "code_file": "kaggle_boot.py",
         "language": "python",
         "kernel_type": "script",
         "is_private": True,
@@ -77,7 +99,8 @@ def wait_dataset_ready(user: str, minutes: int = 15):
     raise SystemExit("Kaggle dataset did not finish processing in time.")
 
 
-def main(attempt: int = 1):
+def main(attempt: int = 1, run: bool = True):
+    """Upload the code + settings bundle; with run=True also push the notebook (starts a background run)."""
     cfg = tomllib.loads((ROOT / "config.toml").read_text(encoding="utf-8"))
     user = cfg.get("cloud", {}).get("kaggle_user")
     if not user:
@@ -91,7 +114,10 @@ def main(attempt: int = 1):
         if kaggle("datasets", "version", "-p", str(bundle), "-m", time.strftime("daily %Y-%m-%d") + f" attempt {attempt}", check=False).returncode != 0:
             kaggle("datasets", "create", "-p", str(bundle))
         wait_dataset_ready(user)
-        shutil.copy(ROOT / "cloud" / "kaggle_job.py", kernel / "kaggle_job.py")
+        if not run:
+            print("Uploaded the latest code and settings.")
+            return
+        shutil.copy(ROOT / "cloud" / "kaggle_boot.py", kernel / "kaggle_boot.py")
         (kernel / "kernel-metadata.json").write_text(json.dumps(kernel_metadata(user), indent=2))
         kaggle("kernels", "push", "-p", str(kernel))
     print(f"Started. Follow it at https://www.kaggle.com/code/{user}/shorts-daily")
@@ -101,4 +127,6 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--attempt", type=int, default=1)
-    sys.exit(main(ap.parse_args().attempt))
+    ap.add_argument("--no-run", action="store_true", help="only upload; you press Run in the Kaggle editor")
+    args = ap.parse_args()
+    sys.exit(main(args.attempt, run=not args.no_run))
