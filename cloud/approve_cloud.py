@@ -24,13 +24,13 @@ def find_run(folder: Path, run_id: str) -> Path | None:
 
 
 def download_run(user: str, run_id: str, dest: Path) -> Path | None:
-    """Find this run in the latest Kaggle output, or else in the Colab backup dataset."""
+    """Find this run in the latest Kaggle output, or else in the private shorts-runs dataset."""
     subprocess.run(["kaggle", "kernels", "output", f"{user}/shorts-daily", "-p", str(dest / "kaggle"), "-o", "-q"])
     run = find_run(dest / "kaggle", run_id)
     if run:
         return run
     colab = dest / "colab"
-    subprocess.run(["kaggle", "datasets", "download", f"{user}/shorts-colab-run", "-p", str(colab), "--unzip", "-q"])
+    subprocess.run(["kaggle", "datasets", "download", f"{user}/shorts-runs", "-p", str(colab), "--unzip", "-q"])
     for archive in list(colab.rglob("*.tar")) + list(colab.rglob("*.tar.gz")):
         with tarfile.open(archive) as tar:
             tar.extractall(archive.parent, filter="data")

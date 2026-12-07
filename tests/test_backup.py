@@ -137,3 +137,34 @@ def test_colab_notebook_is_valid_and_uses_safe_settings():
             ast.parse("".join(c["source"]))
     assert '"low_memory": True' in source and "gemma3:12b" in source and "SHORTS_PLATFORM" in source
     assert "print(secrets" not in source  # never prints your keys
+
+
+def test_job_logs_in_to_kaggle_from_bundle(tmp_path, monkeypatch):
+    monkeypatch.setattr(kaggle_job, "APP", tmp_path / "app")
+    monkeypatch.setattr(kaggle_job.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    (tmp_path / "app").mkdir()
+    assert kaggle_job.kaggle_login() is False  # no key, no sharing
+    (tmp_path / "app" / "kaggle.json").write_text('{"username": "u", "key": "k"}')
+    assert kaggle_job.kaggle_login() is True
+    assert (tmp_path / "home" / ".kaggle" / "kaggle.json").read_text() == '{"username": "u", "key": "k"}'
+
+
+def test_launch_bundle_carries_kaggle_key_when_available(tmp_path, monkeypatch):
+    from cloud import launch
+    monkeypatch.setattr(launch.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    (tmp_path / "home" / ".kaggle").mkdir(parents=True)
+    (tmp_path / "home" / ".kaggle" / "kaggle.json").write_text("{}")
+    root = tmp_path / "repo"
+    (root / "agents").mkdir(parents=True)
+    (root / "cloud").mkdir()
+    for f in ("run.py", "requirements.txt", "config.toml"):
+        (root / f).write_text("x")
+    monkeypatch.setattr(launch, "ROOT", root)
+    monkeypatch.setattr(launch, "kaggle", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", ""))
+    out = tmp_path / "bundle"
+    out.mkdir()
+    launch.build_bundle("alice", out, attempt=2)
+    with tarfile.open(out / "bundle.tar.gz") as tar:
+        names = tar.getnames()
+        assert "kaggle.json" in names
+        assert json.loads(tar.extractfile("data/attempt.json").read()) == {"attempt": 2}

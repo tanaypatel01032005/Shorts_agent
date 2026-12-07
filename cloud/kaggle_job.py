@@ -21,7 +21,7 @@ PLATFORM = os.environ.get("SHORTS_PLATFORM", "kaggle")  # "kaggle" or "colab"
 WORK = Path(os.environ.get("SHORTS_WORK", "/kaggle/working"))  # what is kept as the notebook's output
 TMP = Path(os.environ.get("SHORTS_TMP", "/tmp/shorts"))
 APP = TMP / "app"
-COLAB_DATASET = "shorts-colab-run"  # a Colab run is shared here so the normal approval can find it
+RUNS_DATASET = "shorts-runs"  # every finished video is also saved here, so approval always finds it
 
 
 def sh(cmd: str, cwd=None):
@@ -110,14 +110,26 @@ def notify(cfg: dict, status: dict):
         status["telegram_error"] = repr(e)
 
 
+def kaggle_login():
+    """On Kaggle the API key comes inside the private bundle (Colab writes it itself)."""
+    key = APP / "kaggle.json"
+    target = Path.home() / ".kaggle" / "kaggle.json"
+    if key.exists() and not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(key, target)
+        target.chmod(0o600)
+    return target.exists()
+
+
 def share_run(cfg: dict, run: Path):
-    """Colab only: put the finished run in a private Kaggle dataset so the hourly approval can upload it."""
+    """Save the finished run in a private Kaggle dataset, so the hourly approval can upload it even if
+    this was an interactive session (whose files Kaggle doesn't keep) or a Colab run."""
     user = cfg["cloud"]["kaggle_user"]
     folder = TMP / "share"
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(run, folder / run.name)
     (folder / "dataset-metadata.json").write_text(json.dumps(
-        {"title": COLAB_DATASET, "id": f"{user}/{COLAB_DATASET}", "licenses": [{"name": "other"}]}))
+        {"title": RUNS_DATASET, "id": f"{user}/{RUNS_DATASET}", "licenses": [{"name": "other"}]}))
     version = subprocess.run(["kaggle", "datasets", "version", "-p", str(folder), "-m", run.name, "-r", "tar"])
     if version.returncode != 0:
         sh(f"kaggle datasets create -p {folder} -r tar")
@@ -178,7 +190,7 @@ def main():
             history_file.write_text(json.dumps(history, indent=2))
             shutil.copy(history_file, WORK / "history.json")
     status["state"] = "done" if done else "failed"
-    if done and PLATFORM == "colab":
+    if done and kaggle_login():
         try:
             share_run(cfg, done)
         except Exception as e:
