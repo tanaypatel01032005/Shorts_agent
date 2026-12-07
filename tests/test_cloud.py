@@ -43,7 +43,7 @@ def test_launch_bundles_code_config_history_and_pushes_gpu_kernel(tmp_path, monk
     launch.main()
     assert seen["bundle"] == ["bundle.tar.gz", "dataset-metadata.json"]
     assert seen["tar"] == ["agents", "agents/trend.py", "cloud", "cloud/kaggle_job.py", "config.toml",
-                           "data/history.json", "requirements.txt", "run.py"]
+                           "data/attempt.json", "data/history.json", "requirements.txt", "run.py"]
     assert "Octopus" in seen["history"]
     assert seen["meta"]["id"] == "alice/shorts-agent-bundle"
     k = seen["kernel"]

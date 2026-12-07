@@ -6,6 +6,7 @@ Only taps from the chat_id in config.toml count; anyone else pressing buttons is
 import json
 import subprocess
 import sys
+import tarfile
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -18,10 +19,22 @@ from agents.common import load_config  # noqa: E402
 from cloud import telegram  # noqa: E402
 
 
+def find_run(folder: Path, run_id: str) -> Path | None:
+    return next((p.parent for p in folder.rglob("compile.json") if p.parent.name == run_id), None)
+
+
 def download_run(user: str, run_id: str, dest: Path) -> Path | None:
-    """Fetch the latest Kaggle output and return the folder of this run, if it is still there."""
-    subprocess.run(["kaggle", "kernels", "output", f"{user}/shorts-daily", "-p", str(dest), "-o", "-q"], check=True)
-    return next((p.parent for p in dest.rglob("compile.json") if p.parent.name == run_id), None)
+    """Find this run in the latest Kaggle output, or else in the Colab backup dataset."""
+    subprocess.run(["kaggle", "kernels", "output", f"{user}/shorts-daily", "-p", str(dest / "kaggle"), "-o", "-q"])
+    run = find_run(dest / "kaggle", run_id)
+    if run:
+        return run
+    colab = dest / "colab"
+    subprocess.run(["kaggle", "datasets", "download", f"{user}/shorts-colab-run", "-p", str(colab), "--unzip", "-q"])
+    for archive in list(colab.rglob("*.tar")) + list(colab.rglob("*.tar.gz")):
+        with tarfile.open(archive) as tar:
+            tar.extractall(archive.parent, filter="data")
+    return find_run(colab, run_id)
 
 
 def upload_run(cfg: dict, run: Path) -> tuple[str, str]:

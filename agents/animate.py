@@ -76,7 +76,8 @@ def free_llm_memory(cfg: dict):
         pass
 
 
-def load_pipeline(a: dict):
+def load_pipeline(a: dict, low_memory: bool = False):
+    """The Wan pipeline. low_memory (Colab: 1 GPU, ~12 GB RAM): no text encoder, loaded straight onto the GPU."""
     import torch
     from diffusers import WanPipeline
 
@@ -84,9 +85,12 @@ def load_pipeline(a: dict):
     gpus = torch.cuda.device_count()
     dtype = getattr(torch, a.get("dtype", "float16"))  # T4 has no fast bfloat16
     dtypes = {"default": dtype, "vae": torch.float32}  # the Wan VAE is only stable in float32
+    skip = {"text_encoder": None, "tokenizer": None} if low_memory else {}
     if gpus == 0:
         # CPU is only for tests with a tiny model; real models are far too slow.
-        pipe = WanPipeline.from_pretrained(model, dtype=torch.float32)
+        pipe = WanPipeline.from_pretrained(model, dtype=torch.float32, **skip)
+    elif low_memory:
+        pipe = WanPipeline.from_pretrained(model, dtype=dtypes, device_map="cuda", **skip)
     elif gpus >= 2:
         pipe = WanPipeline.from_pretrained(model, dtype=dtypes, device_map="balanced")
     else:
@@ -100,10 +104,44 @@ def load_pipeline(a: dict):
     return pipe
 
 
-def generate(pipe, a: dict, prompt: str, seed: int, still: bool):
+def encode_prompts(a: dict, prompts: dict) -> dict:
+    """low_memory step 1: turn every prompt into embeddings with only the text encoder loaded, then free it."""
+    import gc
+
     import torch
+    from diffusers import WanPipeline
+
+    model = a.get("model", "Wan-AI/Wan2.2-TI2V-5B-Diffusers")
+    gpu = torch.cuda.is_available()
+    device = "cuda" if gpu else "cpu"
+    dtype = getattr(torch, a.get("dtype", "float16")) if gpu else torch.float32
+    encoder = WanPipeline.from_pretrained(model, transformer=None, vae=None, dtype=dtype,
+                                          **({"device_map": "cuda"} if gpu else {}))
+    use_cfg = a.get("guidance", 5.0) > 1.0
+    embeds = {}
+    with torch.no_grad():
+        for key, prompt in prompts.items():
+            pos, neg = encoder.encode_prompt(prompt, NEGATIVE, do_classifier_free_guidance=use_cfg,
+                                             max_sequence_length=512, device=device)
+            embeds[key] = (pos.cpu(), neg.cpu() if neg is not None else None)
+    del encoder
+    gc.collect()
+    if gpu:
+        torch.cuda.empty_cache()
+    return embeds
+
+
+def generate(pipe, a: dict, prompt: str, seed: int, still: bool, embeds=None):
+    import torch
+    if embeds:  # low_memory: prompts were encoded earlier
+        device = pipe.transformer.device
+        pos, neg = embeds
+        text = {"prompt_embeds": pos.to(device, pipe.transformer.dtype),
+                "negative_prompt_embeds": neg.to(device, pipe.transformer.dtype) if neg is not None else None}
+    else:
+        text = {"prompt": prompt, "negative_prompt": NEGATIVE}
     return pipe(
-        prompt=prompt, negative_prompt=NEGATIVE,
+        **text,
         height=a.get("still_height", 1280) if still else a.get("height", 832),
         width=a.get("still_width", 704) if still else a.get("width", 480),
         num_frames=1 if still else a.get("frames", 81),
@@ -134,12 +172,18 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     segments = state["script"]["segments"]
 
     free_llm_memory(cfg)
-    log("animate", f"Loading {a.get('model', 'Wan-AI/Wan2.2-TI2V-5B-Diffusers')} on {torch.cuda.device_count()} GPU(s)...")
-    pipe = load_pipeline(a)
-    log("animate", f"Model ready after {time.time() - started:.0f}s.")
 
     def prompt_for(i):
         return f"{a.get('style', '3D animated render')}, {segments[i].get('scene') or segments[i]['text']}"
+
+    low_memory = a.get("low_memory", False)
+    embeds = {}
+    if low_memory:
+        log("animate", "Low-memory mode: encoding prompts first...")
+        embeds = encode_prompts(a, {i: prompt_for(i) for i in range(len(segments)) if str(i) not in veo})
+    log("animate", f"Loading {a.get('model', 'Wan-AI/Wan2.2-TI2V-5B-Diffusers')} on {torch.cuda.device_count()} GPU(s)...")
+    pipe = load_pipeline(a, low_memory)
+    log("animate", f"Model ready after {time.time() - started:.0f}s.")
 
     # Pass 1: moving 3D clips for every segment, hook first, keeping a little time back for stills.
     clips, last = dict(veo), 0.0
@@ -152,7 +196,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
             log("animate", "Clip time used; any remaining segments get a 3D still.")
             break
         t0 = time.time()
-        frames = generate(pipe, a, prompt_for(i), 1000 + i, still=False)
+        frames = generate(pipe, a, prompt_for(i), 1000 + i, still=False, embeds=embeds.get(i))
         path = out_dir / f"seg{i:02d}.mp4"
         export_to_video(frames, str(path), fps=a.get("fps", 24))
         last = time.time() - t0
@@ -166,7 +210,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
             if deadline - time.time() < last * 1.1:
                 break
             t0 = time.time()
-            frame = generate(pipe, a, prompt_for(i), 2000 + i, still=True)[0]
+            frame = generate(pipe, a, prompt_for(i), 2000 + i, still=True, embeds=embeds.get(i))[0]
             path = out_dir / f"still{i:02d}.png"
             Image.fromarray((frame * 255).round().clip(0, 255).astype("uint8")).save(path)
             stills[str(i)] = str(path)

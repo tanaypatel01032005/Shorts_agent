@@ -1,8 +1,8 @@
-"""Daily job that runs on a free Kaggle GPU notebook (2x T4), started by cloud/launch.py.
+"""The nightly video job. Runs on a free Kaggle GPU notebook (2x T4), started by cloud/launch.py,
+or as a manual backup in Google Colab (cloud/colab_backup.ipynb, 1x T4).
 
-It sets up Ollama, MoneyPrinterTurbo and the video model, runs every agent up to
-and including compile, and leaves the finished run in the notebook output for
-approve.py to download. It never uploads anything.
+It sets up Ollama, MoneyPrinterTurbo and the video model, runs every agent up to and including
+compile, and sends the video to your Telegram with Upload/Skip buttons. It never uploads to YouTube.
 """
 import json
 import os
@@ -11,15 +11,17 @@ import subprocess
 import sys
 import tarfile
 import time
-import tomllib
 import urllib.request
 from pathlib import Path
 
 MPT_REPO = "https://github.com/harry0703/MoneyPrinterTurbo.git"
 MPT_COMMIT = "0be66770674d811ae742798444a69544a29512fb"  # version this pipeline was tested with
-WORK = Path("/kaggle/working")
-TMP = Path("/tmp/shorts")
+MAX_ATTEMPTS = 3  # the hourly watchdog restarts a failed Kaggle run until this many attempts
+PLATFORM = os.environ.get("SHORTS_PLATFORM", "kaggle")  # "kaggle" or "colab"
+WORK = Path(os.environ.get("SHORTS_WORK", "/kaggle/working"))  # what is kept as the notebook's output
+TMP = Path(os.environ.get("SHORTS_TMP", "/tmp/shorts"))
 APP = TMP / "app"
+COLAB_DATASET = "shorts-colab-run"  # a Colab run is shared here so the normal approval can find it
 
 
 def sh(cmd: str, cwd=None):
@@ -67,6 +69,26 @@ def setup(cfg: dict):
     wait_for("http://127.0.0.1:8080/docs")
 
 
+def colab_link(cfg: dict) -> str:
+    repo = cfg.get("cloud", {}).get("github_repo", "").strip().strip("/")
+    return f"https://colab.research.google.com/github/{repo}/blob/main/cloud/colab_backup.ipynb" if repo else ""
+
+
+def failure_text(cfg: dict, status: dict) -> str:
+    user = cfg.get("cloud", {}).get("kaggle_user", "")
+    reason = status.get("error") or f"pipeline exit code {status.get('pipeline_exit_code')}"
+    attempt = status.get("attempt", 1)
+    if PLATFORM == "kaggle" and attempt < MAX_ATTEMPTS:
+        return (f"⚠️ Tonight's Short failed (attempt {attempt} of {MAX_ATTEMPTS}): {reason}\n"
+                "🔁 It will be restarted automatically within the hour.")
+    text = f"⚠️ The Short failed ({PLATFORM}, attempt {attempt}): {reason}\nLog: https://www.kaggle.com/code/{user}/shorts-daily"
+    link = colab_link(cfg)
+    if link and PLATFORM == "kaggle":
+        text += ("\n\n🛟 Backup: open this on a computer, then click Runtime → Run all and keep the tab open "
+                 f"(~2-3 h). The video will arrive here as usual.\n{link}")
+    return text
+
+
 def notify(cfg: dict, status: dict):
     """Send tonight's video to your Telegram with Upload/Skip buttons (or say that the job failed)."""
     tg = cfg.get("telegram", {})
@@ -83,25 +105,52 @@ def notify(cfg: dict, status: dict):
             telegram.send_for_approval(tg["bot_token"], tg["chat_id"], run / "final.mp4", run.name,
                                        telegram.caption_for(state))
         else:
-            user = cfg.get("cloud", {}).get("kaggle_user", "")
-            telegram.send_message(tg["bot_token"], tg["chat_id"],
-                                  f"⚠️ Tonight's Short failed.\n{json.dumps(status, indent=1)}\n"
-                                  f"Log: https://www.kaggle.com/code/{user}/shorts-daily")
+            telegram.send_message(tg["bot_token"], tg["chat_id"], failure_text(cfg, status))
     except Exception as e:
         status["telegram_error"] = repr(e)
 
 
-def main():
+def share_run(cfg: dict, run: Path):
+    """Colab only: put the finished run in a private Kaggle dataset so the hourly approval can upload it."""
+    user = cfg["cloud"]["kaggle_user"]
+    folder = TMP / "share"
+    shutil.rmtree(folder, ignore_errors=True)
+    shutil.copytree(run, folder / run.name)
+    (folder / "dataset-metadata.json").write_text(json.dumps(
+        {"title": COLAB_DATASET, "id": f"{user}/{COLAB_DATASET}", "licenses": [{"name": "other"}]}))
+    version = subprocess.run(["kaggle", "datasets", "version", "-p", str(folder), "-m", run.name, "-r", "tar"])
+    if version.returncode != 0:
+        sh(f"kaggle datasets create -p {folder} -r tar")
+
+
+def load_app():
+    """Put the code + config.toml in APP: from SHORTS_APP_DIR (Colab) or the Kaggle input dataset."""
+    source = os.environ.get("SHORTS_APP_DIR")
+    if source:
+        shutil.copytree(source, APP, dirs_exist_ok=True)
+        return
     archive = next(Path("/kaggle/input").rglob("bundle.tar.gz"), None)
     if archive:
         with tarfile.open(archive) as tar:
             tar.extractall(APP, filter="data")
     else:  # Kaggle unpacked it already
         shutil.copytree(next(p.parent for p in Path("/kaggle/input").rglob("run.py")), APP, dirs_exist_ok=True)
-    cfg = tomllib.loads((APP / "config.toml").read_text())
+
+
+def main():
+    WORK.mkdir(parents=True, exist_ok=True)
+    load_app()
+    sys.path.insert(0, str(APP))
+    from agents.common import load_config  # applies SHORTS_OVERRIDES (lighter settings on Colab)
+
+    cfg = load_config(APP / "config.toml")
     if cfg.get("cloud", {}).get("hf_token"):  # optional, for faster Hugging Face model downloads
         os.environ["HF_TOKEN"] = cfg["cloud"]["hf_token"]
-    status = {"started": time.strftime("%Y-%m-%d %H:%M:%S")}
+    attempt_file = APP / "data" / "attempt.json"
+    attempt = json.loads(attempt_file.read_text()).get("attempt", 1) if attempt_file.exists() else 1
+    status = {"started": time.strftime("%Y-%m-%d %H:%M:%S"), "epoch": time.time(), "attempt": attempt,
+              "platform": PLATFORM, "state": "running"}
+    (WORK / "status.json").write_text(json.dumps(status, indent=2))  # if the notebook dies, the watchdog sees this
     try:
         setup(cfg)
         env = {**os.environ, "SHORTS_HOOK_FONT": str(TMP / "mpt" / "resource" / "fonts" / "BeVietnamPro-Bold.ttf")}
@@ -113,9 +162,12 @@ def main():
     status["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
 
     # Keep the output small: drop intermediate clips, keep final.mp4 and the agents' JSON.
-    for run in (WORK / "runs").glob("*"):
+    done = None
+    for run in sorted((WORK / "runs").glob("*")):
         for sub in ("clips", "ai_clips"):
             shutil.rmtree(run / sub, ignore_errors=True)
+        if (run / "compile.json").exists():
+            done = run
         trend_file = run / "trend.json"
         if trend_file.exists():  # remember the topic so tomorrow's run picks a different one
             history_file = APP / "data" / "history.json"
@@ -125,6 +177,12 @@ def main():
             history_file.parent.mkdir(exist_ok=True)
             history_file.write_text(json.dumps(history, indent=2))
             shutil.copy(history_file, WORK / "history.json")
+    status["state"] = "done" if done else "failed"
+    if done and PLATFORM == "colab":
+        try:
+            share_run(cfg, done)
+        except Exception as e:
+            status["share_error"] = repr(e)
     notify(cfg, status)
     (WORK / "status.json").write_text(json.dumps(status, indent=2))
     print(json.dumps(status, indent=2))

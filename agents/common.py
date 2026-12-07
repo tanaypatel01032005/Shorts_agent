@@ -1,5 +1,6 @@
 """Shared helpers: config loading, local LLM calls (Ollama), logging."""
 import json
+import os
 import tomllib
 from pathlib import Path
 
@@ -16,12 +17,22 @@ def segment_seconds(text: str, voice_rate: float) -> float:
     return max(2.0, len(text.split()) / (WORDS_PER_SECOND * voice_rate))
 
 
+def deep_merge(base: dict, extra: dict) -> dict:
+    out = dict(base)
+    for key, value in extra.items():
+        out[key] = deep_merge(out.get(key, {}), value) if isinstance(value, dict) else value
+    return out
+
+
 def load_config(path=ROOT / "config.toml") -> dict:
+    """config.toml, plus any settings in the SHORTS_OVERRIDES environment variable (JSON), e.g. on Colab."""
     path = Path(path)
     if not path.exists():
         raise SystemExit(f"Missing {path.name}. Copy config.example.toml to config.toml and fill it in.")
     with open(path, "rb") as f:
-        return tomllib.load(f)
+        cfg = tomllib.load(f)
+    overrides = os.environ.get("SHORTS_OVERRIDES")
+    return deep_merge(cfg, json.loads(overrides)) if overrides else cfg
 
 
 def log(agent: str, msg: str):

@@ -81,6 +81,12 @@ That's it. From now on, your only job is to tap ✅ or ❌ in Telegram.
 ### Uploads go live by themselves only after a free Google audit
 Google forces every upload from a new API project to **private** until the project passes the free **YouTube API Services audit**. Until then, the bot's reply reminds you to set the video to Public in YouTube Studio. To remove that step for good: submit the "YouTube API Services – Audit and Quota Extension" form from the YouTube Data API page in Google Cloud. Once approved, set `privacy = "public"` in `config.toml` (and in the `SHORTS_CONFIG` secret).
 
+### Backups if a night fails
+1. **Automatic retry (nothing to do):** the hourly check notices a failed Kaggle run and restarts it, up to 3 attempts in total. The bot tells you each time.
+2. **Colab backup (one click, needs a computer):** if all 3 attempts fail, the bot sends a link to `cloud/colab_backup.ipynb`. Open it, click **Runtime → Run all** and keep the tab open (~2–3 h). It uses Colab's free T4 with lighter settings (a smaller LLM and a memory-saving video mode), and the video arrives in Telegram with the usual buttons. First time only: set the runtime to **T4 GPU** and add 4 secrets in Colab's 🔑 panel; the notebook's first cell explains how.
+
+Colab can't be the automatic backup: its free tier has no way to start notebooks unattended, and scripting it is against Colab's rules.
+
 **Weekly YouTube login renewal (only while your Google app is in "Testing"):** Google ends the login every 7 days. The bot then sends step-by-step instructions: double-click **`Renew YouTube login.bat`** in `D:\shorts-agent`, sign in, then press Ctrl+V on the GitHub page that opens and click **Update secret**. Publishing the app on the Google Auth Platform → Audience page ends this chore.
 
 If something fails, the bot tells you in Telegram: a failed night says so with a link to the Kaggle log, and a failed upload keeps the ✅ button so you can tap again. (`python approve.py` on your PC still works as a manual backup.)

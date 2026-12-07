@@ -1,4 +1,5 @@
-# Checks Telegram every hour for your ✅ Upload / ❌ Skip tap and uploads to YouTube from the cloud.
+# Every hour: restarts a failed Kaggle run (up to 3 attempts), then checks Telegram for your
+# ✅ Upload / ❌ Skip tap and uploads to YouTube from the cloud.
 # Extra repository secrets needed (besides KAGGLE_USERNAME, KAGGLE_KEY, SHORTS_CONFIG):
 #   YT_CLIENT_SECRET   the full text of client_secret.json
 #   YT_TOKEN           the token text printed by  python cloud/setup_helper.py
@@ -6,7 +7,7 @@ name: approve-short
 
 on:
   schedule:
-    - cron: "23 1-17 * * *"   # every hour from 06:53 to 22:53 IST
+    - cron: "23 * * * *"      # every hour (at :53 IST)
   workflow_dispatch: {}        # or run it by hand right after tapping
 
 concurrency: approve-short     # never two at once, so a tap is handled exactly once
@@ -38,6 +39,15 @@ jobs:
           printf '%s' "$SHORTS_CONFIG" > config.toml
           printf '%s' "$YT_CLIENT_SECRET" > client_secret.json
           printf '%s' "$YT_TOKEN" > token.json
+      - name: Restore watchdog memory
+        uses: actions/cache@v4
+        with:
+          path: .watchdog
+          key: watchdog-${{ github.run_id }}
+          restore-keys: watchdog-
+      - name: Restart a failed Kaggle run
+        continue-on-error: true
+        run: python cloud/watchdog.py
       - name: Handle Telegram taps
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
