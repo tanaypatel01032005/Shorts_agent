@@ -1,0 +1,37 @@
+# Checks Telegram every hour for your ✅ Upload / ❌ Skip tap and uploads to YouTube from the cloud.
+# Extra repository secrets needed (besides KAGGLE_USERNAME, KAGGLE_KEY, SHORTS_CONFIG):
+#   YT_CLIENT_SECRET   the full text of client_secret.json
+#   YT_TOKEN           the token text printed by  python cloud/setup_helper.py
+name: approve-short
+
+on:
+  schedule:
+    - cron: "23 1-17 * * *"   # every hour from 06:53 to 22:53 IST
+  workflow_dispatch: {}        # or run it by hand right after tapping
+
+concurrency: approve-short     # never two at once, so a tap is handled exactly once
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Write secrets to files
+        env:
+          SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+        run: |
+          printf '%s' "$SHORTS_CONFIG" > config.toml
+          printf '%s' "$YT_CLIENT_SECRET" > client_secret.json
+          printf '%s' "$YT_TOKEN" > token.json
+      - name: Handle Telegram taps
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python cloud/approve_cloud.py

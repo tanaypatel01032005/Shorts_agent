@@ -1,0 +1,30 @@
+# Starts the Kaggle GPU job every night. The video is waiting for approval in the morning.
+# Repository secrets needed (Settings > Secrets and variables > Actions):
+#   KAGGLE_USERNAME, KAGGLE_KEY   from kaggle.com > Settings > API > Create New Token (kaggle.json)
+#   SHORTS_CONFIG                 the full text of your config.toml
+name: daily-short
+
+on:
+  schedule:
+    - cron: "17 19 * * *"   # 19:17 UTC = 00:47 IST
+  workflow_dispatch: {}      # also lets you start it by hand from the Actions tab
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install kaggle
+      - name: Write config.toml from secret
+        env:
+          SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
+        run: printf '%s' "$SHORTS_CONFIG" > config.toml
+      - name: Start tonight's Kaggle job
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python cloud/launch.py

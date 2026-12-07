@@ -1,0 +1,71 @@
+"""Minimal Telegram Bot API client: send the daily video with Upload/Skip buttons and read the answer."""
+import json
+import subprocess
+from pathlib import Path
+
+import requests
+
+API = "https://api.telegram.org/bot{token}/{method}"
+
+
+def call(token: str, method: str, files=None, **params) -> dict:
+    data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+    r = requests.post(API.format(token=token, method=method), data=data, files=files, timeout=120)
+    try:
+        body = r.json()
+    except ValueError:
+        raise RuntimeError(f"Telegram {method} failed: HTTP {r.status_code}") from None
+    if not body.get("ok"):
+        raise RuntimeError(f"Telegram {method} failed: {body.get('description', r.text)}")
+    return body["result"]
+
+
+def send_message(token: str, chat_id, text: str, **extra) -> dict:
+    return call(token, "sendMessage", chat_id=chat_id, text=text, **extra)
+
+
+def preview(video: Path) -> Path:
+    """Small 720p copy of the video for the phone (Telegram bots can send at most 50 MB)."""
+    out = video.with_name("preview.mp4")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-vf", "scale=720:1280",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-c:a", "aac", "-b:a", "96k",
+                    "-movflags", "+faststart", str(out)], check=True)
+    return out
+
+
+def send_for_approval(token: str, chat_id, video: Path, run_id: str, caption: str) -> dict:
+    buttons = {"inline_keyboard": [[{"text": "✅ Upload", "callback_data": f"approve:{run_id}"},
+                                    {"text": "❌ Skip", "callback_data": f"deny:{run_id}"}]]}
+    small = preview(video)
+    try:
+        with open(small, "rb") as f:
+            return call(token, "sendVideo", files={"video": ("short.mp4", f, "video/mp4")}, chat_id=chat_id,
+                        caption=caption[:1024], supports_streaming=True, reply_markup=buttons)
+    finally:
+        small.unlink(missing_ok=True)
+
+
+def caption_for(state: dict) -> str:
+    script = state["script"]
+    return (f"🎬 {script['title']}\n\nTopic: {state['trend']['topic']}\n\n{script['script']}")
+
+
+def get_button_presses(token: str, chat_id) -> tuple[list[dict], int | None]:
+    """Unanswered button presses from YOUR chat only, plus the update id to confirm them with."""
+    updates = call(token, "getUpdates", allowed_updates=["callback_query"], timeout=0)
+    presses = [u["callback_query"] for u in updates
+               if "callback_query" in u and str(u["callback_query"]["message"]["chat"]["id"]) == str(chat_id)]
+    last = updates[-1]["update_id"] if updates else None
+    return presses, last
+
+
+def confirm_updates(token: str, last_update_id: int):
+    """Tell Telegram these updates are handled so they aren't returned again."""
+    call(token, "getUpdates", offset=last_update_id + 1, timeout=0)
+
+
+def answer_press(token: str, press: dict, toast: str):
+    call(token, "answerCallbackQuery", callback_query_id=press["id"], text=toast)
+    msg = press["message"]
+    call(token, "editMessageReplyMarkup", chat_id=msg["chat"]["id"], message_id=msg["message_id"],
+         reply_markup={"inline_keyboard": []})  # remove the buttons so it can't be pressed twice

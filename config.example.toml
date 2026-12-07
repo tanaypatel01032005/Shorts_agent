@@ -1,0 +1,125 @@
+# Copy this file to config.toml and fill in the blanks.
+# config.toml holds your API keys: never share it or upload it anywhere.
+
+[llm]
+# LLM served by Ollama (https://ollama.com).
+# Cloud (Kaggle 2x T4, 32 GB): "gemma3:27b" is a strong free writer and fits; slow is fine overnight.
+# On your own PC pick by GPU memory: none/4 GB -> "llama3.2:3b", 8 GB -> "qwen2.5:7b", 12 GB+ -> "qwen2.5:14b"
+ollama_url = "http://127.0.0.1:11434"
+model = "gemma3:27b"
+temperature = 0.7
+timeout_seconds = 600
+
+[trend]
+# YouTube Data API key (Google Cloud Console > APIs & Services > Credentials > API key).
+youtube_api_key = ""
+region = "IN"            # country code for trending results
+language = "en"
+days = 7                 # only Shorts published in the last N days
+# Search phrases that describe your niche. The agent finds the most-viewed recent Shorts for each.
+queries = ["amazing facts", "science explained", "history facts", "space facts"]
+
+[instagram]
+# Optional. Needs an Instagram Business/Creator account linked to a Facebook Page and a Meta app.
+# Meta allows 30 unique hashtags per 7 days per account, so keep this list short.
+access_token = ""
+ig_user_id = ""
+graph_version = "v23.0"
+hashtags = ["facts", "science"]
+
+[research]
+max_articles = 3         # Wikipedia articles read per topic
+
+[script]
+language = "English"
+target_words = 75        # ~30 s: short Shorts get watched to the end (and replayed) more often
+
+[animate]
+# All visuals are AI video made on the GPU (the Kaggle job has two T4s): a moving 3D clip for every segment,
+# hook first; a 3D still (with a slow zoom) only for segments that run out of time. No stock account needed.
+enabled = true
+stills = true
+stills_reserve_minutes = 10  # GPU time kept back for backup stills
+still_width = 704        # stills are one frame, so they can be sharper than the clips
+still_height = 1280
+still_steps = 4
+# Turbo: 4 steps, no CFG, ~15x faster than the base model, so every line gets real motion.
+# Its model card declares no license. For the Apache-2.0 base model instead use
+# model = "Wan-AI/Wan2.2-TI2V-5B-Diffusers", steps = 30, guidance = 5.0, flow_shift = 0 (much slower).
+model = "yetter-ai/Wan2.2-TI2V-5B-Turbo-Diffusers"
+flow_shift = 5.0
+style = "3D animated render, Pixar-style, dramatic cinematic lighting, vibrant colors, dynamic camera movement, strong motion"
+budget_minutes = 120     # GPU time per day for clips (Kaggle gives ~30 GPU hours a week); unused time isn't charged
+max_clips = 14
+width = 480              # 480x832 portrait is what fits a free T4; 704x1280 needs a bigger GPU
+height = 832
+frames = 81              # ~3.4 s at 24 fps (must be 4*n+1); segments are one short sentence each
+steps = 4                # Turbo is trained for 4 steps
+guidance = 1.0           # Turbo needs no CFG (1.0 = off, half the compute)
+vae_tiling = true
+fps = 24
+dtype = "float16"        # T4 has no fast bfloat16; use "bfloat16" on RTX 30xx/40xx or newer
+
+[veo]
+# OPTIONAL and PAID: make the first segment(s) - the hook - with Google Veo 3.1 Lite through the Gemini API.
+# Veo has no free tier: it needs billing on your Google AI Studio project (~$0.05 per second at 720p).
+# Everything else stays on free Wan visuals. Get a key at https://aistudio.google.com/apikey
+enabled = false
+api_key = ""
+model = "veo-3.1-lite-generate-preview"
+clips = 1                    # how many opening segments Veo makes
+resolution = "720p"
+price_per_second = 0.05      # used only for the cost cap below; check Google's pricing page
+max_dollars_per_video = 0.30 # hard cap per video (~$9/month for one Short a day)
+
+[visuals]
+# OPTIONAL stock footage, only used if a segment has neither a 3D clip nor a 3D still. Leave empty to skip.
+pixabay_api_key = ""
+pexels_api_key = ""      # Pexels has paused new keys; an existing one still works
+
+[sound]
+# Any Edge TTS voice, e.g. en-US-AndrewMultilingualNeural-Male, en-US-AvaMultilingualNeural-Female,
+# en-IN-PrabhatNeural-Male, en-IN-NeerjaNeural-Female
+voice = "en-US-AndrewMultilingualNeural-Male"
+rate = 1.0
+bgm_volume = 0.15
+bgm_file = ""            # empty = random track from MoneyPrinterTurbo's resource/songs folder
+
+[render]
+# MoneyPrinterTurbo API server (the cloud job starts it; locally: uv run python main.py in its folder)
+mpt_url = "http://127.0.0.1:8080"
+mpt_api_key = ""         # only if you set api_key in MoneyPrinterTurbo's config.toml
+font = "BeVietnamPro-Bold.ttf"
+font_size = 64
+subtitle_height_percent = 70
+caption_mode = "word_by_word"   # one word at a time, like popular Shorts ("sentence" for whole lines)
+caption_animation = "pop_spring" # words pop in ("none" to turn off)
+# Font for the big on-screen hook in the first 3 seconds. The cloud job sets this itself; locally point it at
+# MoneyPrinterTurbo's font, e.g. "C:/Users/you/MoneyPrinterTurbo/resource/fonts/BeVietnamPro-Bold.ttf"
+hook_font_file = ""
+max_seconds = 60
+timeout_minutes = 30
+
+[youtube_upload]
+# OAuth "Desktop app" client from Google Cloud Console, saved next to run.py.
+client_secret_file = "client_secret.json"
+token_file = "token.json"
+# Uploads from an unaudited Google API project are always forced to private. After Google approves your
+# project's audit (free, see README), set this to "public" and uploads go live with no other step.
+privacy = "private"
+category_id = "27"       # 27 = Education
+# Set true if a video shows realistic AI-generated people/scenes (YouTube's altered/synthetic disclosure).
+contains_synthetic_media = false
+
+[cloud]
+# Your Kaggle username. The daily job is the private notebook <kaggle_user>/shorts-daily.
+kaggle_user = ""
+# Your GitHub repo as "username/repo-name", e.g. "tanay010305/shorts-agent". Used to open the right page
+# when you renew the YouTube login.
+github_repo = ""
+
+[telegram]
+# Your approval buttons arrive here. In Telegram, message @BotFather, send /newbot, follow the steps,
+# and paste the token it gives you. Then run  python cloud/setup_helper.py  - it fills in chat_id for you.
+bot_token = ""
+chat_id = ""
