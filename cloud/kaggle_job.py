@@ -44,8 +44,9 @@ def background(cmd: list[str], log_name: str, cwd=None, env=None):
 
 
 def setup(cfg: dict):
-    if not shutil.which("ffmpeg"):
-        sh("apt-get -qq update && apt-get -qq install -y ffmpeg")
+    missing = [tool for tool in ("ffmpeg", "zstd") if not shutil.which(tool)]  # Ollama's installer needs zstd
+    if missing:
+        sh(f"apt-get -qq update && apt-get -qq install -y {' '.join(missing)}")
 
     # Local LLM
     sh("curl -fsSL https://ollama.com/install.sh | sh")
