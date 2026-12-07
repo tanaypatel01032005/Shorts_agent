@@ -168,3 +168,12 @@ def test_launch_bundle_carries_kaggle_key_when_available(tmp_path, monkeypatch):
         names = tar.getnames()
         assert "kaggle.json" in names
         assert json.loads(tar.extractfile("data/attempt.json").read()) == {"attempt": 2}
+
+
+def test_failure_message_includes_the_error_lines(monkeypatch):
+    monkeypatch.setattr(kaggle_job, "PLATFORM", "kaggle")
+    out = "noise\n[trend] starting\n[trend] YouTube: 50 recent Shorts collected.\n[trend] FAILED: LLM did not return valid JSON\n\nFix the problem, then continue with: python run.py --resume x\n"
+    lines = kaggle_job.error_lines(out)
+    assert lines[-2] == "[trend] FAILED: LLM did not return valid JSON" and "[trend] starting" in lines
+    text = kaggle_job.failure_text(CFG, {"attempt": 1, "pipeline_exit_code": 1, "last_lines": lines})
+    assert "FAILED: LLM did not return valid JSON" in text and len(text) < 4096

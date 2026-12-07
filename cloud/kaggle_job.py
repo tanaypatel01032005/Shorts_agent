@@ -69,6 +69,13 @@ def setup(cfg: dict):
     wait_for("http://127.0.0.1:8080/docs")
 
 
+def error_lines(output: str, keep: int = 12) -> list[str]:
+    """The agent progress lines and the error, for the Telegram failure message."""
+    lines = [l for l in output.splitlines() if l.strip()]
+    failed = next((i for i, l in enumerate(lines) if "FAILED" in l), len(lines) - 1)
+    return [l[:300] for l in lines[max(0, failed - keep + 2):failed + 2]]
+
+
 def colab_link(cfg: dict) -> str:
     repo = cfg.get("cloud", {}).get("github_repo", "").strip().strip("/")
     return f"https://colab.research.google.com/github/{repo}/blob/main/cloud/colab_backup.ipynb" if repo else ""
@@ -77,6 +84,8 @@ def colab_link(cfg: dict) -> str:
 def failure_text(cfg: dict, status: dict) -> str:
     user = cfg.get("cloud", {}).get("kaggle_user", "")
     reason = status.get("error") or f"pipeline exit code {status.get('pipeline_exit_code')}"
+    if status.get("last_lines"):
+        reason += "\n\nLast lines:\n" + "\n".join(status["last_lines"])
     attempt = status.get("attempt", 1)
     if PLATFORM == "kaggle" and attempt < MAX_ATTEMPTS:
         return (f"⚠️ Tonight's Short failed (attempt {attempt} of {MAX_ATTEMPTS}): {reason}\n"
@@ -167,8 +176,12 @@ def main():
         setup(cfg)
         env = {**os.environ, "SHORTS_HOOK_FONT": str(TMP / "mpt" / "resource" / "fonts" / "BeVietnamPro-Bold.ttf")}
         result = subprocess.run([sys.executable, "run.py", "--until", "compile", "--runs-dir", str(WORK / "runs")],
-                                cwd=APP, env=env)
+                                cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        print(result.stdout, flush=True)
+        (WORK / "pipeline.log").write_text(result.stdout)
         status["pipeline_exit_code"] = result.returncode
+        if result.returncode:
+            status["last_lines"] = error_lines(result.stdout)
     except Exception as e:
         status["error"] = repr(e)
     status["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
