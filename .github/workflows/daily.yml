@@ -1,6 +1,6 @@
 # Starts the Kaggle GPU job every night. The video is waiting for approval in the morning.
 # Repository secrets needed (Settings > Secrets and variables > Actions):
-#   KAGGLE_USERNAME, KAGGLE_KEY   from kaggle.com > Settings > API > Create New Token (kaggle.json)
+#   KAGGLE_USERNAME, KAGGLE_KEY   from kaggle.com > Settings > API > Create Legacy API Key (kaggle.json)
 #   SHORTS_CONFIG                 the full text of your config.toml
 name: daily-short
 
@@ -14,11 +14,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install kaggle
+      - run: pip install -q kaggle six
+      - name: Kaggle login file
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p ~/.kaggle
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
       - name: Write config.toml from secret
         env:
           SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
