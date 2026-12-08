@@ -31,7 +31,7 @@ def veo_clips(cfg: dict, state: dict, out_dir: Path) -> dict:
     segments, rate = state["script"]["segments"], state["sound"]["voice_rate"]
     style = cfg.get("animate", {}).get("style", "3D animated render")
     price, cap, spent, clips = v.get("price_per_second", 0.05), v.get("max_dollars_per_video", 0.30), 0.0, {}
-    for i in range(min(v.get("clips", 1), len(segments))):
+    for i in [i for i, seg in enumerate(segments) if seg.get("image") is None][: v.get("clips", 1)]:
         need = segment_seconds(segments[i]["text"], rate)
         seconds = next((d for d in (4, 6, 8) if d >= need), 8)  # Veo makes 4, 6 or 8 s clips
         if spent + seconds * price > cap:
@@ -170,6 +170,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     started = time.time()
     deadline = started + a.get("budget_minutes", 150) * 60
     segments = state["script"]["segments"]
+    needs_ai = {i for i, seg in enumerate(segments) if seg.get("image") is None}  # real images need no GPU
 
     free_llm_memory(cfg)
 
@@ -180,7 +181,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     embeds = {}
     if low_memory:
         log("animate", "Low-memory mode: encoding prompts first...")
-        embeds = encode_prompts(a, {i: prompt_for(i) for i in range(len(segments)) if str(i) not in veo})
+        embeds = encode_prompts(a, {i: prompt_for(i) for i in needs_ai if str(i) not in veo})
     log("animate", f"Loading {a.get('model', 'Wan-AI/Wan2.2-TI2V-5B-Diffusers')} on {torch.cuda.device_count()} GPU(s)...")
     pipe = load_pipeline(a, low_memory)
     log("animate", f"Model ready after {time.time() - started:.0f}s.")
@@ -189,14 +190,22 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     clips, last = dict(veo), 0.0
     reserve = min(a.get("stills_reserve_minutes", 10), a.get("budget_minutes", 120) / 4)
     clip_deadline = deadline - reserve * 60
-    order = [i for i in range(len(segments))[: a.get("max_clips", len(segments))] if str(i) not in veo]
+    order = [i for i in sorted(needs_ai) if str(i) not in veo][: a.get("max_clips", len(segments))]
     for i in order:
         remaining = clip_deadline - time.time()
         if remaining < last * 1.1 or remaining <= 0:
             log("animate", "Clip time used; any remaining segments get a 3D still.")
             break
         t0 = time.time()
-        frames = generate(pipe, a, prompt_for(i), 1000 + i, still=False, embeds=embeds.get(i))
+        try:
+            frames = generate(pipe, a, prompt_for(i), 1000 + i, still=False, embeds=embeds.get(i))
+        except torch.cuda.OutOfMemoryError:
+            if a.get("width", 704) <= 480:
+                raise
+            torch.cuda.empty_cache()
+            a = {**a, "width": 480, "height": 832}  # this GPU can't fit the native size: use the smaller one
+            log("animate", "Out of GPU memory at full size; continuing at 480x832.")
+            frames = generate(pipe, a, prompt_for(i), 1000 + i, still=False, embeds=embeds.get(i))
         path = out_dir / f"seg{i:02d}.mp4"
         export_to_video(frames, str(path), fps=a.get("fps", 24))
         last = time.time() - t0
@@ -206,7 +215,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     # Pass 2 (backup): a 3D still for each segment that still has no clip.
     stills, last = {}, 0.0
     if a.get("stills", True):
-        for i in (i for i in range(len(segments)) if str(i) not in clips):
+        for i in (i for i in sorted(needs_ai) if str(i) not in clips):
             if deadline - time.time() < last * 1.1:
                 break
             t0 = time.time()

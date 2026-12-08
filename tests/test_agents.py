@@ -77,18 +77,42 @@ def test_instagram_parsing(cfg, monkeypatch):
                       "likes": 50, "comments": 0, "url": "https://ig/p/1"}]
 
 
-def test_research_keeps_only_sourced_facts(cfg, monkeypatch, tmp_path):
-    monkeypatch.setattr(research, "find_articles", lambda q, n: ["Octopus", "Cephalopod"])
+def test_research_drops_off_topic_articles_and_unsourced_facts(cfg, monkeypatch, tmp_path):
+    monkeypatch.setattr(research, "search", lambda q: {"Octopus": "an animal", "Octopus (film)": "a 1983 film",
+                                                       "Cephalopod": "a class of molluscs"})
     monkeypatch.setattr(research, "article_text", lambda t: f"Text about {t}")
-    out = research.run(cfg, {"trend": {"topic": "Octopus intelligence", "search_keywords": ["Octopus"]}}, tmp_path)
+    monkeypatch.setattr(research, "article_images", lambda titles: [{"file": "File:O.jpg", "url": "u"}] if titles else [])
+    out = research.run(cfg, {"trend": {"topic": "Why do octopuses have blue blood?", "search_keywords": ["Octopus"]}}, tmp_path)
     assert all(f["source"] in ("Octopus", "Cephalopod") for f in out["facts"])
+    assert [s["step"] for s in out["explanation_steps"]] == ["Step 0", "Step 1", "Step 2"]
     assert out["sources"] == ["https://en.wikipedia.org/wiki/Octopus", "https://en.wikipedia.org/wiki/Cephalopod"]
+    assert out["images"] == [{"file": "File:O.jpg", "url": "u"}]
+
+
+def test_article_images_keeps_only_free_large_photos(monkeypatch):
+    def fake_get(params):
+        if params["prop"] == "images":
+            return {"query": {"pages": {"1": {"images": [{"title": "File:Octopus.jpg"}, {"title": "File:Logo.png"},
+                                                         {"title": "File:Small.jpg"}, {"title": "File:Paid.jpg"}]}}}}
+        info = {"File:Octopus.jpg": (2000, "CC BY-SA 4.0"), "File:Small.jpg": (300, "CC0"), "File:Paid.jpg": (3000, "All rights reserved")}
+        return {"query": {"pages": {t: {"title": t, "imageinfo": [{
+            "width": w, "thumburl": f"https://img/{t}", "descriptionurl": "d", "extmetadata": {
+                "LicenseShortName": {"value": lic}, "Artist": {"value": "<a>Jane</a>"},
+                "ImageDescription": {"value": "An octopus"}}}]} for t, (w, lic) in info.items()}}}
+    monkeypatch.setattr(research, "wiki_get", fake_get)
+    imgs = research.article_images(["Octopus"])
+    assert [(i["file"], i["artist"], i["license"]) for i in imgs] == [("File:Octopus.jpg", "Jane", "CC BY-SA 4.0")]
 
 
 def test_script_retries_until_length_is_right(cfg, tmp_path):
-    state = {"trend": {"topic": "Octopus"}, "research": {"facts": [{"fact": "f"}], "best_hook_fact": "h", "sources": ["https://w/Octopus"]}}
+    image = {"file": "File:Octopus.jpg", "artist": "Jane", "license": "CC BY-SA 4.0", "description": "An octopus"}
+    state = {"trend": {"topic": "Octopus"}, "research": {"facts": [{"fact": "f"}], "best_hook_fact": "h",
+                                                         "sources": ["https://w/Octopus"], "images": [image]}}
     out = script.run(cfg, state, tmp_path)
     assert fake_ollama.State.script_calls == 2
+    assert [seg["image"] for seg in out["segments"]][2:4] == [0, None]  # out-of-range image index dropped
+    assert out["segments"][1]["on_screen"] == "Key point 1 of this explainer"  # max 6 words
+    assert "Octopus.jpg by Jane (CC BY-SA 4.0), Wikimedia Commons" in out["description"]
     assert 82 <= len(out["script"].split()) <= 137
     assert out["tags"][:2] == ["octopus facts", "octopus"]  # primary keyword first, no duplicate
     assert out["hook_text"] == "Three hearts. Blue blood. Why?"
@@ -129,6 +153,37 @@ def test_visuals_uses_3d_still_with_zoom_when_no_clip_and_needs_no_stock_key(cfg
     probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
                             "-of", "csv=p=0", out[0]["file"]], capture_output=True, text=True).stdout.strip()
     assert probe == "1080,1920"
+
+
+def test_visuals_shows_real_image_with_label_and_frames_it_uncropped(cfg, monkeypatch, tmp_path):
+    from io import BytesIO
+    from PIL import Image
+    font = next(iter(__import__("glob").glob("/usr/share/fonts/**/*.ttf", recursive=True)), None)
+    if not font:
+        pytest.skip("no font available")
+    buf = BytesIO()
+    Image.new("RGB", (1600, 900), (30, 120, 220)).save(buf, "JPEG")  # a landscape photo
+
+    class Resp:
+        content = buf.getvalue()
+        def raise_for_status(self): pass
+    monkeypatch.setattr(visuals.requests, "get", lambda url, **kw: Resp())
+    cfg["render"] = {"hook_font_file": font}
+    still = tmp_path / "still.png"
+    Image.new("RGB", (704, 1280), (200, 80, 40)).save(still)
+    state = {"sound": {"voice_rate": 1.0}, "animate": {"clips": {}, "stills": {"1": str(still)}},
+             "research": {"images": [{"url": "https://upload.wikimedia.org/x.jpg"}]},
+             "script": {"segments": [{"text": "one two three four five", "image": 0, "on_screen": "1801: Ceres found"},
+                                     {"text": "a b c d e", "image": None, "on_screen": "Only 3 sightings"}]}}
+    out = visuals.run(cfg, state, tmp_path)["materials"]
+    assert [m["kind"] for m in out] == ["image", "3d-still"]
+    assert abs(visuals.duration(out[0]["file"]) - 2.0) < 0.15
+    frame = tmp_path / "f.png"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", out[0]["file"], "-frames:v", "1", str(frame)], check=True)
+    img = Image.open(frame).convert("RGB")
+    assert img.size == (1080, 1920)
+    assert img.getpixel((540, 960))[2] > 180  # the photo sits in the middle, whole
+    assert img.getpixel((540, 260)) != img.getpixel((540, 960))  # label box drawn near the top
 
 
 @pytest.fixture
@@ -332,7 +387,7 @@ def test_script_never_fails_on_a_too_long_draft_and_keeps_hook_and_ending(cfg, t
     assert 56 <= words <= 93
     assert out["segments"][0]["text"].startswith("An octopus has three hearts")  # hook kept
     assert out["segments"][-1]["text"].startswith("Which octopus fact surprised you most")  # loop ending kept
-    assert fake_ollama.State.script_calls >= 4  # kept retrying, then trimmed the best draft instead of failing
+    assert fake_ollama.State.script_calls >= 3  # kept retrying, then trimmed the best draft instead of failing
 
 
 def test_trim_drops_middle_lines_only():

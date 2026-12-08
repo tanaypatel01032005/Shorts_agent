@@ -1,21 +1,26 @@
 """Agent 6 - Visuals.
 
 Builds one clip per script segment, in order of preference:
+  0. the real, freely licensed image the script chose for that line (slow zoom, blurred fill),
   1. the moving 3D clip from the animate agent,
   2. the animate agent's 3D still, brought to life with a slow zoom/pan,
   3. stock footage, only if a Pixabay or Pexels key is set (optional),
   4. the previous segment's footage.
 Every clip is fitted to its segment's narration length and to 1080x1920, so the
-picture follows the voice.
+picture follows the voice. Each segment's on-screen label (key number or term) is burned in near
+the top, so the video still teaches on mute.
 """
 import json
+import os
+import shutil
 import subprocess
+import textwrap
 import time
 from pathlib import Path
 
 import requests
 
-from .common import ROOT, log, segment_seconds
+from .common import ROOT, USER_AGENT, log, segment_seconds
 
 CACHE_FILE = ROOT / "data" / "pixabay_cache.json"
 CACHE_HOURS = 24  # Pixabay asks API users to cache search results for 24 hours
@@ -123,8 +128,48 @@ def ken_burns(image, seconds: float, dst: Path, zoom_in: bool = True) -> Path:
     return dst
 
 
+def poster(image, dst: Path) -> Path:
+    """Fit a photo/diagram on a 2160x3840 canvas over a blurred copy of itself (nothing gets cropped off)."""
+    subprocess.run([
+        "ffmpeg", "-loglevel", "error", "-y", "-i", str(image), "-filter_complex",
+        "[0:v]scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,boxblur=40:5,eq=brightness=-0.12[bg];"
+        "[0:v]scale=2040:3400:force_original_aspect_ratio=decrease:flags=lanczos[fg];"
+        "[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p",
+        "-frames:v", "1", str(dst),
+    ], check=True)
+    return dst
+
+
+def image_clip(img: dict, seconds: float, out_dir: Path, i: int) -> Path:
+    raw = out_dir / f"img{i:02d}{Path(img['url']).suffix.split('?')[0] or '.jpg'}"
+    r = requests.get(img["url"], headers={"User-Agent": USER_AGENT}, timeout=60)
+    r.raise_for_status()
+    raw.write_bytes(r.content)
+    framed = poster(raw, out_dir / f"img{i:02d}_framed.png")
+    return ken_burns(framed, seconds, out_dir / f"seg{i:02d}.mp4", zoom_in=i % 2 == 0)
+
+
+def add_label(clip: Path, text: str, font_file: str) -> Path:
+    """Burn the segment's key number/term near the top of its clip."""
+    work = clip.parent
+    shutil.copy(font_file, work / "labelfont.ttf")
+    (work / "label.txt").write_text("\n".join(textwrap.wrap(text.upper(), 18)), encoding="utf-8")
+    out = work / f"labelled_{clip.name}"
+    subprocess.run([
+        "ffmpeg", "-loglevel", "error", "-y", "-i", clip.name, "-vf",
+        "drawtext=fontfile=labelfont.ttf:textfile=label.txt:fontsize=72:fontcolor=white:line_spacing=10:"
+        "box=1:boxcolor=0x1a1a2e@0.72:boxborderw=24:x=(w-text_w)/2:y=h*0.13",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out.name,
+    ], check=True, cwd=work)  # relative names avoid ffmpeg path escaping (e.g. "C:" on Windows)
+    out.replace(clip)
+    return clip
+
+
 def run(cfg: dict, state: dict, run_dir) -> dict:
     v = cfg.get("visuals", {})
+    images = state.get("research", {}).get("images", [])
+    font = cfg.get("render", {}).get("hook_font_file") or os.environ.get("SHORTS_HOOK_FONT", "")
+    font = font if font and Path(font).exists() else ""
     ai_stills = state.get("animate", {}).get("stills", {})
     has_stock = bool(v.get("pixabay_api_key") or v.get("pexels_api_key"))
     ai_clips = state.get("animate", {}).get("clips", {})
@@ -134,9 +179,23 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     materials, previous = [], None
     for i, seg in enumerate(state["script"]["segments"]):
         seconds = segment_seconds(seg["text"], rate)
+        label = (seg.get("on_screen") or "").strip() if font else ""
+        if isinstance(seg.get("image"), int) and seg["image"] < len(images):
+            try:
+                clip = image_clip(images[seg["image"]], seconds, out_dir, i)
+                if label:
+                    add_label(clip, label, font)
+                materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 2), "kind": "image"})
+                log("visuals", f"segment {i}: real image, {seconds:.1f}s")
+                previous = clip
+                continue
+            except (requests.RequestException, subprocess.CalledProcessError) as e:
+                log("visuals", f"segment {i}: image failed ({e}); using other footage.")
         src, kind = ai_clips.get(str(i)), "3d"
         if not src and ai_stills.get(str(i)):
             clip = ken_burns(ai_stills[str(i)], seconds, out_dir / f"seg{i:02d}.mp4", zoom_in=i % 2 == 0)
+            if label:
+                add_label(clip, label, font)
             materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 2), "kind": "3d-still"})
             log("visuals", f"segment {i}: 3d-still, {seconds:.1f}s")
             previous = clip
@@ -158,6 +217,8 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
             src, kind = previous, "reused"
         previous = src
         clip = fit_clip(src, seconds, out_dir / f"seg{i:02d}.mp4")
+        if label:
+            add_label(clip, label, font)
         materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 2), "kind": kind})
         log("visuals", f"segment {i}: {kind}, {seconds:.1f}s")
     if not materials:

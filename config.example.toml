@@ -32,7 +32,8 @@ max_articles = 3         # Wikipedia articles read per topic
 
 [script]
 language = "English"
-target_words = 75        # ~30 s: short Shorts get watched to the end (and replayed) more often
+target_words = 120       # ~45-50 s: enough room to actually explain the answer
+min_score = 7            # the editor pass rewrites scripts it scores below this (1-10)
 
 [animate]
 # All visuals are AI video made on the GPU (the Kaggle job has two T4s): a moving 3D clip for every segment,
@@ -51,8 +52,8 @@ flow_shift = 5.0
 style = "3D animated render, Pixar-style, dramatic cinematic lighting, vibrant colors, dynamic camera movement, strong motion"
 budget_minutes = 120     # GPU time per day for clips (Kaggle gives ~30 GPU hours a week); unused time isn't charged
 max_clips = 14
-width = 480              # 480x832 portrait is what fits a free T4; 704x1280 needs a bigger GPU
-height = 832
+width = 704              # the model's native size: smaller sizes give broken, abstract shapes
+height = 1280
 frames = 81              # ~3.4 s at 24 fps (must be 4*n+1); segments are one short sentence each
 steps = 4                # Turbo is trained for 4 steps
 guidance = 1.0           # Turbo needs no CFG (1.0 = off, half the compute)

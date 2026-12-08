@@ -82,12 +82,16 @@ def fetch_instagram(cfg: dict) -> list[dict]:
     return posts
 
 
-SYSTEM = """You are a YouTube Shorts trend analyst for an educational faceless channel.
-You group trending posts into topics and pick ONE topic to cover. Rules for the pick:
-- Prefer the topic with the most combined views/likes across posts.
-- It must be explainable with facts, narration and generic stock footage.
-- Reject: specific songs, movies, games, celebrity gossip, breaking news about real people,
-  tragedies, medical or financial advice, and anything in the "already covered" list.
+SYSTEM = """You are a YouTube Shorts trend analyst for an educational explainer channel.
+Find what kind of subject is trending, then choose ONE SPECIFIC question our video will answer.
+Rules:
+- The topic must be a specific, curious QUESTION with a satisfying, factual answer, e.g.
+  "Why does Saturn have rings but Earth doesn't?" or "How did Gauss find a lost planet with 3 sightings?".
+  NEVER a broad category like "Space facts" or "Celestial events".
+- The answer must be explainable in 45 seconds and well covered by encyclopedia articles.
+- Prefer subjects related to the most-viewed trending posts.
+- Reject: specific songs, movies, TV shows, anime, games, celebrity gossip, breaking news about real
+  people, tragedies, medical or financial advice, and anything in the "already covered" list.
 - Our video must add an original angle, not copy the trending videos.
 Reply in JSON."""
 
@@ -103,12 +107,16 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     user = (
         "Trending posts (most viewed first):\n" + "\n".join(lines)
         + f"\n\nAlready covered (do not pick): {covered or 'none'}\n\n"
-        'Return JSON: {"topic": "...", "why_trending": "...", "approx_total_views": 0, '
+        'Return JSON: {"topic": "the specific question", "answer_preview": "one-sentence answer", '
+        '"why_trending": "...", "approx_total_views": 0, '
         '"original_angle": "how our video adds something new", '
-        '"search_keywords": ["2-4 encyclopedia search terms for researching it"], '
-        '"evidence_titles": ["titles of the posts that belong to this topic"]}'
+        '"main_subject": "the exact Wikipedia article title that best covers the answer", '
+        '"search_keywords": ["2-4 precise encyclopedia search terms, e.g. Ceres (dwarf planet), Kepler\'s laws"], '
+        '"evidence_titles": ["titles of the posts that belong to this subject"]}'
     )
     pick = ask_llm_json(cfg, SYSTEM, user, ["topic", "search_keywords"])
+    if pick.get("main_subject"):
+        pick["search_keywords"] = [pick["main_subject"]] + [k for k in pick["search_keywords"] if k != pick["main_subject"]]
     pick["evidence"] = [i for i in items if i["title"] in set(pick.get("evidence_titles", []))][:10]
     log("trend", f"Picked topic: {pick['topic']}")
     return pick

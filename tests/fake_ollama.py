@@ -25,12 +25,19 @@ def reply(system: str, user: str) -> dict:
         return {"topic": "Octopus intelligence", "why_trending": "test", "approx_total_views": 1,
                 "original_angle": "the science of their brains", "search_keywords": ["Octopus", "Cephalopod intelligence"],
                 "evidence_titles": ["Octopus opens a jar #shorts"]}
-    if "fact researcher" in system:
+    if "encyclopedia articles that directly help" in system:  # relevance filter: drop the off-topic film
+        titles = re.findall(r"^- (.+?): ", user, re.M)
+        return {"relevant": [t for t in titles if "(film)" not in t]}
+    if "researcher" in system:
         titles = re.findall(r"### SOURCE: (.+)", user)
         facts = [{"fact": f"Fact {i} from {t}", "source": t} for i, t in enumerate(titles * 4)]
         facts.append({"fact": "invented fact", "source": "Not A Real Source"})
-        return {"facts": facts, "best_hook_fact": "Octopuses have three hearts", "angle": "biology"}
-    if "Shorts narration" in system:
+        steps = [{"step": f"Step {i}", "source": titles[0]} for i in range(3)] + [{"step": "made up", "source": "Nope"}]
+        return {"answer": "Because of hemocyanin.", "explanation_steps": steps, "facts": facts,
+                "best_hook_fact": "Octopuses have three hearts", "angle": "biology"}
+    if "strict YouTube Shorts editor" in system:
+        return {"score": 9, "is_a_list_of_facts": False, "problems": [], "fix": ""}
+    if "teach one thing clearly" in system:
         State.script_calls += 1
         if State.script_calls == 1:  # first answer too short: the agent must ask for a rewrite
             return {"title": "Short", "segments": [{"text": "Too short.", "search_terms": ["x"]}], "description": "d"}
@@ -40,7 +47,10 @@ def reply(system: str, user: str) -> dict:
                 "chosen_hook": "An octopus has three hearts and blue blood.", "primary_keyword": "octopus facts",
                 "hook_text": "Three hearts. Blue blood. Why?",
                 "tags": ["#octopus", "ocean", "Octopus Facts", "science facts"],
-                "segments": [{"text": t, "search_terms": s, "scene": f"3D shot of {s[0]}"} for t, s in SEGMENTS]}
+                "segments": [{"text": t, "search_terms": s, "scene": f"3D shot of {s[0]}",
+                              "on_screen": "" if i == 0 else f"Key point {i} of this explainer video",
+                              "image": 0 if i == 2 else (99 if i == 3 else None)}
+                             for i, (t, s) in enumerate(SEGMENTS)]}
     return {}
 
 

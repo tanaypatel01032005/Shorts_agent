@@ -1,22 +1,28 @@
 """Agent 3 - Scriptwriter.
 
-Writes the Short "backwards from the swipe": several hook candidates using
-different mechanisms, the strongest true one first, one idea per segment so the
-picture changes every few seconds, and an ending that loops back to the start.
-Also writes search-friendly title, description and tags.
+Writes a 40-55 second mini-explainer that answers ONE question:
+hook question -> quick setup -> the "why", step by step -> surprising payoff -> loop line.
+Each segment gets an on-screen label (a number or key term, readable on mute) and a visual:
+a real image from the research (when it shows the actual thing) or a 3D scene to generate.
+A second pass grades the script and rewrites it once if it is a list of facts instead of an explanation.
 """
 from .common import ask_llm_json, log
 
-SYSTEM = """You write YouTube Shorts narration that viewers don't swipe away, and you never lie.
+SYSTEM = """You write YouTube Shorts that teach one thing clearly, like the best science explainer channels.
 Rules:
-- HOOK: write 5 candidate hooks using DIFFERENT mechanisms (curiosity gap, surprising specific number,
-  contrarian, stakes, mistake/myth). Each must be true to the facts and under 15 words. Pick the one a
-  stranger would most need to resolve; the narration starts with it. No "hey guys", no intro, no "in this video".
-- Use ONLY the facts given. No made-up numbers.
-- One idea per segment, one short spoken sentence each, so the picture can change every 2-4 seconds.
-- Open a question early and pay it off before the end (the payoff must deliver what the hook promised).
-- LOOP: the last sentence must lead naturally back into the first sentence, so the video replays smoothly.
-- No "like and subscribe". No emojis, hashtags or stage directions in the narration.
+- HOOK: write 5 candidate hooks with DIFFERENT mechanisms (curiosity gap, surprising number, contrarian,
+  stakes, myth). Each true to the facts, under 15 words. The narration starts with the strongest one.
+  No "hey guys", no intro, no "in this video".
+- STRUCTURE: hook (the question) -> setup (what you need to know, 1-2 lines) -> the WHY, step by step,
+  each line building on the previous with words like "because", "so", "which means", "but" -> a
+  surprising payoff that fully answers the hook -> a last line that leads back into the first line (loop).
+- NEVER a list of disconnected facts or dates. Every line must help answer the hook question.
+- Use ONLY the given facts and steps. No invented numbers.
+- Spoken, simple words a 14-year-old understands. No emojis, hashtags or stage directions.
+- Do not say "like and subscribe".
+Reply in JSON."""
+
+CRITIC = """You are a strict YouTube Shorts editor. Judge whether a script teaches one clear idea.
 Reply in JSON."""
 
 
@@ -25,46 +31,22 @@ def count_words(segments: list[dict]) -> int:
 
 
 def trim_to_length(segments: list[dict], max_words: int) -> list[dict]:
-    """Drop middle segments (never the hook or the looping last line) until the narration fits."""
+    """Last resort: drop middle segments (never the hook or the looping last line) until it fits."""
     segments = list(segments)
     while count_words(segments) > max_words and len(segments) > 4:
-        del segments[-2]  # the line before the ending: usually the least essential fact
+        del segments[-2]
     return segments
 
 
-def run(cfg: dict, state: dict, run_dir) -> dict:
-    s = cfg.get("script", {})
-    target = s.get("target_words", 75)
-    lo, hi = int(target * 0.75), int(target * 1.25)
-    lines = max(6, round(target / 8))  # models follow "N short lines" far better than a word count
-    research = state["research"]
-    facts = "\n".join(f"- {f['fact']}" for f in research["facts"])
-    user = (
-        f"Topic: {state['trend']['topic']}\nAngle: {research.get('angle', '')}\n"
-        f"Most surprising fact: {research['best_hook_fact']}\nFacts:\n{facts}\n\n"
-        f"Language: {s.get('language', 'English')}. Write EXACTLY {lines} segments, each ONE short spoken "
-        f"sentence of 6 to 10 words (about {target} words in total).\n"
-        "For each segment give:\n"
-        "- search_terms: 1-2 short ENGLISH stock-footage search terms showing generic visuals "
-        "(e.g. 'ocean waves', 'city night'), never people's names or brands;\n"
-        "- scene: ONE English sentence describing a 3D animated shot that illustrates the line, built to stop "
-        "the scroll: a vivid main subject DOING something with big visible motion (bursting, flying, spinning, "
-        "transforming, zooming through), the setting, and a dynamic camera move. Make the first scene the most "
-        "striking. No on-screen text, no real people, no logos.\n"
-        "Also give:\n"
-        "- primary_keyword: the 2-4 word phrase people would search for this topic;\n"
-        "- title: starts with or contains the primary keyword in the first 40 characters, 40-60 characters, "
-        "clear rather than clever, no hashtags, no clickbait the video doesn't pay off;\n"
-        "- hook_text: the hook as big on-screen text, max 6 words, readable on mute;\n"
-        "- description: first line states the value, primary keyword in the first two lines, 2-4 sentences;\n"
-        "- tags: 5-10, the first one exactly the primary keyword.\n"
-        'Return JSON: {"hook_candidates": [{"hook": "...", "mechanism": "..."}], "chosen_hook": "...", '
-        '"primary_keyword": "...", "title": "...", "hook_text": "...", '
-        '"segments": [{"text": "...", "search_terms": ["..."], "scene": "..."}], '
-        '"description": "...", "tags": ["..."]}'
-    )
-    feedback, best = "", None
-    for _ in range(4):
+def image_menu(images: list[dict]) -> str:
+    if not images:
+        return "(no images available: use scenes only)"
+    return "\n".join(f"[{i}] {img['description']}" for i, img in enumerate(images))
+
+
+def write(cfg: dict, user: str, lines: int, lo: int, hi: int, target: int, extra: str = "") -> dict:
+    feedback, best = extra, None
+    for _ in range(3):
         out = ask_llm_json(cfg, SYSTEM, user + feedback, ["title", "segments", "description", "chosen_hook"])
         out["segments"] = [seg for seg in out["segments"] if seg.get("text", "").strip()]
         words = count_words(out["segments"])
@@ -72,26 +54,88 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
             best = out
         if lo <= words <= hi:
             break
-        feedback = (f"\n\nYour last answer had {len(out['segments'])} segments and {words} words. "
-                    f"Write exactly {lines} segments of 6 to 10 words each.")
+        feedback = extra + (f"\n\nYour last answer had {len(out['segments'])} segments and {words} words. "
+                            f"It MUST have about {lines} segments and {lo}-{hi} words in total.")
         log("script", f"Narration was {words} words; asking for a rewrite.")
-    out = best
+    return best
+
+
+def critique(cfg: dict, question: str, script_text: str) -> dict:
+    return ask_llm_json(cfg, CRITIC, (
+        f"Question the video must answer: {question}\nScript:\n{script_text}\n\n"
+        "Score 1-10: does a viewer clearly learn the answer and WHY? Is every line connected to the last "
+        "(not a list of facts or dates)? Is the hook gripping and paid off?\n"
+        'Return JSON: {"score": 0, "is_a_list_of_facts": false, "problems": ["..."], "fix": "how to rewrite it"}'),
+        ["score"])
+
+
+def run(cfg: dict, state: dict, run_dir) -> dict:
+    s = cfg.get("script", {})
+    target = s.get("target_words", 120)
+    lo, hi = int(target * 0.8), int(target * 1.2)
+    lines = max(7, round(target / 13))
+    research = state["research"]
+    question = state["trend"]["topic"]
+    steps = "\n".join(f"{i + 1}. {st['step']}" for i, st in enumerate(research.get("explanation_steps", [])))
+    facts = "\n".join(f"- {f['fact']}" for f in research["facts"])
+    images = research.get("images", [])
+    user = (
+        f"Question to answer: {question}\nAnswer in one sentence: {research.get('answer', '')}\n"
+        f"Angle: {research.get('angle', '')}\nMost surprising fact: {research['best_hook_fact']}\n"
+        f"Explanation steps (in order):\n{steps or '(none)'}\nFacts:\n{facts}\n\n"
+        f"Real images you may show (index: what it shows):\n{image_menu(images)}\n\n"
+        f"Language: {s.get('language', 'English')}. Write about {lines} segments, each 1-2 short spoken "
+        f"sentences ({lo}-{hi} words in total, about 45 seconds).\n"
+        "For each segment give:\n"
+        "- text: the narration;\n"
+        "- on_screen: 2-6 words shown big on screen: the key number, name or term of that line "
+        "(e.g. \"1801: Ceres found\", \"Only 3 sightings\"); empty for the hook;\n"
+        "- image: the index of a real image ONLY if it shows exactly what the line talks about, else null;\n"
+        "- scene: if image is null, ONE sentence describing a simple, concrete 3D animated shot of a "
+        "physical subject (a planet, a ship, a telescope, a scientist at a desk) with clear motion and a "
+        "camera move. Never abstract things like equations, forces or data. No text, no logos;\n"
+        "- search_terms: 1-2 short English stock-footage terms (backup).\n"
+        "Also give: primary_keyword (2-4 words people search), title (keyword in the first 40 characters, "
+        "40-60 characters, clear, no hashtags), hook_text (max 6 words, on screen during the hook), "
+        "description (first line states what viewers learn; keyword in the first two lines; 2-4 sentences), "
+        "tags (5-10, first = primary_keyword).\n"
+        'Return JSON: {"hook_candidates": [{"hook": "...", "mechanism": "..."}], "chosen_hook": "...", '
+        '"primary_keyword": "...", "title": "...", "hook_text": "...", '
+        '"segments": [{"text": "...", "on_screen": "...", "image": null, "scene": "...", "search_terms": ["..."]}], '
+        '"description": "...", "tags": ["..."]}'
+    )
+    out = write(cfg, user, lines, lo, hi, target)
+    review = critique(cfg, question, " ".join(seg["text"] for seg in out["segments"]))
+    log("script", f"Editor score {review.get('score')}/10. {'; '.join(review.get('problems', []))[:200]}")
+    if review.get("score", 10) < s.get("min_score", 7) or review.get("is_a_list_of_facts"):
+        out = write(cfg, user, lines, lo, hi, target, extra=(
+            "\n\nAn editor rejected your previous draft:\n- " + "\n- ".join(review.get("problems", []))
+            + f"\nFix: {review.get('fix', 'make it one connected explanation')}\nRewrite it."))
+        log("script", "Rewrote the script after the editor's notes.")
+
     segments = trim_to_length(out["segments"], hi)
     words = count_words(segments)
-    if words < lo * 0.8 or len(segments) < 3:
+    if words < lo * 0.7 or len(segments) < 4:
         raise RuntimeError(f"Script too short ({words} words) even after retries.")
-    if words != count_words(out["segments"]):
-        log("script", f"Trimmed the best draft to {words} words (kept the hook and the ending).")
-    script = " ".join(seg["text"].strip() for seg in segments)
+    for seg in segments:  # keep image choices valid
+        if not isinstance(seg.get("image"), int) or not 0 <= seg["image"] < len(images):
+            seg["image"] = None
+        seg["on_screen"] = " ".join(str(seg.get("on_screen") or "").split()[:6])
     out["segments"] = segments
-    out["script"] = script
+    out["script"] = " ".join(seg["text"].strip() for seg in segments)
     out["title"] = out["title"].strip()[:90]
     out["hook_text"] = " ".join((out.get("hook_text") or out["chosen_hook"]).split()[:6])
-    out["description"] = out["description"].strip() + "\n\nSources:\n" + "\n".join(research.get("sources", []))
+    used = sorted({seg["image"] for seg in segments if seg["image"] is not None})
+    out["image_credits"] = [f"{images[i]['file'][5:]} by {images[i]['artist']} ({images[i]['license']}), "
+                            f"Wikimedia Commons" for i in used]
+    out["description"] = (out["description"].strip() + "\n\nSources:\n" + "\n".join(research.get("sources", []))
+                          + ("\n\nImages:\n" + "\n".join(out["image_credits"]) if used else ""))
     tags = [t.strip("# ") for t in out.get("tags", []) if t.strip("# ")]
     keyword = (out.get("primary_keyword") or "").strip()
     if keyword:
         tags = [keyword] + [t for t in tags if t.lower() != keyword.lower()]
     out["tags"] = tags[:15]
-    log("script", f"\"{out['title']}\" - {words} words, {len(segments)} segments, hook: {out['chosen_hook']}")
+    out["editor_review"] = review
+    log("script", f"\"{out['title']}\" - {words} words, {len(segments)} segments, {len(used)} real images, "
+                  f"hook: {out['chosen_hook']}")
     return out
