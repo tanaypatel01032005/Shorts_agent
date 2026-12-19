@@ -1,12 +1,27 @@
-"""Agent 4 - Sound.
+"""Agent 4 - Voice.
 
-Chooses the narration voice and background music, and checks the narration
-will fit the Shorts length before we spend minutes rendering.
+Records the narration, one audio file per script segment, so every clip can be cut to exactly
+the length of its line. Engines (sound.engine):
+  "chatterbox"  expressive open-source voice (Resemble AI Chatterbox) on a Modal GPU;
+  "elevenlabs"  paid, the most natural voice (needs sound.elevenlabs_api_key);
+  "edge"        free Microsoft Edge voice, also the automatic fallback if another engine fails.
+If the narration runs past the Shorts limit it is sped up slightly (max 1.2x, pitch kept).
+With render.engine = "mpt" (the old MoneyPrinterTurbo renderer) the voice is made there instead.
 """
+import base64
+import json
+import subprocess
+from pathlib import Path
+
+import requests
+
 from .common import WORDS_PER_SECOND, log
 
+GAP = 0.15  # seconds of silence after each line, so sentences don't run into each other
 
-def run(cfg: dict, state: dict, run_dir) -> dict:
+
+def legacy_settings(cfg: dict, state: dict) -> dict:
+    """render.engine = "mpt": MoneyPrinterTurbo makes the Edge voice itself; only check the length here."""
     s = cfg.get("sound", {})
     max_seconds = cfg["render"].get("max_seconds", 60)
     rate = float(s.get("rate", 1.0))
@@ -29,3 +44,146 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     }
     log("sound", f"Voice {out['voice_name']} @ {rate}x, ~{out['estimated_seconds']}s, music: {bgm_file or 'random'}")
     return out
+
+
+def duration(path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return float(json.loads(out)["format"]["duration"])
+
+
+# ---- engines: each returns [(audio bytes, file suffix, words or None)] in segment order ----------------
+
+def edge_voice(texts: list[str], s: dict) -> list:
+    import edge_tts
+
+    voice = s.get("voice", "en-US-AndrewMultilingualNeural")
+    voice = voice.removesuffix("-Male").removesuffix("-Female")  # MoneyPrinterTurbo-style names
+    rate = f"{round((float(s.get('rate', 1.0)) - 1) * 100):+d}%"
+    out = []
+    for text in texts:
+        audio, words = b"", []
+        for chunk in edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary").stream_sync():
+            if chunk["type"] == "audio":
+                audio += chunk["data"]
+            elif chunk["type"] == "WordBoundary":
+                start = chunk["offset"] / 1e7
+                words.append({"word": chunk["text"], "start": round(start, 3),
+                              "end": round(start + chunk["duration"] / 1e7, 3)})
+        if not audio:
+            raise RuntimeError("Edge returned no audio")
+        out.append((audio, ".mp3", words or None))
+    return out
+
+
+def elevenlabs_voice(texts: list[str], s: dict) -> list:
+    out = []
+    for text in texts:
+        r = requests.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{s.get('elevenlabs_voice_id', 'pNInz6obpgDQGcFmaJgB')}/with-timestamps",
+            headers={"xi-api-key": s["elevenlabs_api_key"]}, timeout=120,
+            json={"text": text, "model_id": s.get("elevenlabs_model", "eleven_multilingual_v2"),
+                  "voice_settings": {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35}})
+        r.raise_for_status()
+        data = r.json()
+        a = data.get("alignment") or {}
+        words, current = [], None
+        for ch, start, end in zip(a.get("characters", []), a.get("character_start_times_seconds", []),
+                                  a.get("character_end_times_seconds", [])):
+            if ch.isspace():
+                current = None
+                continue
+            if current is None:
+                current = {"word": "", "start": start, "end": end}
+                words.append(current)
+            current["word"] += ch
+            current["end"] = end
+        out.append((base64.b64decode(data["audio_base64"]), ".mp3", words or None))
+    return out
+
+
+def chatterbox_voice(cfg: dict, texts: list[str], s: dict) -> list:
+    from . import gpu
+
+    if not gpu.use_modal(cfg):
+        raise RuntimeError("the Chatterbox voice needs Modal (modal.enabled = true)")
+    if gpu.todays_gpu_seconds(cfg, 300) < 120:
+        raise RuntimeError("no GPU budget left this month")
+    sample = Path(s["voice_sample"]).read_bytes() if s.get("voice_sample") else None
+    settings = {"exaggeration": s.get("exaggeration", 0.6), "cfg_weight": s.get("cfg_weight", 0.45),
+                "temperature": s.get("temperature", 0.8)}
+    wavs = gpu.on_modal_metered(cfg, "make_voice", texts, settings, sample)
+    return [(w, ".wav", None) for w in wavs]
+
+
+# ---- post-processing -----------------------------------------------------------------------------
+
+def finish(raw: Path, dst: Path, trim: bool) -> Path:
+    """48 kHz mono wav; silence trimmed at both ends (engines without word timings); a short gap after."""
+    filters = []
+    if trim:
+        filters += ["silenceremove=start_periods=1:start_threshold=-45dB",
+                    "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse"]
+    filters.append(f"apad=pad_dur={GAP}")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw), "-af", ",".join(filters),
+                    "-ar", "48000", "-ac", "1", str(dst)], check=True)
+    return dst
+
+
+def record(cfg: dict, texts: list[str], engine: str) -> list:
+    s = cfg.get("sound", {})
+    if engine == "chatterbox":
+        return chatterbox_voice(cfg, texts, s)
+    if engine == "elevenlabs":
+        return elevenlabs_voice(texts, s)
+    return edge_voice(texts, s)
+
+
+def run(cfg: dict, state: dict, run_dir) -> dict:
+    if cfg.get("render", {}).get("engine", "ffmpeg") == "mpt":
+        return legacy_settings(cfg, state)
+    s = cfg.get("sound", {})
+    engine = s.get("engine", "edge")
+    texts = [seg["text"] for seg in state["script"]["segments"]]
+    try:
+        takes = record(cfg, texts, engine)
+    except Exception as e:  # never lose the day's video over the voice: fall back to the free Edge voice
+        if engine == "edge":
+            raise
+        log("sound", f"{engine} voice failed ({e}); using the free Edge voice instead.")
+        engine, takes = "edge", record(cfg, texts, "edge")
+
+    out_dir = Path(run_dir) / "audio"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    segments = []
+    for i, (audio, suffix, words) in enumerate(takes):
+        raw = out_dir / f"raw{i:02d}{suffix}"
+        raw.write_bytes(audio)
+        wav = finish(raw, out_dir / f"seg{i:02d}.wav", trim=words is None)
+        raw.unlink()
+        segments.append({"file": str(wav), "seconds": duration(wav), "words": words})
+    max_seconds = cfg["render"].get("max_seconds", 60) - 1.0
+    total = sum(seg["seconds"] for seg in segments)
+    if total > max_seconds:
+        tempo = total / max_seconds
+        if tempo > 1.2:
+            raise RuntimeError(f"Narration is {total:.0f}s, too long for a Short; lower script.target_words.")
+        log("sound", f"Speeding the narration up {tempo:.2f}x to fit {max_seconds + 1:.0f}s.")
+        for seg in segments:
+            fast = Path(seg["file"]).with_suffix(".fast.wav")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", seg["file"], "-af", f"atempo={tempo:.4f}",
+                            str(fast)], check=True)
+            fast.replace(seg["file"])
+            seg["seconds"] = duration(seg["file"])
+            if seg["words"]:
+                seg["words"] = [{**w, "start": round(w["start"] / tempo, 3), "end": round(w["end"] / tempo, 3)}
+                                for w in seg["words"]]
+    for seg in segments:
+        seg["seconds"] = round(seg["seconds"], 3)
+    total = sum(seg["seconds"] for seg in segments)
+    bgm_file = s.get("bgm_file", "")
+    log("sound", f"{engine} voice: {len(segments)} lines, {total:.1f}s.")
+    return {"engine": engine, "segments": segments, "total_seconds": round(total, 2),
+            "voice_name": s.get("voice", "en-US-AndrewMultilingualNeural-Male"), "voice_rate": 1.0,
+            "bgm_type": "custom" if bgm_file else "random", "bgm_file": bgm_file,
+            "bgm_volume": s.get("bgm_volume", 0.15)}

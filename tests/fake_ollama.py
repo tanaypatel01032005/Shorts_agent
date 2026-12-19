@@ -22,9 +22,18 @@ class State:
 
 def reply(system: str, user: str) -> dict:
     if "trend analyst" in system:
-        return {"topic": "Octopus intelligence", "why_trending": "test", "approx_total_views": 1,
-                "original_angle": "the science of their brains", "search_keywords": ["Octopus", "Cephalopod intelligence"],
+        base = {"why_trending": "test", "original_angle": "the science of their brains", "format": "why-does",
                 "evidence_titles": ["Octopus opens a jar #shorts"]}
+        return {"candidates": [
+            {**base, "topic": "Why do cats purr?", "demand": 9, "competition": 9, "main_subject": "Thin topic",
+             "search_keywords": ["Cat"]},
+            {**base, "topic": "Octopus intelligence", "demand": "8", "competition": 3, "main_subject": "Octopus",
+             "search_keywords": ["Cephalopod intelligence", "Octopus"]},
+            {"topic": "", "search_keywords": []}]}
+    if "Shorts strategist" in system:
+        return {"formats": [{"name": "why-does", "why_it_works": "curiosity", "example_titles": ["Why do..."]}],
+                "hook_patterns": [{"pattern": "contradiction", "example": "Everything you know about X is wrong"}],
+                "ideal_seconds": 90, "recurring_subjects": ["animals"], "avoid": ["slow intros"]}
     if "encyclopedia articles that directly help" in system:  # relevance filter: drop the off-topic film
         titles = re.findall(r"^- (.+?): ", user, re.M)
         return {"relevant": [t for t in titles if "(film)" not in t]}

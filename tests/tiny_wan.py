@@ -21,6 +21,7 @@ def build(path) -> str:
                                           num_layers=2, cross_attn_norm=True, qk_norm="rms_norm_across_heads",
                                           rope_max_seq_len=32),
         scheduler=FlowMatchEulerDiscreteScheduler(shift=7.0),
+        expand_timesteps=True,  # like Wan 2.2 TI2V-5B: the same weights also animate a photo
     )
     pipe.save_pretrained(path)
     return str(path)

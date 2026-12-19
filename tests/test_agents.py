@@ -1,5 +1,6 @@
 """Unit tests for each agent. External APIs are faked; ffmpeg checks run for real."""
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -38,8 +39,10 @@ def test_trend_collects_youtube_and_picks_topic(cfg, monkeypatch, tmp_path):
     monkeypatch.setattr("agents.common.HISTORY_FILE", tmp_path / "h.json")
     calls = []
 
-    def fake_get(url, params, timeout):
+    def fake_get(url, params, timeout, headers=None):
         calls.append((url, params))
+        if "wikipedia" in url:  # article size: the octopus has plenty of material, the cat topic almost none
+            return Resp({"query": {"search": [{"size": 90000 if params["srsearch"] == "Octopus" else 3000}]}})
         if url.endswith("/search"):
             return Resp({"items": [{"id": {"videoId": "a"}}, {"id": {"videoId": "b"}}]})
         return Resp({"items": [
@@ -49,10 +52,42 @@ def test_trend_collects_youtube_and_picks_topic(cfg, monkeypatch, tmp_path):
 
     monkeypatch.setattr(trend.requests, "get", fake_get)
     out = trend.run(cfg, {}, tmp_path)
+    # the cat question has more demand but is crowded and has little source material
     assert out["topic"] == "Octopus intelligence"
+    assert out["search_keywords"][0] == "Octopus" and out["other_candidates"] == ["Why do cats purr?"]
     assert out["evidence"][0]["url"] == "https://www.youtube.com/shorts/a"
     search = calls[0][1]
     assert search["videoDuration"] == "short" and search["order"] == "viewCount" and search["regionCode"] == "IN"
+
+
+def test_market_ranks_rising_shorts_and_refreshes_playbook_weekly(cfg, monkeypatch, tmp_path):
+    from agents import market
+    monkeypatch.setattr(market, "PLAYBOOK_FILE", tmp_path / "playbook.json")
+    now = __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+    ago = lambda h: (now - __import__("datetime").timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    video = lambda vid, h, views, dur, ch: {"id": vid, "snippet": {"title": f"t{vid}", "publishedAt": ago(h), "channelId": ch},
+                                           "statistics": {"viewCount": str(views)}, "contentDetails": {"duration": dur}}
+
+    def fake_get(url, params, timeout):
+        if url.endswith("/search"):
+            return Resp({"items": [{"id": {"videoId": "old"}}, {"id": {"videoId": "new"}}]})
+        if url.endswith("/channels"):
+            return Resp({"items": [{"id": "small", "statistics": {"subscriberCount": "500"}},
+                                   {"id": "big", "statistics": {"subscriberCount": "2000000"}}]})
+        if params.get("chart"):
+            return Resp({"items": [{"id": "long"}]})
+        return Resp({"items": [video("old", 100, 100000, "PT50S", "big"), video("new", 2, 20000, "PT1M5S", "small"),
+                               video("long", 5, 900000, "PT12M", "big")]})
+
+    monkeypatch.setattr(market.requests, "get", fake_get)
+    out = market.run(cfg, {}, tmp_path)
+    assert [v["url"][-3:] for v in out["rising"]] == ["new", "old"]  # long video dropped; 10,000/h beats 1,000/h
+    assert out["rising"][0]["views_per_sub"] == 20.0 and out["rising"][0]["seconds"] == 65
+    assert out["playbook"]["ideal_seconds"] == 58  # clamped to a Short's length
+    assert out["playbook"]["formats"][0]["name"] == "why-does"
+    first = (tmp_path / "playbook.json").read_text()
+    market.run(cfg, {}, tmp_path)  # same week: the saved playbook is reused, not rebuilt
+    assert (tmp_path / "playbook.json").read_text() == first
 
 
 def test_trend_fails_clearly_without_any_source(cfg, tmp_path):
@@ -315,6 +350,7 @@ def test_animate_disabled_returns_no_clips(cfg, tmp_path):
 
 
 def test_sound_speeds_up_slightly_long_scripts_and_rejects_very_long(cfg, tmp_path):
+    cfg["render"]["engine"] = "mpt"  # the old renderer: only a length check here
     out = sound.run(cfg, {"script": {"script": "word " * 160}}, tmp_path)
     assert out["voice_rate"] > 1.0 and out["estimated_seconds"] <= 60
     with pytest.raises(RuntimeError, match="too long"):
@@ -394,3 +430,137 @@ def test_trim_drops_middle_lines_only():
     segs = [{"text": w} for w in ["hook a b", "m1 a b", "m2 a b", "m3 a b", "m4 a b", "end a b"]]
     out = script.trim_to_length(segs, 12)
     assert [s["text"] for s in out] == ["hook a b", "m1 a b", "m2 a b", "end a b"]
+
+
+def tone(path, seconds, lead=0.0):
+    """A test 'voice': optional leading silence, then a tone."""
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=frequency=300:duration={seconds}",
+                    "-af", f"adelay={int(lead * 1000)}", "-ar", "24000", str(path)], check=True)
+    return Path(path).read_bytes()
+
+
+def test_sound_records_each_line_and_falls_back_to_edge(cfg, monkeypatch, tmp_path):
+    calls = []
+
+    def fake_record(cfg, texts, engine):
+        calls.append(engine)
+        if engine == "chatterbox":
+            raise RuntimeError("Modal is down")
+        return [(tone(tmp_path / f"t{i}.mp3", 2.0), ".mp3", [{"word": "hi", "start": 0.1, "end": 0.4}])
+                for i, _ in enumerate(texts)]
+
+    monkeypatch.setattr(sound, "record", fake_record)
+    cfg["sound"]["engine"] = "chatterbox"
+    state = {"script": {"segments": [{"text": "one two"}, {"text": "three four"}]}}
+    out = sound.run(cfg, state, tmp_path)
+    assert calls == ["chatterbox", "edge"] and out["engine"] == "edge"
+    assert len(out["segments"]) == 2
+    assert abs(out["segments"][0]["seconds"] - 2.15) < 0.08  # the line plus a short pause
+    assert out["segments"][0]["words"] == [{"word": "hi", "start": 0.1, "end": 0.4}]
+
+
+def test_sound_trims_silence_and_speeds_up_to_fit(cfg, monkeypatch, tmp_path):
+    monkeypatch.setattr(sound, "record", lambda cfg, texts, engine: [
+        (tone(tmp_path / f"t{i}.wav", 16.0, lead=1.0), ".wav", None) for i, _ in enumerate(texts)])
+    cfg["sound"]["engine"] = "chatterbox"
+    out = sound.run(cfg, {"script": {"segments": [{"text": "a"}] * 4}}, tmp_path)
+    assert out["total_seconds"] <= 59.5  # 4 x 16 s = 64 s, sped up to fit (the leading second was trimmed)
+    with pytest.raises(RuntimeError, match="too long"):
+        sound.run(cfg, {"script": {"segments": [{"text": "a"}] * 5}}, tmp_path / "x")
+
+
+def test_caption_times_follow_the_voice_and_fill_gaps():
+    words = "Why does Ceres, a dwarf planet, hide an ocean?".split()
+    timed = [{"word": w, "start": s, "end": e} for w, s, e in
+             [("Why", .1, .3), ("does", .3, .5), ("Ceres", .5, .9), ("hide", 1.8, 2.0), ("an", 2.0, 2.1), ("ocean", 2.1, 2.6)]]
+    out = compile.assign_times(words, timed, 3.0)
+    assert [w for w, _, _ in out] == words
+    assert out[2][1:] == (.5, .9) and out[6][1] == 1.8
+    assert .9 <= out[3][1] < out[4][1] < out[5][1] < 1.8  # unmatched words spread over the gap, in order
+    spread = compile.assign_times(["a", "b"], None, 2.0)
+    assert spread[0][1] == 0 and abs(spread[-1][2] - 2.0) < 1e-6
+
+
+def test_ffmpeg_render_joins_clips_voice_music_and_captions(cfg, monkeypatch, tmp_path):
+    font = next(iter(__import__("glob").glob("/usr/share/fonts/**/DejaVuSans-Bold.ttf", recursive=True)), None)
+    if not font:
+        pytest.skip("no font available")
+    monkeypatch.setattr(compile, "whisper_words", lambda path: None)
+    music = tmp_path / "songs"
+    music.mkdir()
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=880:duration=3",
+                    str(music / "song.mp3")], check=True)
+    clips, voice = [], []
+    for i in range(2):
+        clips.append(make_video(tmp_path / f"c{i}.mp4", seconds=2.5))
+        tone(tmp_path / f"v{i}.wav", 2.5)
+        voice.append({"file": str(tmp_path / f"v{i}.wav"), "seconds": 2.5, "words": None})
+    cfg["render"].update({"hook_font_file": font})
+    cfg["sound"]["music_dir"] = str(music)
+    state = {"script": {"segments": [{"text": "Why is the sky blue?"}, {"text": "Because of tiny molecules."}],
+                        "hook_text": "Why is the sky blue?"},
+             "sound": {"segments": voice},
+             "visuals": {"materials": [{"segment": i, "file": str(c), "seconds": 2.5} for i, c in enumerate(clips)]}}
+    out = compile.run(cfg, state, tmp_path)
+    assert out["passed"] and abs(out["duration"] - 5.0) < 0.2
+    assert out["mean_volume_db"] > -35
+
+
+def test_gemini_picks_newest_stable_flash_and_waits_out_rate_limits(monkeypatch):
+    from agents import common
+    common._gemini_model.clear()
+    models = {"models": [{"name": f"models/{n}", "supportedGenerationMethods": ["generateContent"]} for n in
+                         ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-3.9-flash-preview",
+                          "gemini-3.8-pro"]]}
+    monkeypatch.setattr(common.requests, "get", lambda url, headers, params, timeout: Resp(models))
+    posts = []
+
+    class Busy:
+        status_code, headers = 429, {"Retry-After": "1"}
+
+    def fake_post(url, json, headers, timeout):
+        posts.append(url)
+        if len(posts) == 1:
+            return Busy()
+        return Resp({"candidates": [{"content": {"parts": [{"text": "thinking...", "thought": True},
+                                                           {"text": '{"topic": "x"}'}]}}]})
+    monkeypatch.setattr(common.requests, "post", fake_post)
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    cfg = {"llm": {"provider": "gemini", "api_key": "k", "model": ""}}
+    assert common.ask_llm_json(cfg, "sys", "user", ["topic"]) == {"topic": "x"}
+    assert posts[-1].endswith("/models/gemini-3.8-flash:generateContent") and len(posts) == 2
+
+
+def test_gpu_spending_guard_shares_the_month_fairly(cfg, monkeypatch, tmp_path):
+    from agents import gpu
+    monkeypatch.setattr(gpu, "SPEND_FILE", tmp_path / "spend.json")
+    monkeypatch.setattr(gpu, "local_gpu", lambda: False)
+    cfg["modal"] = {"enabled": True, "gpu": "L4", "monthly_usd_limit": 38}
+    assert gpu.use_modal(cfg)
+    assert gpu.todays_gpu_seconds(cfg, 600) == 600  # plenty left: what was asked
+    gpu.record_spend(37.9)
+    assert gpu.todays_gpu_seconds(cfg, 600) < 600 * 0.5  # $0.10 left this month: a few minutes at most
+    gpu.record_spend(1.0)
+    assert gpu.todays_gpu_seconds(cfg, 600) == 0  # over the limit: no GPU time at all
+
+
+def test_animate_brings_real_photos_to_life(cfg, monkeypatch, tmp_path, tiny_wan):
+    from io import BytesIO
+    from PIL import Image
+    buf = BytesIO()
+    Image.new("RGB", (300, 200), (30, 120, 220)).save(buf, "JPEG")
+
+    class Photo:
+        content = buf.getvalue()
+        def raise_for_status(self): pass
+    monkeypatch.setattr(animate.requests, "get", lambda url, **kw: Photo())
+    cfg["animate"] = {"enabled": True, "allow_cpu": True, "model": tiny_wan, "height": 32, "width": 32,
+                      "steps": 2, "fps": 8, "budget_minutes": 10, "stills": False, "max_frames": 21}
+    state = {"research": {"images": [{"url": "https://upload.wikimedia.org/x.jpg"}]},
+             "sound": {"segments": [{"seconds": 1.0}, {"seconds": 6.0}]},
+             "script": {"segments": [{"text": "a", "image": 0, "scene": "slow push-in"}, {"text": "b", "scene": "a ship"}]}}
+    jobs = animate.make_jobs(cfg, state, skip=set())
+    assert jobs[0]["image"] and "slow push-in" in jobs[0]["prompt"] and jobs[1]["image"] is None
+    assert jobs[0]["frames"] == 13 and jobs[1]["frames"] == 21  # long enough for the line, within max_frames
+    out = animate.run(cfg, state, tmp_path)
+    assert sorted(out["clips"]) == ["0", "1"] and out["animated_photos"] == ["0"]

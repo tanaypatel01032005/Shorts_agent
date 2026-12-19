@@ -66,7 +66,9 @@ def build_body(cfg: dict, script: dict, materials: list | None = None) -> dict:
         "status": {
             "privacyStatus": up.get("privacy", "private"),
             "selfDeclaredMadeForKids": False,
-            "containsSyntheticMedia": bool(up.get("contains_synthetic_media", False)),
+            # real photos animated by AI look like real footage, so YouTube's disclosure applies to them
+            "containsSyntheticMedia": bool(up.get("contains_synthetic_media", False))
+            or any(m.get("kind") == "photo-motion" for m in materials or []),
         },
     }
 

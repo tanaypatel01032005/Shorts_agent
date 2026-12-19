@@ -18,7 +18,9 @@ Rules:
   surprising payoff that fully answers the hook -> a last line that leads back into the first line (loop).
 - NEVER a list of disconnected facts or dates. Every line must help answer the hook question.
 - Use ONLY the given facts and steps. No invented numbers.
-- Spoken, simple words a 14-year-old understands. No emojis, hashtags or stage directions.
+- WRITE FOR THE EAR: short punchy sentences, one breath each; vary rhythm; use "you"; put the key
+  word at the END of the sentence; use a dash or "..." where a dramatic pause helps; questions that
+  make the viewer guess. Simple words a 14-year-old understands. No emojis, hashtags or stage directions.
 - Do not say "like and subscribe".
 Reply in JSON."""
 
@@ -76,10 +78,21 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     lines = max(7, round(target / 13))
     research = state["research"]
     question = state["trend"]["topic"]
+    playbook = state.get("market", {}).get("playbook") or {}
+    if playbook.get("ideal_seconds") and not s.get("fixed_length"):  # match what's winning this week
+        target = int(min(max(round(playbook["ideal_seconds"] * 2.5), 80), 130))
+        lo, hi = int(target * 0.8), int(target * 1.2)
+        lines = max(7, round(target / 13))
     steps = "\n".join(f"{i + 1}. {st['step']}" for i, st in enumerate(research.get("explanation_steps", [])))
     facts = "\n".join(f"- {f['fact']}" for f in research["facts"])
     images = research.get("images", [])
+    fmt = state["trend"].get("format", "")
+    hooks = "\n".join(f"- {h['pattern']}: {h.get('example', '')}" for h in playbook.get("hook_patterns", []))
+    market_notes = (f"Format to use (winning this week): {fmt}\nHook patterns working right now:\n{hooks}\n"
+                    f"Pacing of the winners: {playbook.get('pacing', 'n/a')}\nAvoid: {', '.join(playbook.get('avoid', [])) or 'n/a'}\n\n"
+                    ) if playbook else ""
     user = (
+        market_notes +
         f"Question to answer: {question}\nAnswer in one sentence: {research.get('answer', '')}\n"
         f"Angle: {research.get('angle', '')}\nMost surprising fact: {research['best_hook_fact']}\n"
         f"Explanation steps (in order):\n{steps or '(none)'}\nFacts:\n{facts}\n\n"
@@ -90,10 +103,13 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         "- text: the narration;\n"
         "- on_screen: 2-6 words shown big on screen: the key number, name or term of that line "
         "(e.g. \"1801: Ceres found\", \"Only 3 sightings\"); empty for the hook;\n"
-        "- image: the index of a real image ONLY if it shows exactly what the line talks about, else null;\n"
-        "- scene: if image is null, ONE sentence describing a simple, concrete 3D animated shot of a "
-        "physical subject (a planet, a ship, a telescope, a scientist at a desk) with clear motion and a "
-        "camera move. Never abstract things like equations, forces or data. No text, no logos;\n"
+        "- image: the index of a real image ONLY if it shows exactly what the line talks about, else null. "
+        "The photo will be brought to life as a moving video clip;\n"
+        "- scene: ONE sentence. If you chose an image: how it should come alive (camera move plus natural "
+        "motion, e.g. \"slow push-in as the planet rotates and sunlight sweeps across its craters\"). If not: a "
+        "simple, concrete 3D animated shot of a physical subject (a planet, a ship, a telescope, a scientist "
+        "at a desk) with clear motion and a camera move. Never abstract things like equations, forces or data. "
+        "No text, no logos. Consecutive scenes should feel like one film: same style and lighting;\n"
         "- search_terms: 1-2 short English stock-footage terms (backup).\n"
         "Also give: primary_keyword (2-4 words people search), title (keyword in the first 40 characters, "
         "40-60 characters, clear, no hashtags), hook_text (max 6 words, on screen during the hook), "

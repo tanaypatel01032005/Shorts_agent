@@ -1,13 +1,17 @@
 """Agent 7 - Compiler and verifier.
 
-Sends the script, the ordered clips from the visuals agent and the sound
-settings to a local MoneyPrinterTurbo server, which generates the voiceover and
-subtitles, adds music and renders the 9:16 video. Then checks the finished file
-with ffprobe/ffmpeg.
+render.engine = "ffmpeg" (default): joins the clips, lays the recorded narration over them, adds
+big word-by-word captions that light up as each word is spoken (timed from the voice engine, or
+by Whisper, or by word length), background music that ducks under the voice, the on-screen hook,
+and loudness normalisation for phones.
+render.engine = "mpt": the older MoneyPrinterTurbo server makes voice, captions and music.
+Then the finished file is checked with ffprobe/ffmpeg.
 """
+import difflib
 import json
 import math
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -94,6 +98,190 @@ def render(cfg: dict, state: dict, out_path: Path) -> Path:
     raise TimeoutError("Render took too long.")
 
 
+# ---- ffmpeg renderer -------------------------------------------------------------------------------
+
+def norm(word: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", word.lower())
+
+
+def spread(words: list[str], start: float, end: float) -> list[tuple]:
+    """Times by word length (pauses after punctuation) when nothing better is known."""
+    weights = [len(norm(w)) + 2 + (3 if re.search(r"[.,!?;:\u2014-]$", w) else 0) for w in words]
+    total, t, out = sum(weights) or 1, start, []
+    for w, wt in zip(words, weights):
+        d = (end - start) * wt / total
+        out.append((w, t, t + d))
+        t += d
+    return out
+
+
+def assign_times(words: list[str], timed: list[dict] | None, length: float) -> list[tuple]:
+    """Match the script's words (with punctuation) to timed words from the voice engine or Whisper."""
+    if not timed:
+        return spread(words, 0.0, length)
+    known = {}
+    sm = difflib.SequenceMatcher(None, [norm(w) for w in words], [norm(t["word"]) for t in timed], autojunk=False)
+    for a, b, size in sm.get_matching_blocks():
+        for k in range(size):
+            known[a + k] = (timed[b + k]["start"], timed[b + k]["end"])
+    out, i = [], 0
+    while i < len(words):
+        if i in known:
+            out.append((words[i], *known[i]))
+            i += 1
+            continue
+        j = i
+        while j < len(words) and j not in known:
+            j += 1
+        start = out[-1][2] if out else 0.0
+        end = known[j][0] if j in known else length
+        out += spread(words[i:j], start, max(end, start + 0.05 * (j - i)))
+        i = j
+    return out
+
+
+_whisper = {}
+
+
+def whisper_words(path: str) -> list[dict] | None:
+    """Word timings by listening to the audio (faster-whisper, small English model on CPU); None if unavailable."""
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        return None
+    try:
+        if "model" not in _whisper:
+            _whisper["model"] = WhisperModel(os.environ.get("SHORTS_WHISPER_MODEL", "base.en"), device="cpu", compute_type="int8")
+        import numpy as np  # decode with ffmpeg ourselves: avoids PyAV version clashes
+        pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                             capture_output=True, check=True).stdout
+        parts, _ = _whisper["model"].transcribe(np.frombuffer(pcm, np.float32), word_timestamps=True, language="en")
+        return [{"word": w.word.strip(), "start": float(w.start), "end": float(w.end)} for p in parts for w in (p.words or [])] or None
+    except Exception as e:  # e.g. the model can't be downloaded: fall back to word-length timing
+        log("compile", f"Whisper timing unavailable ({e}); timing captions by word length.")
+        return None
+
+
+def timed_words(state: dict) -> list[tuple]:
+    """(word, start, end) for the whole narration, in seconds from the start of the video."""
+    out, offset = [], 0.0
+    for seg, audio in zip(state["script"]["segments"], state["sound"]["segments"]):
+        words = seg["text"].split()
+        timed = audio.get("words") or whisper_words(audio["file"])
+        speech_end = max(0.1, audio["seconds"] - 0.15)
+        out += [(w, offset + s, offset + min(e, speech_end)) for w, s, e in assign_times(words, timed, speech_end)]
+        offset += audio["seconds"]
+    return out
+
+
+def ass_time(t: float) -> str:
+    cs = max(0, round(t * 100))
+    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+
+def captions_ass(words: list[tuple], font_family: str, r: dict) -> str:
+    """Big 1-3 word captions; each word turns yellow as it is spoken, each chunk pops in."""
+    size, per = r.get("font_size", 84), r.get("caption_words", 3)
+    margin_v = round(1920 * (1 - r.get("subtitle_height_percent", 70) / 100))
+    chunks, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= per or re.search(r"[.,!?;:\u2014]$", w[0]):
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+    lines = []
+    for n, chunk in enumerate(chunks):
+        start = chunk[0][1]
+        end = chunks[n + 1][0][1] if n + 1 < len(chunks) else chunk[-1][2] + 0.4
+        end = min(end, chunk[-1][2] + 0.6)
+        text = ""
+        for k, (word, ws, we) in enumerate(chunk):
+            nxt = chunk[k + 1][1] if k + 1 < len(chunk) else we
+            clean = re.sub(r"[{}\\]", "", word).upper()
+            text += f"{{\\k{max(1, round((nxt - ws) * 100))}}}{clean} "
+        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Cap,,0,0,0,,"
+                     f"{{\\fscx75\\fscy75\\t(0,90,\\fscx105\\fscy105)\\t(90,150,\\fscx100\\fscy100)}}{text.strip()}")
+    return "\n".join([
+        "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "WrapStyle: 0",
+        "ScaledBorderAndShadow: yes", "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+        "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
+        "MarginR, MarginV, Encoding",
+        f"Style: Cap,{font_family},{size},&H0000E5FF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,1,0,1,7,3,2,"
+        f"70,70,{margin_v},1", "",
+        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+        *lines, ""])
+
+
+def font_family(font_file: str) -> str:
+    try:
+        name = subprocess.run(["fc-scan", "--format", "%{family[0]}", font_file], capture_output=True, text=True).stdout.strip()
+        return name or Path(font_file).stem
+    except FileNotFoundError:
+        return Path(font_file).stem
+
+
+def pick_music(cfg: dict) -> str:
+    s = cfg.get("sound", {})
+    if s.get("bgm_file") and Path(s["bgm_file"]).exists():
+        return s["bgm_file"]
+    folder = s.get("music_dir") or os.environ.get("SHORTS_MUSIC_DIR", "")
+    songs = sorted(Path(folder).glob("*.mp3")) if folder else []
+    return str(random.choice(songs)) if songs else ""
+
+
+def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
+    r, s = cfg["render"], cfg.get("sound", {})
+    work = out_path.parent / "render"
+    shutil.rmtree(work, ignore_errors=True)
+    (work / "fonts").mkdir(parents=True)
+    materials = state["visuals"]["materials"]
+    used = {m["segment"] for m in materials}
+    audio = [a for i, a in enumerate(state["sound"]["segments"]) if i in used]  # lines without footage are dropped
+    (work / "clips.txt").write_text("".join(f"file '{Path(m['file']).resolve().as_posix()}'\n" for m in materials))
+    (work / "voice.txt").write_text("".join(f"file '{Path(a['file']).resolve().as_posix()}'\n" for a in audio))
+    run = lambda *args: subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True, cwd=work)
+    run("-f", "concat", "-safe", "0", "-i", "clips.txt", "-c", "copy", "video.mp4")
+    run("-f", "concat", "-safe", "0", "-i", "voice.txt", "-c:a", "pcm_s16le", "voice.wav")
+    total = sum(a["seconds"] for a in audio)
+
+    filters = []
+    font = r.get("hook_font_file") or os.environ.get("SHORTS_HOOK_FONT", "")
+    if r.get("captions", True):
+        if font and Path(font).exists():
+            shutil.copy(font, work / "fonts" / Path(font).name)
+            family = font_family(font)
+        else:
+            family = "DejaVu Sans"
+        sub_state = {"script": {"segments": [state["script"]["segments"][i] for i in sorted(used)]},
+                     "sound": {"segments": audio}}
+        (work / "captions.ass").write_text(captions_ass(timed_words(sub_state), family, r), encoding="utf-8")
+        filters.append("[0:v]subtitles=captions.ass:fontsdir=fonts[v]")
+    music = pick_music(cfg)
+    inputs = ["-i", "video.mp4", "-i", "voice.wav"]
+    loud = "loudnorm=I=-14:TP=-1.5:LRA=11"
+    if music:
+        inputs += ["-stream_loop", "-1", "-i", music]
+        filters += ["[1:a]aresample=48000,asplit=2[voice][key]",
+                    f"[2:a]aresample=48000,volume={s.get('bgm_volume', 0.15) * 2:.3f},"
+                    f"afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[m]",
+                    "[m][key]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=400[duck]",
+                    f"[voice][duck]amix=inputs=2:duration=first:normalize=0,{loud}[a]"]
+    else:
+        filters.append(f"[1:a]aresample=48000,{loud}[a]")
+    vmap = "[v]" if r.get("captions", True) else "0:v"
+    run(*inputs, "-filter_complex", ";".join(filters), "-map", vmap, "-map", "[a]", "-t", f"{total:.3f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "final.mp4")
+    shutil.move(str(work / "final.mp4"), out_path)
+    shutil.rmtree(work, ignore_errors=True)
+    log("compile", f"Rendered {total:.1f}s with {'music' if music else 'no music'} and word-by-word captions.")
+    return out_path
+
+
 def add_hook_text(video: Path, text: str, font_file: str, seconds: float = 3.0) -> Path:
     """Burn the hook as big text over the first seconds (most viewers start on mute)."""
     work = video.parent
@@ -138,7 +326,10 @@ def verify(path: Path, max_seconds: float) -> dict:
 def run(cfg: dict, state: dict, run_dir) -> dict:
     out_path = Path(run_dir) / "final.mp4"
     if not out_path.exists():
-        render(cfg, state, out_path)
+        if cfg["render"].get("engine", "ffmpeg") == "mpt":
+            render(cfg, state, out_path)
+        else:
+            render_ffmpeg(cfg, state, out_path)
         font = cfg["render"].get("hook_font_file") or os.environ.get("SHORTS_HOOK_FONT", "")
         if font and Path(font).exists() and state["script"].get("hook_text"):
             add_hook_text(out_path, state["script"]["hook_text"], font)

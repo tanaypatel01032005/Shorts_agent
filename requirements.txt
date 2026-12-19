@@ -4,3 +4,8 @@ google-auth-oauthlib>=1.2
 kaggle>=1.7
 google-genai>=1.0
 six
+edge-tts>=7.4
+faster-whisper>=1.2
+modal>=1.7
+numpy
+pillow

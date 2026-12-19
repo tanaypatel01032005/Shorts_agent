@@ -1,18 +1,24 @@
-"""Agent 5 - 3D animator.
+"""Agent 5 - Animator.
 
-Uses a Wan 2.2 TI2V-5B video model through Hugging Face diffusers (by default
-the 4-step Turbo version, ~15x faster than the base model), in two passes:
-1. a moving 3D clip for every segment, starting with the hook;
-2. backup: a 3D still for any segment that didn't get a clip in time.
-Optionally (paid, off by default) the first segments come from Google Veo instead.
-New work stops when the daily GPU time budget would run out.
+Makes a moving clip for every line of the script with the Wan 2.2 TI2V-5B video model (by default
+the 4-step Turbo version) through Hugging Face diffusers:
+- a line that shows a real photo: the photo is brought to life (image-to-video: camera move and
+  natural motion), so viewers see the real thing, moving;
+- any other line: a 3D scene from the script's description (text-to-video).
+Clips are as long as their narration (up to ~5 s; the visuals agent stretches them a little).
+Runs on this machine's GPU (Kaggle/Colab) or on a Modal cloud GPU (GitHub Actions), hook first,
+and stops starting new clips when the day's GPU budget would run out; lines left without a clip
+get stock video or the photo with a slow zoom. Optionally (paid, off by default) the first lines
+come from Google Veo instead. A backup still pass exists for local GPUs (animate.stills).
 """
+import io
+import math
 import time
 from pathlib import Path
 
 import requests
 
-from .common import log, segment_seconds
+from .common import USER_AGENT, log, segment_seconds
 
 
 def make_veo_client(api_key: str):
@@ -69,6 +75,8 @@ NEGATIVE = ("blurry, low quality, distorted, deformed, extra limbs, watermark, t
 def free_llm_memory(cfg: dict):
     """Ask Ollama to unload the LLM so the video model gets the GPU memory."""
     llm = cfg["llm"]
+    if llm.get("provider", "ollama") != "ollama":
+        return
     try:
         requests.post(f"{llm['ollama_url'].rstrip('/')}/api/generate",
                       json={"model": llm["model"], "keep_alive": 0}, timeout=60)
@@ -131,8 +139,16 @@ def encode_prompts(a: dict, prompts: dict) -> dict:
     return embeds
 
 
-def generate(pipe, a: dict, prompt: str, seed: int, still: bool, embeds=None):
+def generate(pipe, a: dict, prompt: str, seed: int, still: bool, embeds=None, image=None, frames=None):
+    """One clip (or a one-frame still). With `image`, the photo is animated (image-to-video)."""
     import torch
+    if image is not None:
+        if getattr(pipe, "_i2v", None) is None:
+            from diffusers import WanImageToVideoPipeline
+            pipe._i2v = WanImageToVideoPipeline.from_pipe(pipe)  # same weights, no extra memory
+        runner = pipe._i2v
+    else:
+        runner = pipe
     if embeds:  # low_memory: prompts were encoded earlier
         device = pipe.transformer.device
         pos, neg = embeds
@@ -140,18 +156,150 @@ def generate(pipe, a: dict, prompt: str, seed: int, still: bool, embeds=None):
                 "negative_prompt_embeds": neg.to(device, pipe.transformer.dtype) if neg is not None else None}
     else:
         text = {"prompt": prompt, "negative_prompt": NEGATIVE}
-    return pipe(
-        **text,
+    extra = {"image": image} if image is not None else {}
+    return runner(
+        **text, **extra,
         height=a.get("still_height", 1280) if still else a.get("height", 832),
         width=a.get("still_width", 704) if still else a.get("width", 480),
-        num_frames=1 if still else a.get("frames", 81),
+        num_frames=1 if still else (frames or a.get("frames", 81)),
         num_inference_steps=a.get("still_steps", 30) if still else a.get("steps", 30),
         guidance_scale=a.get("guidance", 5.0),
         generator=torch.Generator().manual_seed(seed),
     ).frames[0]
 
 
+def frames_for(seconds: float, a: dict) -> int:
+    """Frames (4n+1, as Wan needs) for a clip that, slowed ~1.25x, covers `seconds` of narration."""
+    fps = a.get("fps", 24)
+    wanted = seconds / 1.25 * fps
+    n = min(a.get("max_frames", 121), max(1.4 * fps, wanted))  # at least ~1.4 s of footage
+    return int(4 * math.ceil((n - 1) / 4) + 1)
+
+
+def photo_for_clip(img_bytes: bytes, width: int, height: int):
+    """The photo fitted on the clip's canvas over a blurred copy of itself (nothing cut off)."""
+    from PIL import Image, ImageFilter
+
+    photo = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+    bg = photo.copy()
+    scale = max(width / bg.width, height / bg.height)
+    bg = bg.resize((math.ceil(bg.width * scale), math.ceil(bg.height * scale)))
+    left, top = (bg.width - width) // 2, (bg.height - height) // 2
+    bg = bg.crop((left, top, left + width, top + height)).filter(ImageFilter.GaussianBlur(24))
+    fit = min(width * 0.96 / photo.width, height * 0.9 / photo.height)
+    fg = photo.resize((max(1, round(photo.width * fit)), max(1, round(photo.height * fit))), Image.LANCZOS)
+    bg.paste(fg, ((width - fg.width) // 2, (height - fg.height) // 2))
+    return bg
+
+
+def render_jobs(a: dict, jobs: list[dict], budget_seconds: float) -> dict:
+    """Runs where the GPU is (this machine or a Modal container). jobs: [{key, prompt, frames, seed,
+    image (PNG bytes or None)}], hook first. Returns {"clips": {key: mp4 bytes}, "stills": {key: png bytes}}."""
+    import tempfile
+
+    import torch
+    from diffusers.utils import export_to_video
+    from PIL import Image
+
+    started = time.time()
+    deadline = started + budget_seconds
+    low_memory = a.get("low_memory", False)
+    embeds = {}
+    if low_memory:
+        log("animate", "Low-memory mode: encoding prompts first...")
+        embeds = encode_prompts(a, {j["key"]: j["prompt"] for j in jobs})
+    log("animate", f"Loading {a.get('model', 'Wan-AI/Wan2.2-TI2V-5B-Diffusers')} on {torch.cuda.device_count()} GPU(s)...")
+    pipe = load_pipeline(a, low_memory)
+    log("animate", f"Model ready after {time.time() - started:.0f}s.")
+
+    # Pass 1: moving clips, hook first, keeping a little time back for stills (if enabled).
+    clips, last = {}, 0.0
+    reserve = min(a.get("stills_reserve_minutes", 10), budget_seconds / 60 / 4) if a.get("stills", True) else 0
+    clip_deadline = deadline - reserve * 60
+    tmp = Path(tempfile.mkdtemp())
+    for job in jobs[: a.get("max_clips", len(jobs))]:
+        remaining = clip_deadline - time.time()
+        if remaining < last * 1.1 or remaining <= 0:
+            log("animate", "Clip time used up for today.")
+            break
+        t0 = time.time()
+        image = Image.open(io.BytesIO(job["image"])) if job.get("image") else None
+        args = dict(seed=job["seed"], still=False, embeds=embeds.get(job["key"]), image=image, frames=job.get("frames"))
+        try:
+            frames = generate(pipe, a, job["prompt"], **args)
+        except torch.cuda.OutOfMemoryError:
+            if a.get("width", 704) <= 480:
+                raise
+            torch.cuda.empty_cache()
+            a = {**a, "width": 480, "height": 832}  # this GPU can't fit the native size: use the smaller one
+            log("animate", "Out of GPU memory at full size; continuing at 480x832.")
+            if image is not None:
+                args["image"] = image.resize((480, 832))
+            frames = generate(pipe, a, job["prompt"], **args)
+        except Exception as e:  # animating this photo failed: make the line's 3D scene instead
+            if image is None:
+                raise
+            log("animate", f"clip {job['key']}: photo animation failed ({e}); making a 3D scene.")
+            image, args["image"] = None, None
+            frames = generate(pipe, a, job.get("scene_prompt") or job["prompt"], **args)
+        path = tmp / f"{job['key']}.mp4"
+        export_to_video(frames, str(path), fps=a.get("fps", 24))
+        clips[job["key"]] = path.read_bytes()
+        last = time.time() - t0
+        log("animate", f"clip {job['key']} ({'photo' if image is not None else 'scene'}): {last:.0f}s  ({job['prompt'][:60]}...)")
+
+    # Pass 2 (backup): a still for each scene line that still has no clip.
+    stills, last = {}, 0.0
+    if a.get("stills", True):
+        for job in (j for j in jobs if j["key"] not in clips and not j.get("image")):
+            if deadline - time.time() < last * 1.1:
+                break
+            t0 = time.time()
+            frame = generate(pipe, a, job["prompt"], 2000 + job["seed"], still=True, embeds=embeds.get(job["key"]))[0]
+            buf = io.BytesIO()
+            Image.fromarray((frame * 255).round().clip(0, 255).astype("uint8")).save(buf, "PNG")
+            stills[job["key"]] = buf.getvalue()
+            last = time.time() - t0
+            log("animate", f"still {job['key']}: {last:.0f}s")
+    del pipe
+    torch.cuda.empty_cache()
+    return {"clips": clips, "stills": stills, "minutes": round((time.time() - started) / 60, 1)}
+
+
+def make_jobs(cfg: dict, state: dict, skip: set) -> list[dict]:
+    a = cfg.get("animate", {})
+    segments = state["script"]["segments"]
+    images = state.get("research", {}).get("images", [])
+    sound = state.get("sound", {})
+    timed = sound.get("segments") or []
+    style = a.get("style", "3D animated render")
+    jobs = []
+    for i, seg in enumerate(segments):
+        if str(i) in skip:
+            continue
+        seconds = timed[i]["seconds"] if i < len(timed) else segment_seconds(seg["text"], sound.get("voice_rate", 1.0))
+        job = {"key": str(i), "seed": 1000 + i, "frames": frames_for(seconds, a), "image": None,
+               "prompt": f"{style}, {seg.get('scene') or seg['text']}"}
+        idx = seg.get("image")
+        if a.get("animate_photos", True) and isinstance(idx, int) and idx < len(images):
+            try:
+                r = requests.get(images[idx]["url"], headers={"User-Agent": USER_AGENT}, timeout=60)
+                r.raise_for_status()
+                buf = io.BytesIO()
+                photo_for_clip(r.content, a.get("width", 704), a.get("height", 1280)).save(buf, "PNG")
+                job["image"] = buf.getvalue()
+                job["scene_prompt"] = job["prompt"]
+                job["prompt"] = (f"realistic footage, {seg.get('scene') or 'slow cinematic push-in, subtle natural motion'}, "
+                                 "keep the subject exactly as in the photo")
+            except requests.RequestException as e:
+                log("animate", f"segment {i}: photo download failed ({e}); making a 3D scene instead.")
+        jobs.append(job)
+    return jobs
+
+
 def run(cfg: dict, state: dict, run_dir) -> dict:
+    from . import gpu
+
     a = cfg.get("animate", {})
     out_dir = Path(run_dir) / "ai_clips"
     out_dir.mkdir(exist_ok=True)
@@ -159,73 +307,37 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     if not a.get("enabled", False):
         log("animate", "Wan disabled in config.")
         return {"clips": veo, "stills": {}}
-    import torch
-    from diffusers.utils import export_to_video
-    from PIL import Image
-
-    if torch.cuda.device_count() == 0 and not a.get("allow_cpu", False):
-        log("animate", "No NVIDIA GPU found; skipping Wan visuals.")
+    remote = gpu.use_modal(cfg)
+    if not remote and not gpu.local_gpu() and not a.get("allow_cpu", False):
+        log("animate", "No NVIDIA GPU here and Modal is off; skipping AI visuals.")
         return {"clips": veo, "stills": {}}
 
-    started = time.time()
-    deadline = started + a.get("budget_minutes", 150) * 60
-    segments = state["script"]["segments"]
-    needs_ai = {i for i, seg in enumerate(segments) if seg.get("image") is None}  # real images need no GPU
-
+    budget = a.get("budget_minutes", 150) * 60
+    if remote:
+        budget = gpu.todays_gpu_seconds(cfg, budget) - 240  # keep ~4 min for the model to load
+        if budget < 120:
+            log("animate", "Not enough GPU budget left today; the video uses stock footage and photos.")
+            return {"clips": veo, "stills": {}}
+    jobs = make_jobs(cfg, state, skip=set(veo))
     free_llm_memory(cfg)
-
-    def prompt_for(i):
-        return f"{a.get('style', '3D animated render')}, {segments[i].get('scene') or segments[i]['text']}"
-
-    low_memory = a.get("low_memory", False)
-    embeds = {}
-    if low_memory:
-        log("animate", "Low-memory mode: encoding prompts first...")
-        embeds = encode_prompts(a, {i: prompt_for(i) for i in needs_ai if str(i) not in veo})
-    log("animate", f"Loading {a.get('model', 'Wan-AI/Wan2.2-TI2V-5B-Diffusers')} on {torch.cuda.device_count()} GPU(s)...")
-    pipe = load_pipeline(a, low_memory)
-    log("animate", f"Model ready after {time.time() - started:.0f}s.")
-
-    # Pass 1: moving 3D clips for every segment, hook first, keeping a little time back for stills.
-    clips, last = dict(veo), 0.0
-    reserve = min(a.get("stills_reserve_minutes", 10), a.get("budget_minutes", 120) / 4)
-    clip_deadline = deadline - reserve * 60
-    order = [i for i in sorted(needs_ai) if str(i) not in veo][: a.get("max_clips", len(segments))]
-    for i in order:
-        remaining = clip_deadline - time.time()
-        if remaining < last * 1.1 or remaining <= 0:
-            log("animate", "Clip time used; any remaining segments get a 3D still.")
-            break
-        t0 = time.time()
-        try:
-            frames = generate(pipe, a, prompt_for(i), 1000 + i, still=False, embeds=embeds.get(i))
-        except torch.cuda.OutOfMemoryError:
-            if a.get("width", 704) <= 480:
-                raise
-            torch.cuda.empty_cache()
-            a = {**a, "width": 480, "height": 832}  # this GPU can't fit the native size: use the smaller one
-            log("animate", "Out of GPU memory at full size; continuing at 480x832.")
-            frames = generate(pipe, a, prompt_for(i), 1000 + i, still=False, embeds=embeds.get(i))
-        path = out_dir / f"seg{i:02d}.mp4"
-        export_to_video(frames, str(path), fps=a.get("fps", 24))
-        last = time.time() - t0
-        clips[str(i)] = str(path)
-        log("animate", f"clip {i}: {last:.0f}s  ({prompt_for(i)[:70]}...)")
-
-    # Pass 2 (backup): a 3D still for each segment that still has no clip.
-    stills, last = {}, 0.0
-    if a.get("stills", True):
-        for i in (i for i in sorted(needs_ai) if str(i) not in clips):
-            if deadline - time.time() < last * 1.1:
-                break
-            t0 = time.time()
-            frame = generate(pipe, a, prompt_for(i), 2000 + i, still=True, embeds=embeds.get(i))[0]
-            path = out_dir / f"still{i:02d}.png"
-            Image.fromarray((frame * 255).round().clip(0, 255).astype("uint8")).save(path)
-            stills[str(i)] = str(path)
-            last = time.time() - t0
-            log("animate", f"still {i}: {last:.0f}s")
-
-    del pipe
-    torch.cuda.empty_cache()
-    return {"clips": clips, "stills": stills, "minutes": round((time.time() - started) / 60, 1)}
+    started = time.time()
+    if remote:
+        # one 24 GB GPU: encode the prompts first, then the video model fits on the card (no slow offloading);
+        # and on metered GPU time, spend it all on moving clips rather than backup stills
+        settings = {**a, "low_memory": True, "stills": a.get("stills", False)}
+        result = gpu.on_modal_metered(cfg, "make_clips", settings, jobs, budget)
+    else:
+        result = render_jobs(a, jobs, budget)
+    clips, stills = dict(veo), {}
+    for key, data in result["clips"].items():
+        path = out_dir / f"seg{int(key):02d}.mp4"
+        path.write_bytes(data)
+        clips[key] = str(path)
+    for key, data in result["stills"].items():
+        path = out_dir / f"still{int(key):02d}.png"
+        path.write_bytes(data)
+        stills[key] = str(path)
+    photos = sum(1 for j in jobs if j["image"] and j["key"] in result["clips"])
+    log("animate", f"{len(result['clips'])} clips ({photos} animated photos), {len(stills)} stills.")
+    return {"clips": clips, "stills": stills, "animated_photos": [j["key"] for j in jobs if j["image"] and j["key"] in result["clips"]],
+            "minutes": round((time.time() - started) / 60, 1)}

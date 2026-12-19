@@ -1,13 +1,13 @@
 """Agent 6 - Visuals.
 
-Builds one clip per script segment, in order of preference:
-  0. the real, freely licensed image the script chose for that line (slow zoom, blurred fill),
-  1. the moving 3D clip from the animate agent,
-  2. the animate agent's 3D still, brought to life with a slow zoom/pan,
-  3. stock footage, only if a Pixabay or Pexels key is set (optional),
-  4. the previous segment's footage.
-Every clip is fitted to its segment's narration length and to 1080x1920, so the
-picture follows the voice. Each segment's on-screen label (key number or term) is burned in near
+Builds one moving clip per script line, in order of preference:
+  1. the animate agent's clip: the line's real photo brought to life, or its 3D scene;
+  2. for a photo line without a clip: the real photo with a slow zoom (blurred fill);
+  3. stock video, if a Pixabay or Pexels key is set;
+  4. the animate agent's 3D still with a slow zoom (local GPUs only);
+  5. the previous line's footage.
+Every clip is cut to exactly its line's recorded narration and to 1080x1920, so the picture
+follows the voice. Each segment's on-screen label (key number or term) is burned in near
 the top, so the video still teaches on mute.
 """
 import json
@@ -176,50 +176,50 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     rate = state["sound"]["voice_rate"]
     out_dir = Path(run_dir) / "clips"
     out_dir.mkdir(exist_ok=True)
+    animated_photos = set(state.get("animate", {}).get("animated_photos", []))
+    timed = state["sound"].get("segments") or []
     materials, previous = [], None
-    for i, seg in enumerate(state["script"]["segments"]):
-        seconds = segment_seconds(seg["text"], rate)
-        label = (seg.get("on_screen") or "").strip() if font else ""
-        if isinstance(seg.get("image"), int) and seg["image"] < len(images):
+
+    def stock(i, seg):
+        for term in seg.get("search_terms", []) if has_stock else []:
             try:
-                clip = image_clip(images[seg["image"]], seconds, out_dir, i)
-                if label:
-                    add_label(clip, label, font)
-                materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 2), "kind": "image"})
-                log("visuals", f"segment {i}: real image, {seconds:.1f}s")
-                previous = clip
-                continue
+                url = stock_url(term, v)
+                if url:
+                    return download(url, out_dir / f"stock{i:02d}.mp4")
+            except requests.RequestException as e:  # never let stock footage stop the video
+                log("visuals", f"segment {i}: stock search for '{term}' failed ({e}); trying the next option.")
+        return None
+
+    for i, seg in enumerate(state["script"]["segments"]):
+        seconds = timed[i]["seconds"] if i < len(timed) else segment_seconds(seg["text"], rate)
+        label = (seg.get("on_screen") or "").strip() if font else ""
+        dst = out_dir / f"seg{i:02d}.mp4"
+        has_photo = isinstance(seg.get("image"), int) and seg["image"] < len(images)
+        clip, kind = None, ""
+        if ai_clips.get(str(i)):
+            clip, kind = fit_clip(ai_clips[str(i)], seconds, dst), "photo-motion" if str(i) in animated_photos else "3d"
+        if not clip and has_photo:
+            try:
+                clip, kind = image_clip(images[seg["image"]], seconds, out_dir, i), "image"
             except (requests.RequestException, subprocess.CalledProcessError) as e:
                 log("visuals", f"segment {i}: image failed ({e}); using other footage.")
-        src, kind = ai_clips.get(str(i)), "3d"
-        if not src and ai_stills.get(str(i)):
-            clip = ken_burns(ai_stills[str(i)], seconds, out_dir / f"seg{i:02d}.mp4", zoom_in=i % 2 == 0)
-            if label:
-                add_label(clip, label, font)
-            materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 2), "kind": "3d-still"})
-            log("visuals", f"segment {i}: 3d-still, {seconds:.1f}s")
-            previous = clip
+        if not clip:
+            src = stock(i, seg)
+            if src:
+                clip, kind = fit_clip(src, seconds, dst), "stock"
+        if not clip and ai_stills.get(str(i)):
+            clip, kind = ken_burns(ai_stills[str(i)], seconds, dst, zoom_in=i % 2 == 0), "3d-still"
+        if not clip and previous:
+            clip, kind = fit_clip(previous, seconds, dst), "reused"
+        if not clip:
+            log("visuals", f"segment {i}: no footage found, skipping.")
             continue
-        if not src and has_stock:
-            kind = "stock"
-            for term in seg.get("search_terms", []):
-                try:
-                    url = stock_url(term, v)
-                    if url:
-                        src = download(url, out_dir / f"stock{i:02d}.mp4")
-                        break
-                except requests.RequestException as e:  # never let stock footage stop the video
-                    log("visuals", f"segment {i}: stock search for '{term}' failed ({e}); trying the next option.")
-        if not src:
-            if not previous:
-                log("visuals", f"segment {i}: no footage found, skipping.")
-                continue
-            src, kind = previous, "reused"
-        previous = src
-        clip = fit_clip(src, seconds, out_dir / f"seg{i:02d}.mp4")
-        if label:
+        previous = clip
+        if label:  # keep an unlabelled copy, in case the next line has to reuse this footage
+            previous = out_dir / f"plain{i:02d}.mp4"
+            shutil.copy(clip, previous)
             add_label(clip, label, font)
-        materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 2), "kind": kind})
+        materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 3), "kind": kind})
         log("visuals", f"segment {i}: {kind}, {seconds:.1f}s")
     if not materials:
         raise RuntimeError("No footage at all. Enable the animate agent on a GPU (or set a stock-footage key).")

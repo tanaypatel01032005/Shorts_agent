@@ -1,35 +1,56 @@
-# Shorts Agent: automated daily YouTube Shorts with 3D-animated scenes
+# Shorts Agent: fully automated daily YouTube Shorts
 
-Eight agents run one after another. Each saves its work to `runs/<id>/<agent>.json`.
+Every night GitHub Actions makes a Short by itself and sends it to your Telegram. Your only job is to tap
+✅ Upload or ❌ Skip. Nine agents run one after another; each saves its work to `runs/<id>/<agent>.json`.
 
-| # | Agent | What it does | Uses (all free) |
-|---|-------|--------------|-----------------|
-| 1 | **trend** | Finds the most-viewed recent Shorts for your niche searches (plus top Instagram posts for chosen hashtags, optional) and picks one topic with an original angle | YouTube Data API, Instagram Graph API, LLM |
-| 2 | **research** | Reads Wikipedia articles on the topic and extracts facts. Facts without a source are dropped | Wikipedia API, LLM |
-| 3 | **script** | Writes 5 hooks using different techniques and opens with the strongest true one. Then a ~30 s narration, one short sentence per segment so the picture changes every few seconds, with an ending that loops back to the start. Each segment gets a 3D scene description and stock keywords. Also writes a search-friendly title, description and tags, with the main keyword first | LLM |
-| 4 | **sound** | Picks the voice and music and makes sure the narration fits in 60 s | Edge TTS voices |
-| 5 | **animate** | Makes a **moving 3D clip for every line**, hook first, with prompts written for big, scroll-stopping motion. A 3D still is only a backup if time runs out. Optional, paid: the hook from Google Veo | Wan 2.2 TI2V-5B **Turbo** (4 steps); optional Veo 3.1 Lite |
-| 6 | **visuals** | Fits each clip to its sentence's length (cut every ~3 s). Stock footage only if you add an optional key | FFmpeg |
-| 7 | **compile** | Has MoneyPrinterTurbo add the voiceover, subtitles and music and render 1080×1920, shows captions **word by word with a pop animation**, burns the hook in as big text for the first 3 s (for viewers on mute), then checks size, length and audio | [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) (MIT), FFmpeg |
-| 8 | **publish** | Sends the video to your **Telegram** with ✅ Upload / ❌ Skip buttons, and uploads to YouTube only when you tap ✅ | Telegram Bot API, YouTube Data API |
+| # | Agent | What it does | Uses |
+|---|-------|--------------|------|
+| 0 | **market** | Studies what people watch now: this week's Shorts in your niches plus the Education / Science & Tech charts (India + US), ranked by **views per hour** (rising now) and **views per subscriber** (format works even for small channels). Once a week it writes a **playbook**: winning formats, hook patterns, ideal length, pacing, what to avoid | YouTube Data API, LLM |
+| 1 | **trend** | Proposes 4 specific questions, scores each for demand, competition and how much solid source material exists, and picks the best | LLM, Wikipedia |
+| 2 | **research** | Reads only relevant Wikipedia articles, extracts the cause-and-effect answer plus surprising facts, and collects freely licensed photos with credits | Wikipedia, Wikimedia Commons, LLM |
+| 3 | **script** | A ~45 s explainer in this week's winning format and hook style, written for the ear. An editor pass rewrites list-like drafts. Each line gets an on-screen label and a visual: a real photo or a 3D scene | LLM |
+| 4 | **sound** | Records each line with an **expressive open-source voice** (Chatterbox), with Edge as automatic fallback; fits 60 s | Chatterbox on Modal / Edge / ElevenLabs (optional) |
+| 5 | **animate** | **Every line moves**: real photos are brought to life (image-to-video), other lines become 3D scenes, each as long as its line | Wan 2.2 TI2V-5B Turbo on a Modal GPU |
+| 6 | **visuals** | Cuts each clip to its line, adds the label. Fallbacks: stock video (optional key), the photo with a slow zoom | FFmpeg, Pixabay (optional) |
+| 7 | **compile** | Joins clips + voice, big **word-by-word captions that light up as each word is spoken**, music that ducks under the voice, the hook as big text for 3 s, phone loudness; then checks the file | FFmpeg, faster-whisper |
+| 8 | **publish** | Telegram ✅ / ❌; uploads to YouTube only on ✅ | Telegram, YouTube Data API |
 
-## Making a video (manual start)
-Kaggle kept free *background* runs queued for hours, while the notebook editor gets a GPU straight away. So you start each video yourself:
-1. Double-click **`Make today's Short.bat`** in `D:\shorts-agent` (tip: right-click it → **Send to → Desktop (create shortcut)**). It uploads the latest code, settings and topic history, then opens the Kaggle notebook.
-2. In Kaggle: right panel → **Session options → Accelerator = GPU T4 x2**, then click **Run All**. Keep the tab open.
-3. About 2–3 hours later the video arrives in Telegram. Tap ✅ Upload or ❌ Skip; the hourly GitHub check uploads it.
-
-If it fails, the bot sends the exact error. Forward it to Claude. (To go back to fully automatic nightly runs, see the comment at the top of `.github/workflows/daily.yml` and set `auto_retry = true` in config.toml.)
-
-## How the daily run works (you only tap a button)
+## How the daily run works
 
 ```
-00:47 IST  GitHub Actions (free) starts a private Kaggle notebook with 2x T4 GPUs (free)
-           Kaggle runs agents 1-7 (~2-3 h), then sends the video to your Telegram with buttons
-morning    you watch it on your phone and tap  ✅ Upload  or  ❌ Skip
-hourly     GitHub Actions checks your tap and uploads to YouTube from the cloud, then replies with the link
+00:43 IST  GitHub Actions (free) runs the agents; the GPU parts (clips, voice) run on Modal (~45 min)
+~01:45     the video arrives in your Telegram with buttons
+morning    tap  ✅ Upload  or  ❌ Skip; the hourly GitHub check uploads it and replies with the link
 ```
-Your PC can stay off. Kaggle gives about **30 free GPU hours a week** and one run uses about 2–3 hours, so a daily run fits.
+Your PC can stay off.
+
+## Monthly cost (hard limit ₹1,000)
+
+| Part | Service | Cost |
+|---|---|---|
+| Schedule, voice fallback, captions, music, rendering | GitHub Actions | free |
+| Topic, research, script | Gemini API free tier | free |
+| AI clips + expressive voice (~50 GPU-min a day) | Modal ($30 free credits each month) | usually ₹0 |
+| Upload, approvals | YouTube API, Telegram | free |
+
+Two guards keep you under ₹1,000: the **spend limit you set in Modal's dashboard** ($10) and the pipeline's own
+monthly record (`[modal] monthly_usd_limit`), which gives each day only its fair share of what's left and switches
+to the free fallbacks when the money is gone.
+
+## Switching to the fully automatic setup (once, ~20 minutes)
+1. **Gemini key:** https://aistudio.google.com/apikey → Create API key. In `config.toml`, `[llm]`: `provider = "gemini"`, `api_key = "<the key>"`.
+2. **Modal:** sign up at https://modal.com with GitHub. **Settings → Usage & Billing → set a spend limit of $10.**
+   Then **Settings → API Tokens → New token**; keep the token id and secret for step 4.
+3. **config.toml:** copy the new sections from `config.example.toml`: `[market]`, `[modal]`, the new `[sound]`
+   lines (`engine = "chatterbox"`), `[render] engine = "ffmpeg"`, and in `[animate]` `budget_minutes = 45`.
+   Optional: a free Pixabay key under `[visuals]` for stock video fallbacks.
+4. **GitHub → your repo → Settings → Secrets and variables → Actions:** add `MODAL_TOKEN_ID` and
+   `MODAL_TOKEN_SECRET`, and update `SHORTS_CONFIG` with the new config.toml text.
+5. **Stop the weekly YouTube re-login:** Google Cloud Console → **Google Auth Platform → Audience → Publish app**
+   (status "In production"). Your own channel can keep using the unverified app; renew the login once more afterwards.
+6. Test: GitHub → **Actions → daily-short → Run workflow**. The video should arrive in Telegram in about an hour.
+
+The Kaggle way below still works as a backup (`Make today's Short.bat`).
 
 ---
 

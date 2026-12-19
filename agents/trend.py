@@ -1,14 +1,14 @@
-"""Agent 1 - Trend finder.
+"""Agent 1 - Topic picker.
 
-Collects the most-viewed recent Shorts from YouTube (Data API search) and, if
-configured, top posts for chosen hashtags from Instagram (official Graph API),
-then asks the LLM to pick the single best topic we can legitimately cover.
+Takes the rising Shorts from the market agent (or searches YouTube itself) plus, if configured,
+top Instagram hashtag posts, asks the LLM for several candidate questions scored for demand and
+competition, checks how much solid encyclopedia material each has, and picks the best one.
 """
 from datetime import datetime, timedelta, timezone
 
 import requests
 
-from .common import ask_llm_json, load_history, log
+from .common import USER_AGENT, ask_llm_json, load_history, log
 
 YT = "https://www.googleapis.com/youtube/v3"
 
@@ -83,40 +83,84 @@ def fetch_instagram(cfg: dict) -> list[dict]:
 
 
 SYSTEM = """You are a YouTube Shorts trend analyst for an educational explainer channel.
-Find what kind of subject is trending, then choose ONE SPECIFIC question our video will answer.
+Find what kind of subject is rising, then propose SPECIFIC questions our video could answer.
 Rules:
-- The topic must be a specific, curious QUESTION with a satisfying, factual answer, e.g.
+- Each topic must be a specific, curious QUESTION with a satisfying, factual answer, e.g.
   "Why does Saturn have rings but Earth doesn't?" or "How did Gauss find a lost planet with 3 sightings?".
   NEVER a broad category like "Space facts" or "Celestial events".
 - The answer must be explainable in 45 seconds and well covered by encyclopedia articles.
-- Prefer subjects related to the most-viewed trending posts.
+- Prefer subjects close to the fastest-rising posts and to the formats in the playbook.
 - Reject: specific songs, movies, TV shows, anime, games, celebrity gossip, breaking news about real
   people, tragedies, medical or financial advice, and anything in the "already covered" list.
 - Our video must add an original angle, not copy the trending videos.
 Reply in JSON."""
 
 
+def wiki_depth(title: str) -> int:
+    """Size in bytes of the best-matching Wikipedia article (0 if none): how much material there is."""
+    try:
+        r = requests.get("https://en.wikipedia.org/w/api.php", params={
+            "action": "query", "list": "search", "srsearch": title, "srlimit": 1, "srprop": "size", "format": "json"},
+            headers={"User-Agent": USER_AGENT}, timeout=30)
+        r.raise_for_status()
+        hits = r.json()["query"]["search"]
+        return hits[0]["size"] if hits else 0
+    except (requests.RequestException, KeyError, ValueError):
+        return 0
+
+
+def score(c: dict) -> float:
+    """Demand counts double; crowded topics lose points; thin encyclopedia coverage loses most."""
+    depth = c.get("wiki_bytes", 0)
+    material = 0 if depth < 8000 else 2 if depth < 25000 else 4 if depth < 60000 else 5
+    return 2 * float(c.get("demand", 5)) - 0.7 * float(c.get("competition", 5)) + material
+
+
 def run(cfg: dict, state: dict, run_dir) -> dict:
-    items = fetch_youtube(cfg) + fetch_instagram(cfg)
+    market = state.get("market", {})
+    items = list(market.get("rising") or fetch_youtube(cfg)) + fetch_instagram(cfg)
     if not items:
         raise RuntimeError("No trend data. Set trend.youtube_api_key (or Instagram) in config.toml, or run with --topic.")
-    items.sort(key=lambda x: (x.get("views", 0), x.get("likes", 0)), reverse=True)
-    lines = [f"- [{i['platform']}] views={i.get('views', 'n/a')} likes={i.get('likes', 0)} | {i['title']} | tags: {', '.join(i['tags'])}"
+    items.sort(key=lambda x: (x.get("views_per_hour", 0), x.get("views", 0), x.get("likes", 0)), reverse=True)
+    lines = [f"- [{i['platform']}] views={i.get('views', 'n/a')} views/hour={i.get('views_per_hour', 'n/a')} "
+             f"views/sub={i.get('views_per_sub', 'n/a')} likes={i.get('likes', 0)} | {i['title']} | tags: {', '.join(i['tags'])}"
              for i in items[:60]]
+    playbook = market.get("playbook") or {}
+    formats = ", ".join(f["name"] for f in playbook.get("formats", [])) or "any"
     covered = [h["topic"] for h in load_history()]
     user = (
-        "Trending posts (most viewed first):\n" + "\n".join(lines)
-        + f"\n\nAlready covered (do not pick): {covered or 'none'}\n\n"
-        'Return JSON: {"topic": "the specific question", "answer_preview": "one-sentence answer", '
-        '"why_trending": "...", "approx_total_views": 0, '
+        "Rising posts (fastest first):\n" + "\n".join(lines)
+        + f"\n\nWinning formats this week: {formats}\nSubjects people keep watching: "
+        + f"{', '.join(playbook.get('recurring_subjects', [])) or 'n/a'}\n"
+        + f"Already covered (do not pick): {covered or 'none'}\n\n"
+        'Return JSON: {"candidates": [{"topic": "the specific question", "answer_preview": "one-sentence answer", '
+        '"format": "one of the winning formats", "why_trending": "...", '
+        '"demand": "1-10: how many people want this, judged from the rising posts", '
+        '"competition": "1-10: how many near-identical Shorts already exist (10 = flooded)", '
         '"original_angle": "how our video adds something new", '
         '"main_subject": "the exact Wikipedia article title that best covers the answer", '
         '"search_keywords": ["2-4 precise encyclopedia search terms, e.g. Ceres (dwarf planet), Kepler\'s laws"], '
-        '"evidence_titles": ["titles of the posts that belong to this subject"]}'
+        '"evidence_titles": ["titles of the posts that belong to this subject"]}]}\n'
+        "Give 4 candidates on different subjects."
     )
-    pick = ask_llm_json(cfg, SYSTEM, user, ["topic", "search_keywords"])
+    out = ask_llm_json(cfg, SYSTEM, user, ["candidates"])
+    candidates = [c for c in out["candidates"] if isinstance(c, dict) and c.get("topic") and c.get("search_keywords")]
+    if not candidates:
+        raise RuntimeError("The LLM proposed no usable topics.")
+    for c in candidates:
+        for k in ("demand", "competition"):
+            try:
+                c[k] = float(c.get(k, 5))
+            except (TypeError, ValueError):
+                c[k] = 5.0
+        c["wiki_bytes"] = wiki_depth(c.get("main_subject") or c["search_keywords"][0])
+        c["score"] = round(score(c), 1)
+        log("trend", f"candidate {c['score']:>5}: {c['topic']} (demand {c['demand']:g}, competition "
+                     f"{c['competition']:g}, {c['wiki_bytes'] // 1000} KB of sources)")
+    pick = max(candidates, key=lambda c: c["score"])
     if pick.get("main_subject"):
         pick["search_keywords"] = [pick["main_subject"]] + [k for k in pick["search_keywords"] if k != pick["main_subject"]]
     pick["evidence"] = [i for i in items if i["title"] in set(pick.get("evidence_titles", []))][:10]
-    log("trend", f"Picked topic: {pick['topic']}")
+    pick["other_candidates"] = [c["topic"] for c in candidates if c is not pick]
+    log("trend", f"Picked topic: {pick['topic']} ({pick.get('format', 'any format')})")
     return pick

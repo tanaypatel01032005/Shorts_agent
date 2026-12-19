@@ -57,7 +57,7 @@ def test_launch_bundles_code_config_history_and_pushes_gpu_kernel(tmp_path, monk
 def test_run_until_stops_before_later_agents(tmp_path):
     run_dir = tmp_path / "r"
     run_dir.mkdir()
-    for name in ("trend", "research", "script"):
+    for name in ("market", "trend", "research", "script"):
         (run_dir / f"{name}.json").write_text("{}")
     cfg = tmp_path / "c.toml"
     cfg.write_text("[llm]\nollama_url='x'\nmodel='x'\n")

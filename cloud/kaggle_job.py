@@ -1,8 +1,9 @@
-"""The nightly video job. Runs on a free Kaggle GPU notebook (2x T4), started by cloud/launch.py,
-or as a manual backup in Google Colab (cloud/colab_backup.ipynb, 1x T4).
+"""The daily video job. Runs in GitHub Actions every night (.github/workflows/daily.yml; the GPU work
+goes to Modal), or on a Kaggle GPU notebook (cloud/launch.py), or in Google Colab (cloud/colab_backup.ipynb).
 
-It sets up Ollama, MoneyPrinterTurbo and the video model, runs every agent up to and including
-compile, and sends the video to your Telegram with Upload/Skip buttons. It never uploads to YouTube.
+It installs only what the configuration needs (a local LLM, the video model, the old renderer),
+runs every agent up to and including compile, and sends the video to your Telegram with
+Upload/Skip buttons. It never uploads to YouTube itself.
 """
 import json
 import os
@@ -17,7 +18,9 @@ from pathlib import Path
 MPT_REPO = "https://github.com/harry0703/MoneyPrinterTurbo.git"
 MPT_COMMIT = "0be66770674d811ae742798444a69544a29512fb"  # version this pipeline was tested with
 MAX_ATTEMPTS = 3  # the hourly watchdog restarts a failed Kaggle run until this many attempts
-PLATFORM = os.environ.get("SHORTS_PLATFORM", "kaggle")  # "kaggle" or "colab"
+PLATFORM = os.environ.get("SHORTS_PLATFORM", "kaggle")  # "kaggle", "colab" or "actions"
+DATA_DATASET = "shorts-data"  # topic history, this month's GPU spending and the playbook, kept between days
+DATA_FILES = ("history.json", "spend.json", "playbook.json")
 WORK = Path(os.environ.get("SHORTS_WORK", "/kaggle/working"))  # what is kept as the notebook's output
 TMP = Path(os.environ.get("SHORTS_TMP", "/tmp/shorts"))
 APP = TMP / "app"
@@ -55,33 +58,70 @@ def is_up(url: str) -> bool:
 
 def setup(cfg: dict):
     """Safe to run twice in the same session: each step is skipped if it is already done."""
-    missing = [tool for tool in ("ffmpeg", "zstd") if not shutil.which(tool)]  # Ollama's installer needs zstd
-    if missing:
-        sh(f"apt-get -qq update && apt-get -qq install -y {' '.join(missing)}")
+    use_ollama = cfg["llm"].get("provider", "ollama") == "ollama"
+    use_mpt = cfg.get("render", {}).get("engine", "ffmpeg") == "mpt"
+    local_gpu_work = not cfg.get("modal", {}).get("enabled") or PLATFORM in ("kaggle", "colab")
+    missing = [tool for tool in ("ffmpeg", "fc-scan") + (("zstd",) if use_ollama else ()) if not shutil.which(tool)]
+    if missing:  # Ollama's installer needs zstd; fc-scan reads the caption font's name
+        sudo = "sudo " if os.geteuid() != 0 and shutil.which("sudo") else ""
+        packages = " ".join({"fc-scan": "fontconfig"}.get(t, t) for t in missing)
+        sh(f"{sudo}apt-get -qq update && {sudo}apt-get -qq install -y {packages}")
 
-    # Local LLM
-    if not shutil.which("ollama"):
-        sh("curl -fsSL https://ollama.com/install.sh | sh")
-    if not is_up("http://127.0.0.1:11434"):
-        background(["ollama", "serve"], "ollama.log", env={"OLLAMA_MODELS": str(TMP / "ollama")})
-    wait_for("http://127.0.0.1:11434")
-    sh(f"ollama pull {cfg['llm']['model']}")
+    if use_ollama:  # local LLM (the Gemini API needs nothing installed)
+        if not shutil.which("ollama"):
+            sh("curl -fsSL https://ollama.com/install.sh | sh")
+        if not is_up("http://127.0.0.1:11434"):
+            background(["ollama", "serve"], "ollama.log", env={"OLLAMA_MODELS": str(TMP / "ollama")})
+        wait_for("http://127.0.0.1:11434")
+        sh(f"ollama pull {cfg['llm']['model']}")
 
-    # Python packages for the agents and the video model
-    sh(f"pip install -q -r {APP / 'requirements.txt'} 'diffusers>=0.43' transformers accelerate ftfy sentencepiece imageio imageio-ffmpeg")
+    # Python packages for the agents (+ the video model when the GPU is on this machine)
+    video = " 'diffusers>=0.43' transformers accelerate ftfy sentencepiece imageio imageio-ffmpeg" if local_gpu_work else ""
+    sh(f"pip install -q -r {APP / 'requirements.txt'}{video}")
 
-    # MoneyPrinterTurbo render server
+    # MoneyPrinterTurbo: its fonts and royalty-free music are used either way; its server only by the old renderer
     mpt = TMP / "mpt"
     if not (mpt / ".git").exists():
         shutil.rmtree(mpt, ignore_errors=True)
         sh(f"git clone -q {MPT_REPO} {mpt}")
     sh(f"git -C {mpt} checkout -q {MPT_COMMIT}")
-    sh("pip install -q uv && uv sync --frozen", cwd=mpt)
-    config = (mpt / "config.example.toml").read_text().replace('listen_host = "0.0.0.0"', 'listen_host = "127.0.0.1"')
-    (mpt / "config.toml").write_text(config)
-    if not is_up("http://127.0.0.1:8080/docs"):
-        background(["uv", "run", "python", "main.py"], "mpt.log", cwd=mpt)
-    wait_for("http://127.0.0.1:8080/docs")
+    if use_mpt:
+        sh("pip install -q uv && uv sync --frozen", cwd=mpt)
+        config = (mpt / "config.example.toml").read_text().replace('listen_host = "0.0.0.0"', 'listen_host = "127.0.0.1"')
+        (mpt / "config.toml").write_text(config)
+        if not is_up("http://127.0.0.1:8080/docs"):
+            background(["uv", "run", "python", "main.py"], "mpt.log", cwd=mpt)
+        wait_for("http://127.0.0.1:8080/docs")
+
+
+def restore_data(cfg: dict):
+    """GitHub Actions starts empty every day: bring back the topic history, this month's GPU spending
+    and the weekly playbook from the private shorts-runs dataset."""
+    user = cfg.get("cloud", {}).get("kaggle_user")
+    if not user:
+        return
+    data = APP / "data"
+    data.mkdir(exist_ok=True)
+    for dataset in (RUNS_DATASET, DATA_DATASET):  # the second one is newer and wins
+        for name in DATA_FILES:
+            subprocess.run(["kaggle", "datasets", "download", f"{user}/{dataset}", "-f", name, "-p", str(data),
+                            "--unzip", "-q", "-o"], check=False, capture_output=True)
+    print("Restored:", [f.name for f in data.glob("*.json")], flush=True)
+
+
+def save_data(cfg: dict):
+    """Save the data files after every run, failed ones too (GPU time may have been spent)."""
+    user = cfg["cloud"]["kaggle_user"]
+    folder = TMP / "data_share"
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    for name in DATA_FILES:
+        if (APP / "data" / name).exists():
+            shutil.copy(APP / "data" / name, folder / name)
+    (folder / "dataset-metadata.json").write_text(json.dumps(
+        {"title": DATA_DATASET, "id": f"{user}/{DATA_DATASET}", "licenses": [{"name": "other"}]}))
+    if subprocess.run(["kaggle", "datasets", "version", "-p", str(folder), "-m", "daily data"]).returncode != 0:
+        sh(f"kaggle datasets create -p {folder}")
 
 
 def error_lines(output: str, keep: int = 12) -> list[str]:
@@ -102,6 +142,10 @@ def failure_text(cfg: dict, status: dict) -> str:
     if status.get("last_lines"):
         reason += "\n\nLast lines:\n" + "\n".join(status["last_lines"])
     attempt = status.get("attempt", 1)
+    if PLATFORM == "actions":
+        repo = cfg.get("cloud", {}).get("github_repo", "")
+        return (f"⚠️ Tonight's Short failed: {reason}\n\nForward this message to Claude to get it fixed. To try "
+                f"again now: https://github.com/{repo}/actions/workflows/daily.yml → Run workflow.")
     if not cfg.get("cloud", {}).get("auto_retry", False):
         return (f"⚠️ The Short failed: {reason}\n\n"
                 "Forward this message to Claude to get it fixed, then double-click \"Make today's Short.bat\" "
@@ -156,9 +200,9 @@ def share_run(cfg: dict, run: Path):
     folder = TMP / "share"
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(run, folder / run.name)
-    history = APP / "data" / "history.json"
-    if history.exists():  # editor sessions keep no files, so the topic history lives here too
-        shutil.copy(history, folder / "history.json")
+    for name in DATA_FILES:  # editor sessions and GitHub Actions keep no files, so these live here too
+        if (APP / "data" / name).exists():
+            shutil.copy(APP / "data" / name, folder / name)
     (folder / "dataset-metadata.json").write_text(json.dumps(
         {"title": RUNS_DATASET, "id": f"{user}/{RUNS_DATASET}", "licenses": [{"name": "other"}]}))
     version = subprocess.run(["kaggle", "datasets", "version", "-p", str(folder), "-m", run.name, "-r", "tar"])
@@ -196,7 +240,10 @@ def main():
     (WORK / "status.json").write_text(json.dumps(status, indent=2))  # if the notebook dies, the watchdog sees this
     try:
         setup(cfg)
-        env = {**os.environ, "SHORTS_HOOK_FONT": str(TMP / "mpt" / "resource" / "fonts" / "BeVietnamPro-Bold.ttf")}
+        if PLATFORM == "actions" and kaggle_login():
+            restore_data(cfg)
+        env = {**os.environ, "SHORTS_HOOK_FONT": str(TMP / "mpt" / "resource" / "fonts" / "BeVietnamPro-Bold.ttf"),
+               "SHORTS_MUSIC_DIR": str(TMP / "mpt" / "resource" / "songs")}
         result = subprocess.run([sys.executable, "run.py", "--until", "compile", "--runs-dir", str(WORK / "runs")],
                                 cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         print(result.stdout, flush=True)
@@ -211,7 +258,7 @@ def main():
     # Keep the output small: drop intermediate clips, keep final.mp4 and the agents' JSON.
     done = None
     for run in sorted((WORK / "runs").glob("*")):
-        for sub in ("clips", "ai_clips"):
+        for sub in ("clips", "ai_clips", "audio"):
             shutil.rmtree(run / sub, ignore_errors=True)
         if (run / "compile.json").exists():
             done = run
@@ -230,6 +277,11 @@ def main():
             share_run(cfg, done)
         except Exception as e:
             status["share_error"] = repr(e)
+    if PLATFORM == "actions" and kaggle_login():
+        try:
+            save_data(cfg)
+        except Exception as e:
+            status["data_error"] = repr(e)
     notify(cfg, status)
     (WORK / "status.json").write_text(json.dumps(status, indent=2))
     print(json.dumps(status, indent=2))

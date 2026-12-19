@@ -1,27 +1,27 @@
-# Starts the Kaggle GPU job every night. The video is waiting for approval in the morning.
+# Makes tonight's Short, fully automatically. The video is waiting in Telegram in the morning.
 # Repository secrets needed (Settings > Secrets and variables > Actions):
-#   KAGGLE_USERNAME, KAGGLE_KEY   from kaggle.com > Settings > API > Create Legacy API Key (kaggle.json)
-#   SHORTS_CONFIG                 the full text of your config.toml
+#   SHORTS_CONFIG                     the full text of your config.toml
+#   KAGGLE_USERNAME, KAGGLE_KEY       kaggle.json: stores each video and the month's records for approval
+#   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET  from modal.com > Settings > API Tokens (cloud GPUs for clips + voice)
 name: daily-short
 
-# The nightly schedule is OFF: Kaggle kept free background runs queued for hours, so you start each
-# video with "Make today's Short.bat" and press Run in the Kaggle editor. To turn the schedule back on,
-# put these two lines back under "on:":
-#   schedule:
-#     - cron: "17 19 * * *"   # 19:17 UTC = 00:47 IST
 on:
-  workflow_dispatch: {}      # start a background run by hand from the Actions tab
+  schedule:
+    - cron: "13 19 * * *"    # 19:13 UTC = 00:43 IST, every night
+  workflow_dispatch: {}      # or start one by hand: Actions > daily-short > Run workflow
+
+concurrency: daily-short     # never two at once
 
 jobs:
-  launch:
+  make:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -q kaggle six
+      - run: pip install -q -r requirements.txt kaggle six
       - name: Kaggle login file
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
@@ -34,8 +34,22 @@ jobs:
         env:
           SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
         run: printf '%s' "$SHORTS_CONFIG" > config.toml
-      - name: Start tonight's Kaggle job
+      - name: Make the Short (GPU work runs on Modal)
         env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: python cloud/launch.py
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          SHORTS_PLATFORM: actions
+          SHORTS_APP_DIR: ${{ github.workspace }}
+          SHORTS_WORK: ${{ runner.temp }}/work
+          SHORTS_TMP: ${{ runner.temp }}/shorts
+        run: python cloud/kaggle_job.py
+      - name: Keep the log for 5 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-log
+          path: |
+            ${{ runner.temp }}/work/pipeline.log
+            ${{ runner.temp }}/work/status.json
+          retention-days: 5
+          if-no-files-found: ignore

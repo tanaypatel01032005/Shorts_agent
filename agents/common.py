@@ -1,6 +1,8 @@
-"""Shared helpers: config loading, local LLM calls (Ollama), logging."""
+"""Shared helpers: config loading, LLM calls (Gemini API or a local Ollama model), logging."""
 import json
 import os
+import re
+import time
 import tomllib
 from pathlib import Path
 
@@ -39,29 +41,81 @@ def log(agent: str, msg: str):
     print(f"[{agent}] {msg}", flush=True)
 
 
+GEMINI = "https://generativelanguage.googleapis.com/v1beta"
+_gemini_model = {}
+
+
+def gemini_model(llm: dict) -> str:
+    """The configured Gemini model if it exists, else the newest stable Flash model (names change often)."""
+    key = llm["api_key"]
+    if key in _gemini_model:
+        return _gemini_model[key]
+    r = requests.get(f"{GEMINI}/models", headers={"x-goog-api-key": key}, params={"pageSize": 1000}, timeout=30)
+    r.raise_for_status()
+    names = [m["name"].removeprefix("models/") for m in r.json().get("models", [])
+             if "generateContent" in m.get("supportedGenerationMethods", [])]
+    wanted = llm.get("model", "")
+    if wanted not in names:
+        skip = ("lite", "image", "tts", "live", "audio", "embedding", "exp", "preview", "thinking")
+        flash = [n for n in names if "flash" in n and not any(w in n for w in skip)]
+        flash = flash or [n for n in names if "flash" in n and "lite" not in n and "image" not in n and "tts" not in n]
+        if not flash:
+            raise RuntimeError(f"No Gemini Flash model available for this key; models: {names[:20]}")
+        version = lambda n: [float(x) for x in re.findall(r"\d+(?:\.\d+)?", n)[:1]] or [0.0]
+        wanted = max(flash, key=lambda n: (version(n), "latest" not in n, -len(n)))
+        log("llm", f"Using Gemini model {wanted}")
+    _gemini_model[key] = wanted
+    return wanted
+
+
+def gemini_chat(llm: dict, system: str, prompt: str) -> str:
+    body = {"systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": llm.get("temperature", 0.7)}}
+    for attempt in range(6):
+        r = requests.post(f"{GEMINI}/models/{gemini_model(llm)}:generateContent", json=body,
+                          headers={"x-goog-api-key": llm["api_key"]}, timeout=llm.get("timeout_seconds", 300))
+        if r.status_code not in (429, 500, 503) or attempt == 5:
+            break
+        wait = int(r.headers.get("Retry-After", 0)) or 15 * (attempt + 1)  # free tier: a few requests a minute
+        log("llm", f"Gemini busy or rate-limited ({r.status_code}); waiting {wait}s")
+        time.sleep(wait)
+    r.raise_for_status()
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+
+
+def ollama_chat(llm: dict, system: str, prompt: str) -> str:
+    resp = requests.post(
+        f"{llm['ollama_url'].rstrip('/')}/api/chat",
+        json={
+            "model": llm["model"],
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            "format": "json",
+            "stream": False,
+            "options": {"temperature": llm.get("temperature", 0.7)},
+        },
+        timeout=llm.get("timeout_seconds", 600),
+    )
+    resp.raise_for_status()
+    return resp.json()["message"]["content"]
+
+
 def ask_llm_json(cfg: dict, system: str, user: str, required_keys: list[str], retries: int = 2) -> dict:
-    """Ask the local Ollama model for a JSON object containing required_keys."""
+    """Ask the LLM (llm.provider: "gemini" or "ollama") for a JSON object containing required_keys."""
     llm = cfg["llm"]
+    chat = gemini_chat if llm.get("provider", "ollama") == "gemini" else ollama_chat
     last_error = ""
     for _ in range(retries + 1):
         prompt = user if not last_error else f"{user}\n\nYour previous answer was invalid: {last_error}. Reply with valid JSON only."
-        resp = requests.post(
-            f"{llm['ollama_url'].rstrip('/')}/api/chat",
-            json={
-                "model": llm["model"],
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
-                "format": "json",
-                "stream": False,
-                "options": {"temperature": llm.get("temperature", 0.7)},
-            },
-            timeout=llm.get("timeout_seconds", 600),
-        )
-        resp.raise_for_status()
-        content = resp.json()["message"]["content"]
+        content = chat(llm, system, prompt)
         try:
             data = json.loads(content)
         except json.JSONDecodeError as e:
             last_error = f"not JSON ({e})"
+            continue
+        if not isinstance(data, dict):
+            last_error = "the answer must be one JSON object"
             continue
         missing = [k for k in required_keys if not data.get(k)]
         if missing:

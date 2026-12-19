@@ -2,11 +2,14 @@
 # config.toml holds your API keys: never share it or upload it anywhere.
 
 [llm]
-# LLM served by Ollama (https://ollama.com).
-# Cloud (Kaggle 2x T4, 32 GB): "gemma3:27b" is a strong free writer and fits; slow is fine overnight.
-# On your own PC pick by GPU memory: none/4 GB -> "llama3.2:3b", 8 GB -> "qwen2.5:7b", 12 GB+ -> "qwen2.5:14b"
+# provider = "gemini": Google's Gemini API, free tier, no card needed. Get a key at https://aistudio.google.com/apikey
+#   model: leave empty to use the newest stable Flash model automatically (names change often).
+#   Note: on the free tier Google may use your prompts to improve its products.
+# provider = "ollama": a local model (Kaggle/Colab or your own PC), e.g. model = "gemma3:27b".
+provider = "gemini"
+api_key = ""
+model = ""
 ollama_url = "http://127.0.0.1:11434"
-model = "gemma3:27b"
 temperature = 0.7
 timeout_seconds = 600
 
@@ -18,6 +21,11 @@ language = "en"
 days = 7                 # only Shorts published in the last N days
 # Search phrases that describe your niche. The agent finds the most-viewed recent Shorts for each.
 queries = ["amazing facts", "science explained", "history facts", "space facts"]
+chart_regions = ["IN", "US"]   # also study these countries' Education / Science & Tech "most popular" charts
+max_short_seconds = 180
+
+[market]
+playbook_days = 7        # how often the playbook (winning formats, hooks, length) is rebuilt
 
 [instagram]
 # Optional. Needs an Instagram Business/Creator account linked to a Facebook Page and a Meta app.
@@ -31,15 +39,19 @@ hashtags = ["facts", "science"]
 max_articles = 3         # Wikipedia articles read per topic
 
 [script]
+# The length follows this week's playbook (what's winning); set fixed_length = true to always use target_words.
+fixed_length = false
 language = "English"
 target_words = 120       # ~45-50 s: enough room to actually explain the answer
 min_score = 7            # the editor pass rewrites scripts it scores below this (1-10)
 
 [animate]
-# All visuals are AI video made on the GPU (the Kaggle job has two T4s): a moving 3D clip for every segment,
-# hook first; a 3D still (with a slow zoom) only for segments that run out of time. No stock account needed.
+# Every line gets a moving clip, hook first: lines that show a real photo get that photo brought to life
+# (camera move + natural motion), the rest get a 3D scene. Runs on Modal's GPUs from GitHub Actions, or on
+# the Kaggle/Colab GPU. Lines that run out of GPU time get stock video or the photo with a slow zoom.
 enabled = true
-stills = true
+animate_photos = true
+stills = true            # backup 3D stills (local GPUs only; on Modal the time goes to moving clips)
 stills_reserve_minutes = 10  # GPU time kept back for backup stills
 still_width = 704        # stills are one frame, so they can be sharper than the clips
 still_height = 1280
@@ -50,11 +62,12 @@ still_steps = 4
 model = "yetter-ai/Wan2.2-TI2V-5B-Turbo-Diffusers"
 flow_shift = 5.0
 style = "3D animated render, Pixar-style, dramatic cinematic lighting, vibrant colors, dynamic camera movement, strong motion"
-budget_minutes = 120     # GPU time per day for clips (Kaggle gives ~30 GPU hours a week); unused time isn't charged
+budget_minutes = 45      # GPU time per day for clips; on Modal the monthly limit below can lower it further
 max_clips = 14
 width = 704              # the model's native size: smaller sizes give broken, abstract shapes
 height = 1280
-frames = 81              # ~3.4 s at 24 fps (must be 4*n+1); segments are one short sentence each
+frames = 81              # used only without recorded narration; otherwise each clip is as long as its line
+max_frames = 121         # ~5 s at 24 fps (more frames = more GPU time)
 steps = 4                # Turbo is trained for 4 steps
 guidance = 1.0           # Turbo needs no CFG (1.0 = off, half the compute)
 vae_tiling = true
@@ -73,25 +86,47 @@ resolution = "720p"
 price_per_second = 0.05      # used only for the cost cap below; check Google's pricing page
 max_dollars_per_video = 0.30 # hard cap per video (~$9/month for one Short a day)
 
+[modal]
+# Cloud GPUs for the clips and the voice when the job runs in GitHub Actions (modal.com: $30 free credits a month).
+# HARD MONEY LIMIT: also set a spend limit in Modal's dashboard (Settings > Usage & Billing), e.g. $10.
+enabled = true
+gpu = "L4"               # 24 GB, ~$0.74/hour
+monthly_usd_limit = 38   # this pipeline's own guard: $30 free credits + ~$8 (~₹750); each day gets a fair share
+timeout_minutes = 60
+
 [visuals]
-# OPTIONAL stock footage, only used if a segment has neither a 3D clip nor a 3D still. Leave empty to skip.
+# OPTIONAL but recommended: free stock VIDEO for lines without an AI clip. https://pixabay.com/api/docs/
 pixabay_api_key = ""
 pexels_api_key = ""      # Pexels has paused new keys; an existing one still works
 
 [sound]
-# Any Edge TTS voice, e.g. en-US-AndrewMultilingualNeural-Male, en-US-AvaMultilingualNeural-Female,
-# en-IN-PrabhatNeural-Male, en-IN-NeerjaNeural-Female
+# engine = "chatterbox": expressive open-source voice (Resemble AI) on a Modal GPU, ~₹0 within the free credits.
+# engine = "elevenlabs": paid (~₹570/month Starter), the most natural; set elevenlabs_api_key / elevenlabs_voice_id.
+# engine = "edge": free Microsoft voice; also the automatic fallback if the others fail.
+engine = "chatterbox"
+exaggeration = 0.6       # Chatterbox emotion: 0.5 neutral, 0.7+ dramatic
+cfg_weight = 0.45        # lower = faster, livelier pacing
+voice_sample = ""        # optional: a 10 s .wav of a voice you have the rights to; Chatterbox speaks like it
+elevenlabs_api_key = ""
+elevenlabs_voice_id = "pNInz6obpgDQGcFmaJgB"
+# Edge voice (engine "edge" or fallback), e.g. en-US-AndrewMultilingualNeural-Male, en-IN-PrabhatNeural-Male
 voice = "en-US-AndrewMultilingualNeural-Male"
 rate = 1.0
 bgm_volume = 0.15
 bgm_file = ""            # empty = random track from MoneyPrinterTurbo's resource/songs folder
+music_dir = ""           # the cloud job sets this itself
 
 [render]
-# MoneyPrinterTurbo API server (the cloud job starts it; locally: uv run python main.py in its folder)
+# engine = "ffmpeg": our own renderer (voice, word-by-word captions timed to the voice, ducked music).
+# engine = "mpt": the older MoneyPrinterTurbo server (Edge voice only).
+engine = "ffmpeg"
+captions = true
+caption_words = 3        # words on screen at a time; each lights up as it's spoken
+# MoneyPrinterTurbo API server (engine "mpt" only)
 mpt_url = "http://127.0.0.1:8080"
 mpt_api_key = ""         # only if you set api_key in MoneyPrinterTurbo's config.toml
 font = "BeVietnamPro-Bold.ttf"
-font_size = 64
+font_size = 84
 subtitle_height_percent = 70
 caption_mode = "word_by_word"   # one word at a time, like popular Shorts ("sentence" for whole lines)
 caption_animation = "pop_spring" # words pop in ("none" to turn off)
@@ -110,6 +145,7 @@ token_file = "token.json"
 privacy = "private"
 category_id = "27"       # 27 = Education
 # Set true if a video shows realistic AI-generated people/scenes (YouTube's altered/synthetic disclosure).
+# Videos with AI-animated real photos are always marked, whatever this says.
 contains_synthetic_media = false
 
 [cloud]
@@ -118,8 +154,8 @@ kaggle_user = ""
 # Your GitHub repo as "username/repo-name", e.g. "tanay010305/shorts-agent". Used to open the right page
 # when you renew the YouTube login.
 github_repo = ""
-# false: you start each video yourself ("Make today's Short.bat" + Run in Kaggle).
-# true: the nightly GitHub schedule starts it and failed runs are restarted automatically.
+# The nightly GitHub Actions run (daily.yml) makes the video by itself. auto_retry only applies to the
+# Kaggle backup: true restarts a failed Kaggle run automatically.
 auto_retry = false
 
 [telegram]

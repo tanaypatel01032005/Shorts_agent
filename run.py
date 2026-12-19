@@ -1,4 +1,4 @@
-"""Run the Shorts pipeline: trend -> research -> script -> sound -> animate -> visuals -> compile -> publish.
+"""Run the Shorts pipeline: market -> trend -> research -> script -> sound -> animate -> visuals -> compile -> publish.
 
     python run.py                      new run, topic found by the trend agent
     python run.py --topic "Octopus intelligence"   skip the trend agent
@@ -14,10 +14,10 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from agents import animate, compile, publish, research, script, sound, trend, visuals
+from agents import animate, compile, market, publish, research, script, sound, trend, visuals
 from agents.common import ROOT, load_config, log
 
-PIPELINE = [("trend", trend), ("research", research), ("script", script), ("sound", sound),
+PIPELINE = [("market", market), ("trend", trend), ("research", research), ("script", script), ("sound", sound),
             ("animate", animate), ("visuals", visuals), ("compile", compile), ("publish", publish)]
 
 
