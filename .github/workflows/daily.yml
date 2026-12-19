@@ -3,6 +3,8 @@
 #   SHORTS_CONFIG                     the full text of your config.toml
 #   KAGGLE_USERNAME, KAGGLE_KEY       kaggle.json: stores each video and the month's records for approval
 #   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET  from modal.com > Settings > API Tokens (cloud GPUs for clips + voice)
+#   GEMINI_API_KEY                    from aistudio.google.com/apikey (free text model)
+# SHORTS_OVERRIDES below applies the automatic setup on top of config.toml, so config.toml can stay as it is.
 name: daily-short
 
 on:
@@ -42,6 +44,11 @@ jobs:
           SHORTS_APP_DIR: ${{ github.workspace }}
           SHORTS_WORK: ${{ runner.temp }}/work
           SHORTS_TMP: ${{ runner.temp }}/shorts
+          SHORTS_OVERRIDES: >-
+            {"llm": {"provider": "gemini", "api_key": "${{ secrets.GEMINI_API_KEY }}", "model": ""},
+             "modal": {"enabled": true, "gpu": "L4", "monthly_usd_limit": 38, "timeout_minutes": 60},
+             "sound": {"engine": "chatterbox"}, "render": {"engine": "ffmpeg", "font_size": 84},
+             "animate": {"budget_minutes": 45, "max_frames": 121}}
         run: python cloud/kaggle_job.py
       - name: Keep the log for 5 days
         if: always()
