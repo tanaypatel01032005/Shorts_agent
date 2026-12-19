@@ -116,10 +116,31 @@ def score(c: dict) -> float:
     return 2 * float(c.get("demand", 5)) - 0.7 * float(c.get("competition", 5)) + material
 
 
+# Content types the channel rotates through (topics.mix). Only "trending" needs a trending subject; the
+# others are evergreen, using the rising posts just as a hint of what audiences like.
+CONTENT_TYPES = {
+    "trending": "A question about a subject that is rising right now (closest to the fastest-rising posts).",
+    "unknown_facts": "A little-known, surprising fact about something everyone knows (an everyday object, an animal, "
+                     "the human body, a famous place), and WHY it is true. One fact, fully explained, not a list.",
+    "explained_simply": "How or why something works, explained so a 12-year-old gets it, with one everyday analogy "
+                        "(e.g. how GPS knows where you are, why the sky is blue, how vaccines train the body).",
+    "history_lesson": "A short, true story from history with a clear turning point and why it still matters today "
+                      "(an invention, a discovery, a battle's twist, how a common thing got its name).",
+}
+
+
+def todays_type(cfg: dict) -> str:
+    """Rotate through topics.mix day by day, so the channel mixes trending and evergreen videos."""
+    import time
+    mix = [t for t in cfg.get("topics", {}).get("mix", list(CONTENT_TYPES)) if t in CONTENT_TYPES] or ["trending"]
+    return mix[time.localtime().tm_yday % len(mix)]
+
+
 def run(cfg: dict, state: dict, run_dir) -> dict:
     market = state.get("market", {})
+    content_type = todays_type(cfg)
     items = list(market.get("rising") or fetch_youtube(cfg)) + fetch_instagram(cfg)
-    if not items:
+    if not items and content_type == "trending":
         raise RuntimeError("No trend data. Set trend.youtube_api_key (or Instagram) in config.toml, or run with --topic.")
     items.sort(key=lambda x: (x.get("views_per_hour", 0), x.get("views", 0), x.get("likes", 0)), reverse=True)
     lines = [f"- [{i['platform']}] views={i.get('views', 'n/a')} views/hour={i.get('views_per_hour', 'n/a')} "
@@ -128,8 +149,13 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     playbook = market.get("playbook") or {}
     formats = ", ".join(f["name"] for f in playbook.get("formats", [])) or "any"
     covered = [h["topic"] for h in load_history()]
+    subjects = ", ".join(cfg.get("topics", {}).get("subjects", [])) or "any educational subject"
     user = (
-        "Rising posts (fastest first):\n" + "\n".join(lines)
+        f"TODAY'S CONTENT TYPE: {content_type}: {CONTENT_TYPES[content_type]}\n"
+        + ("" if content_type == "trending" else
+           f"Pick from these subject areas: {subjects}. Rising posts below only show what audiences like now; "
+           "the topic itself can be evergreen. Judge demand by how many people would be curious about it.\n")
+        + "\nRising posts (fastest first):\n" + ("\n".join(lines) or "(none available)")
         + f"\n\nWinning formats this week: {formats}\nSubjects people keep watching: "
         + f"{', '.join(playbook.get('recurring_subjects', [])) or 'n/a'}\n"
         + f"Already covered (do not pick): {covered or 'none'}\n\n"
@@ -162,5 +188,6 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         pick["search_keywords"] = [pick["main_subject"]] + [k for k in pick["search_keywords"] if k != pick["main_subject"]]
     pick["evidence"] = [i for i in items if i["title"] in set(pick.get("evidence_titles", []))][:10]
     pick["other_candidates"] = [c["topic"] for c in candidates if c is not pick]
-    log("trend", f"Picked topic: {pick['topic']} ({pick.get('format', 'any format')})")
+    pick["content_type"] = content_type
+    log("trend", f"Picked {content_type} topic: {pick['topic']} ({pick.get('format', 'any format')})")
     return pick

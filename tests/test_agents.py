@@ -91,6 +91,7 @@ def test_market_ranks_rising_shorts_and_refreshes_playbook_weekly(cfg, monkeypat
 
 
 def test_trend_fails_clearly_without_any_source(cfg, tmp_path):
+    cfg["topics"] = {"mix": ["trending"]}
     cfg["trend"]["youtube_api_key"] = ""
     with pytest.raises(RuntimeError, match="--topic"):
         trend.run(cfg, {}, tmp_path)
@@ -564,3 +565,17 @@ def test_animate_brings_real_photos_to_life(cfg, monkeypatch, tmp_path, tiny_wan
     assert jobs[0]["frames"] == 13 and jobs[1]["frames"] == 21  # long enough for the line, within max_frames
     out = animate.run(cfg, state, tmp_path)
     assert sorted(out["clips"]) == ["0", "1"] and out["animated_photos"] == ["0"]
+
+
+def test_topics_rotate_daily_and_evergreen_days_need_no_trend_data(cfg, monkeypatch, tmp_path):
+    days = []
+    for yday in range(4):
+        monkeypatch.setattr(trend.time if hasattr(trend, "time") else __import__("time"), "localtime",
+                            lambda yday=yday: __import__("types").SimpleNamespace(tm_yday=yday))
+        days.append(trend.todays_type(cfg))
+    assert days == ["trending", "unknown_facts", "explained_simply", "history_lesson"]
+    cfg["topics"] = {"mix": ["history_lesson"], "subjects": ["inventions"]}
+    cfg["trend"]["youtube_api_key"] = ""
+    monkeypatch.setattr(trend, "wiki_depth", lambda title: 90000)
+    out = trend.run(cfg, {}, tmp_path)  # no rising posts at all: still picks an evergreen topic
+    assert out["content_type"] == "history_lesson" and out["topic"]

@@ -87,10 +87,20 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     facts = "\n".join(f"- {f['fact']}" for f in research["facts"])
     images = research.get("images", [])
     fmt = state["trend"].get("format", "")
+    shape = {  # how each content type is told (the hook -> payoff -> loop rules still apply)
+        "unknown_facts": "Open with the surprising fact as a challenge to what viewers believe; then explain WHY it "
+                         "is true step by step; end on what it means for them.",
+        "explained_simply": "Open with the everyday mystery; explain it through ONE everyday analogy that you build "
+                            "on line by line; no jargon without a plain-words explanation.",
+        "history_lesson": "Tell it as a story: the setting in one line, the problem, the turning point, the "
+                          "surprising consequence, and how it still affects us today.",
+    }.get(state["trend"].get("content_type", ""), "")
     hooks = "\n".join(f"- {h['pattern']}: {h.get('example', '')}" for h in playbook.get("hook_patterns", []))
     market_notes = (f"Format to use (winning this week): {fmt}\nHook patterns working right now:\n{hooks}\n"
                     f"Pacing of the winners: {playbook.get('pacing', 'n/a')}\nAvoid: {', '.join(playbook.get('avoid', [])) or 'n/a'}\n\n"
                     ) if playbook else ""
+    if shape:
+        market_notes = f"How to tell this one: {shape}\n" + market_notes
     user = (
         market_notes +
         f"Question to answer: {question}\nAnswer in one sentence: {research.get('answer', '')}\n"

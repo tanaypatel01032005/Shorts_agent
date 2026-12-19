@@ -24,6 +24,14 @@ queries = ["amazing facts", "science explained", "history facts", "space facts"]
 chart_regions = ["IN", "US"]   # also study these countries' Education / Science & Tech "most popular" charts
 max_short_seconds = 180
 
+[topics]
+# The channel rotates through these, one per day. Remove a type to skip it; repeat one to make it more frequent.
+# trending | unknown_facts (a surprising fact, explained) | explained_simply (how/why something works)
+# | history_lesson (a short true story and why it matters today)
+mix = ["trending", "unknown_facts", "explained_simply", "history_lesson"]
+subjects = ["space", "the human body", "animals", "science", "history", "geography", "technology",
+            "everyday objects", "food", "the ocean", "inventions", "ancient civilisations"]
+
 [market]
 playbook_days = 7        # how often the playbook (winning formats, hooks, length) is rebuilt
 
