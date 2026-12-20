@@ -73,7 +73,7 @@ def gemini_model(llm: dict) -> str:
 
 
 def gemini_chat(llm: dict, system: str, prompt: str, image_jpeg: bytes | None = None) -> str:
-    parts = [{"text": prompt}]
+    parts = list(llm.get("_parts", [])) + [{"text": prompt}]
     if image_jpeg:
         import base64
         parts.insert(0, {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(image_jpeg).decode()}})
@@ -131,6 +131,17 @@ def ask_llm_json(cfg: dict, system: str, user: str, required_keys: list[str], re
             continue
         return data
     raise RuntimeError(f"LLM did not return valid JSON after {retries + 1} tries: {last_error}")
+
+
+def fetch(url: str, attempts: int = 4, **kw) -> requests.Response:
+    """GET with a polite User-Agent, waiting out rate limits (Wikimedia answers 429 when busy)."""
+    for i in range(attempts):
+        r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=kw.get("timeout", 60))
+        if r.status_code not in (429, 503) or i == attempts - 1:
+            break
+        time.sleep(int(r.headers.get("Retry-After", 0) or 0) or 5 * (i + 1))
+    r.raise_for_status()
+    return r
 
 
 def ask_vision_json(cfg: dict, system: str, prompt: str, image_jpeg: bytes) -> dict | None:

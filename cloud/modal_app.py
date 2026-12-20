@@ -39,7 +39,7 @@ voice_image = (
 )
 
 
-@app.function(image=video_image, gpu=GPU, cpu=2, memory=24576, volumes={"/cache": cache}, timeout=TIMEOUT)
+@app.function(image=video_image, gpu=GPU, cpu=2, memory=36864, volumes={"/cache": cache}, timeout=TIMEOUT)
 def make_clips(settings: dict, jobs: list, budget_seconds: float) -> dict:
     from agents.animate import render_jobs
 

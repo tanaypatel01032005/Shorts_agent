@@ -20,7 +20,7 @@ from pathlib import Path
 
 import requests
 
-from .common import ROOT, USER_AGENT, ask_vision_json, log, segment_seconds
+from .common import ROOT, USER_AGENT, ask_vision_json, fetch, log, segment_seconds
 
 CACHE_FILE = ROOT / "data" / "pixabay_cache.json"
 CACHE_HOURS = 24  # Pixabay asks API users to cache search results for 24 hours
@@ -63,6 +63,41 @@ def pixabay_file(term: str, key: str) -> str | None:
     if landscape:
         return min(landscape, key=lambda f: f["height"])["url"]  # 1080p, not 4K: smaller download
     return None
+
+
+def pixabay_candidates(term: str, key: str, n: int = 5) -> list[dict]:
+    """Top HD clips for a term: {id, url, thumb, portrait, height}. Sharpest usable file per clip:
+    vertical >=1920 tall, else 4K landscape (crops to a sharp 9:16), else 1080p landscape."""
+    out = []
+    for hit in pixabay_search(term, key):
+        files = [f for f in hit.get("videos", {}).values() if f.get("url")]
+        portrait = [f for f in files if f["height"] > f["width"] and f["height"] >= 1280]
+        land4k = [f for f in files if f["height"] >= 2160]
+        land = [f for f in files if f["height"] >= 1080]
+        pick = (max(portrait, key=lambda f: f["height"]) if portrait else
+                min(land4k, key=lambda f: f["height"]) if land4k else
+                min(land, key=lambda f: f["height"]) if land else None)
+        if pick:
+            thumb = pick.get("thumbnail") or next((f.get("thumbnail") for f in files if f.get("thumbnail")), "")
+            out.append({"id": f"pixabay-{hit.get('id')}", "url": pick["url"], "thumb": thumb,
+                        "portrait": pick["height"] > pick["width"], "height": pick["height"]})
+    out.sort(key=lambda c: (not c["portrait"], -c["height"]))  # vertical HD first
+    return out[:n]
+
+
+def pexels_candidates(term: str, key: str, n: int = 5) -> list[dict]:
+    r = requests.get(PEXELS, params={"query": term, "orientation": "portrait", "per_page": 10, "size": "medium"},
+                     headers={"Authorization": key}, timeout=30)
+    r.raise_for_status()
+    out = []
+    for v in r.json().get("videos", []):
+        files = [f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4"
+                 and f.get("height", 0) > f.get("width", 1) and f.get("height", 0) >= 1280]
+        if files:
+            best = min(files, key=lambda f: abs(f["height"] - 1920))
+            out.append({"id": f"pexels-{v.get('id')}", "url": best["link"], "thumb": v.get("image", ""),
+                        "portrait": True, "height": best["height"]})
+    return out[:n]
 
 
 def pexels_file(term: str, key: str) -> str | None:
@@ -163,23 +198,78 @@ def match_score(cfg: dict, video: Path, line: str, scene: str = "") -> float:
     return score
 
 
+PICK_SYSTEM = """You pick background footage for a short educational video. The picture must show what the
+narrator is saying at that moment, clearly and in good quality, so viewers instantly see the connection.
+Reject footage that only matches a word loosely, shows a different subject, or looks low quality. Reply in JSON."""
+
+
+def thumb_bytes(url: str) -> bytes | None:
+    try:
+        r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=30)
+        r.raise_for_status()
+        return r.content
+    except requests.RequestException:
+        return None
+
+
+def pick_footage(cfg: dict, line: str, scene: str, candidates: list[dict]) -> tuple[dict | None, float]:
+    """One vision request for all candidates' preview frames: the best match and its 0-10 score."""
+    from .common import gemini_chat
+    llm = cfg["llm"]
+    thumbs = [(c, t) for c in candidates if c.get("thumb") and (t := thumb_bytes(c["thumb"]))]
+    if not thumbs:
+        return (candidates[0], 6.0) if candidates else (None, 0.0)
+    if llm.get("provider") != "gemini" or not llm.get("api_key") or not cfg.get("visuals", {}).get("check_match", True):
+        return thumbs[0][0], 6.0
+    import base64
+    parts = [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(t).decode()}} for _, t in thumbs]
+    prompt = (f'Narration: "{line}"\nWanted on screen: {scene or "what the narration says"}\n'
+              f"These are {len(thumbs)} candidate clips, images 1 to {len(thumbs)} in order.\n"
+              'Return JSON: {"scores": [one 0-10 score per image, in order], "best": 1-based number of the best image}')
+    try:
+        body_text = gemini_chat({**llm, "_parts": parts}, PICK_SYSTEM, prompt)
+        answer = json.loads(body_text)
+        scores = [float(x) for x in answer.get("scores", [])][: len(thumbs)]
+    except (requests.RequestException, ValueError, TypeError, KeyError, IndexError) as e:
+        log("visuals", f"  footage check unavailable ({e}); taking the top search result.")
+        return thumbs[0][0], 6.0
+    if not scores:
+        return thumbs[0][0], 6.0
+    best = max(range(len(scores)), key=lambda k: scores[k])
+    log("visuals", f"  footage scores {scores} -> #{best + 1}")
+    return thumbs[best][0], scores[best]
+
+
+USED_FOOTAGE: set = set()  # one video shouldn't show the same stock clip twice
+
+
 def find_stock(cfg: dict, seg: dict, out_dir: Path, i: int, min_score: float = 6) -> Path | None:
-    """Real stock footage for a line, only if a frame of it really shows what the line says."""
+    """The real HD stock clip that best shows what this line says, if one scores at least min_score."""
     v = cfg.get("visuals", {})
     if not (v.get("pixabay_api_key") or v.get("pexels_api_key")):
         return None
-    for n, term in enumerate(seg.get("search_terms", [])[:2]):
+    candidates = []
+    for term in seg.get("search_terms", [])[:2]:
         try:
-            url = stock_url(term, v)
-            if not url:
-                continue
-            path = download(url, out_dir / f"stock{i:02d}_{n}.mp4")
+            if v.get("pexels_api_key"):
+                candidates += pexels_candidates(term, v["pexels_api_key"], 3)
+            if v.get("pixabay_api_key"):
+                candidates += pixabay_candidates(term, v["pixabay_api_key"], 4)
         except requests.RequestException as e:
             log("visuals", f"segment {i}: stock search for '{term}' failed ({e}).")
-            continue
-        if match_score(cfg, path, seg["text"], term) >= min_score:
-            return path
-    return None
+    candidates = [c for c in {c["id"]: c for c in candidates}.values() if c["id"] not in USED_FOOTAGE][:8]
+    if not candidates:
+        return None
+    best, score = pick_footage(cfg, seg["text"], seg.get("scene", ""), candidates)
+    if not best or score < min_score:
+        log("visuals", f"segment {i}: no stock clip shows this line well enough ({score:g}/10).")
+        return None
+    USED_FOOTAGE.add(best["id"])
+    try:
+        return download(best["url"], out_dir / f"stock{i:02d}.mp4")
+    except requests.RequestException as e:
+        log("visuals", f"segment {i}: download failed ({e}).")
+        return None
 
 
 def poster(image, dst: Path) -> Path:
@@ -196,9 +286,7 @@ def poster(image, dst: Path) -> Path:
 
 def image_clip(img: dict, seconds: float, out_dir: Path, i: int) -> Path:
     raw = out_dir / f"img{i:02d}{Path(img['url']).suffix.split('?')[0] or '.jpg'}"
-    r = requests.get(img["url"], headers={"User-Agent": USER_AGENT}, timeout=60)
-    r.raise_for_status()
-    raw.write_bytes(r.content)
+    raw.write_bytes(fetch(img["url"]).content)
     framed = poster(raw, out_dir / f"img{i:02d}_framed.png")
     return ken_burns(framed, seconds, out_dir / f"seg{i:02d}.mp4", zoom_in=i % 2 == 0)
 
@@ -237,9 +325,12 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     stock_found = state.get("animate", {}).get("stock", {})
     min_score = v.get("min_match_score", 6)
 
+    start = 0.0
     for i, seg in enumerate(state["script"]["segments"]):
         seconds = timed[i]["seconds"] if i < len(timed) else segment_seconds(seg["text"], rate)
-        label = (seg.get("on_screen") or "").strip() if font else ""
+        # the hook text sits at the top for the first 3 s, so labels only start after it
+        label = (seg.get("on_screen") or "").strip() if font and start >= 3.0 else ""
+        start += seconds
         dst = out_dir / f"seg{i:02d}.mp4"
         has_photo = isinstance(seg.get("image"), int) and seg["image"] < len(images)
 
@@ -256,13 +347,20 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         def photo_clip():
             if has_photo:
                 return image_clip(images[seg["image"]], seconds, out_dir, i), "image"
+        def topic_stock():  # broader real footage of the video's subject, e.g. "Image stabilization"
+            if not has_stock:
+                return None
+            terms = [t for t in [state.get("trend", {}).get("main_subject")] + state.get("trend", {}).get("search_keywords", [])[:2] if t]
+            src = find_stock(cfg, {**seg, "search_terms": list(dict.fromkeys(terms))}, out_dir, 100 + i, min_score)
+            if src:
+                return fit_clip(src, seconds, out_dir / f"seg{i:02d}_topic.mp4"), "stock"
         def still_clip():
             if ai_stills.get(str(i)):
                 return ken_burns(ai_stills[str(i)], seconds, out_dir / f"seg{i:02d}_still.mp4", zoom_in=i % 2 == 0), "3d-still"
 
-        order = [ai_clip, photo_clip, stock_clip, still_clip] if str(i) in animated_photos else \
-                [stock_clip, ai_clip, photo_clip, still_clip] if stock_found.get(str(i)) else \
-                [ai_clip, photo_clip, stock_clip, still_clip]
+        order = [ai_clip, photo_clip, stock_clip, topic_stock, still_clip] if str(i) in animated_photos else \
+                [stock_clip, photo_clip, ai_clip, topic_stock, still_clip] if stock_found.get(str(i)) else \
+                [photo_clip, ai_clip, stock_clip, topic_stock, still_clip]
         best, best_score = None, -1.0
         for make in order:
             try:
@@ -278,8 +376,8 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
                 best, best_score = made, score
             if score >= min_score:
                 break
-        if not best and previous:
-            best = (fit_clip(previous, seconds, dst), "reused")
+        if previous and (not best or best_score < 4):  # never show clearly unrelated footage
+            best, best_score = (fit_clip(previous, seconds, dst), "reused"), 5.0
         if not best:
             log("visuals", f"segment {i}: no footage found, skipping.")
             continue

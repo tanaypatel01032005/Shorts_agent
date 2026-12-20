@@ -183,10 +183,16 @@ def captions_ass(words: list[tuple], font_family: str, r: dict) -> str:
     """Big 1-3 word captions; each word turns yellow as it is spoken, each chunk pops in."""
     size, per = r.get("font_size", 84), r.get("caption_words", 3)
     margin_v = round(1920 * (1 - r.get("subtitle_height_percent", 70) / 100))
+    # Break at punctuation, or after `per` words, but never right after a little word like "the" or "your"
+    # ("THE LENS THE" reads badly); a chunk may then grow by one word.
+    small = {"a", "an", "the", "of", "to", "in", "on", "at", "and", "or", "but", "your", "my", "its", "their",
+             "his", "her", "this", "that", "with", "for", "from", "by", "like", "when", "as", "is", "are", "so"}
     chunks, cur = [], []
     for w in words:
         cur.append(w)
-        if len(cur) >= per or re.search(r"[.,!?;:\u2014]$", w[0]):
+        ends_phrase = re.search(r"[.,!?;:\u2014]$", w[0])
+        dangling = norm(w[0]) in small and len(cur) <= per
+        if ends_phrase or (len(cur) >= per and not dangling) or len(cur) > per:
             chunks.append(cur)
             cur = []
     if cur:

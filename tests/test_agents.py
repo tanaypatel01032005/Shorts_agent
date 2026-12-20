@@ -159,8 +159,10 @@ def test_script_retries_until_length_is_right(cfg, tmp_path):
 def test_visuals_uses_3d_clips_first_then_stock_fitted_to_narration(cfg, monkeypatch, tmp_path):
     ai = make_video(tmp_path / "ai.mp4", size="480x832", seconds=5)
     stock = make_video(tmp_path / "stock.mp4", size="1080x1920", seconds=12)
-    monkeypatch.setattr(visuals, "pixabay_file", lambda term, key: None if term == "rare thing" else "https://x/v.mp4")
+    monkeypatch.setattr(visuals, "pixabay_candidates", lambda term, key, n=5: [] if term == "rare thing" else [
+        {"id": "pixabay-1", "url": "https://x/v.mp4", "thumb": "", "portrait": True, "height": 1920}])
     monkeypatch.setattr(visuals, "download", lambda url, path: __import__("shutil").copy(stock, path) and path)
+    visuals.USED_FOOTAGE.clear()
     seven_words, twenty_words = "one two three four five six seven", " ".join(["w"] * 20)
     state = {"sound": {"voice_rate": 1.0}, "animate": {"clips": {"0": str(ai)}},
              "script": {"segments": [{"text": twenty_words, "search_terms": ["x"]},
@@ -201,7 +203,7 @@ def test_visuals_shows_real_image_with_label_and_frames_it_uncropped(cfg, monkey
     Image.new("RGB", (1600, 900), (30, 120, 220)).save(buf, "JPEG")  # a landscape photo
 
     class Resp:
-        content = buf.getvalue()
+        content, status_code, headers = buf.getvalue(), 200, {}
         def raise_for_status(self): pass
     monkeypatch.setattr(visuals.requests, "get", lambda url, **kw: Resp())
     cfg["render"] = {"hook_font_file": font}
@@ -552,7 +554,7 @@ def test_animate_brings_real_photos_to_life(cfg, monkeypatch, tmp_path, tiny_wan
     Image.new("RGB", (300, 200), (30, 120, 220)).save(buf, "JPEG")
 
     class Photo:
-        content = buf.getvalue()
+        content, status_code, headers = buf.getvalue(), 200, {}
         def raise_for_status(self): pass
     monkeypatch.setattr(animate.requests, "get", lambda url, **kw: Photo())
     cfg["animate"] = {"enabled": True, "allow_cpu": True, "model": tiny_wan, "height": 32, "width": 32,

@@ -42,7 +42,7 @@ def on_modal(cfg: dict, function: str, *args):
 # a record of estimated Modal costs and gives each day only its fair share of what is left this month.
 SPEND_FILE = None  # set below; a variable so tests can point it elsewhere
 PRICES = {"T4": 0.000150, "L4": 0.000206, "A10": 0.000275, "L40S": 0.000553}  # $/s, modal.com/pricing
-OVERHEAD = 1.4  # the 2 CPU cores and 24 GB memory the containers reserve, on top of the GPU price
+OVERHEAD = 1.5  # the 2 CPU cores and 36 GB memory the video container reserves, on top of the GPU price
 
 
 def _spend_file():

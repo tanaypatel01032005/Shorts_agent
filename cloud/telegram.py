@@ -25,11 +25,13 @@ def send_message(token: str, chat_id, text: str, **extra) -> dict:
 
 
 def preview(video: Path) -> Path:
-    """Small 720p copy of the video for the phone (Telegram bots can send at most 50 MB)."""
+    """The video itself, so you judge exactly what would be uploaded; only a file over Telegram's 50 MB bot
+    limit is re-encoded (still 1080p, clear audio)."""
+    if video.stat().st_size <= 45 * 1024 * 1024:
+        return video
     out = video.with_name("preview.mp4")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-vf", "scale=720:1280",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-c:a", "aac", "-b:a", "96k",
-                    "-movflags", "+faststart", str(out)], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "medium",
+                    "-crf", "26", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], check=True)
     return out
 
 
@@ -42,7 +44,8 @@ def send_for_approval(token: str, chat_id, video: Path, run_id: str, caption: st
             return call(token, "sendVideo", files={"video": ("short.mp4", f, "video/mp4")}, chat_id=chat_id,
                         caption=caption[:1024], supports_streaming=True, reply_markup=buttons)
     finally:
-        small.unlink(missing_ok=True)
+        if small != video:  # never delete the real video
+            small.unlink(missing_ok=True)
 
 
 def caption_for(state: dict) -> str:

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import requests
 
-from .common import USER_AGENT, log, segment_seconds
+from .common import fetch, log, segment_seconds
 
 
 def make_veo_client(api_key: str):
@@ -283,8 +283,7 @@ def make_jobs(cfg: dict, state: dict, skip: set) -> list[dict]:
         idx = seg.get("image")
         if a.get("animate_photos", True) and isinstance(idx, int) and idx < len(images):
             try:
-                r = requests.get(images[idx]["url"], headers={"User-Agent": USER_AGENT}, timeout=60)
-                r.raise_for_status()
+                r = fetch(images[idx]["url"])
                 buf = io.BytesIO()
                 photo_for_clip(r.content, a.get("width", 704), a.get("height", 1280)).save(buf, "PNG")
                 job["image"] = buf.getvalue()
@@ -322,7 +321,8 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     # with the vision model), so GPU time goes only to lines that real footage can't show.
     stock = {}
     if cfg.get("visuals", {}).get("prefer_stock"):
-        from .visuals import find_stock
+        from .visuals import USED_FOOTAGE, find_stock
+        USED_FOOTAGE.clear()
         stock_dir = Path(run_dir) / "clips"
         stock_dir.mkdir(exist_ok=True)
         for i, seg in enumerate(segments := state["script"]["segments"]):
@@ -337,10 +337,15 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     free_llm_memory(cfg)
     started = time.time()
     if remote:
-        # one 24 GB GPU: encode the prompts first, then the video model fits on the card (no slow offloading);
-        # and on metered GPU time, spend it all on moving clips rather than backup stills
-        settings = {**a, "low_memory": True, "stills": a.get("stills", False)}
-        result = gpu.on_modal_metered(cfg, "make_clips", settings, jobs, budget)
+        # one GPU: each model part moves onto the card only while it works (CPU offload), so the 11 GB text
+        # encoder and the 10 GB video model never sit on it together; and metered GPU time goes to moving
+        # clips, not backup stills
+        settings = {**a, "low_memory": False, "stills": a.get("stills", False)}
+        try:
+            result = gpu.on_modal_metered(cfg, "make_clips", settings, jobs, budget)
+        except Exception as e:  # never lose the day's video: real footage and photos fill these lines
+            log("animate", f"AI clips failed ({str(e)[:300]}); using real footage and photos instead.")
+            return {"clips": veo, "stills": {}, "stock": stock}
     else:
         result = render_jobs(a, jobs, budget)
     clips, stills = dict(veo), {}
