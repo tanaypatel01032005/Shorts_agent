@@ -50,7 +50,7 @@ jobs:
              "sound": {"engine": "chatterbox"}, "render": {"engine": "ffmpeg", "font_size": 84},
              "animate": {"budget_minutes": 45, "max_frames": 121}}
         run: python cloud/kaggle_job.py
-      - name: Keep the log for 5 days
+      - name: Keep the log and the video for 5 days (so Claude can review them)
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -58,5 +58,7 @@ jobs:
           path: |
             ${{ runner.temp }}/work/pipeline.log
             ${{ runner.temp }}/work/status.json
+            ${{ runner.temp }}/work/runs/*/final.mp4
+            ${{ runner.temp }}/work/runs/*/*.json
           retention-days: 5
           if-no-files-found: ignore
