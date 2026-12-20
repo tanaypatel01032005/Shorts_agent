@@ -200,7 +200,8 @@ def match_score(cfg: dict, video: Path, line: str, scene: str = "") -> float:
 
 PICK_SYSTEM = """You pick background footage for a short educational video. The picture must show what the
 narrator is saying at that moment, clearly and in good quality, so viewers instantly see the connection.
-Reject footage that only matches a word loosely, shows a different subject, or looks low quality. Reply in JSON."""
+Reject footage that only matches a word loosely, shows a different subject, or looks low quality.
+Score 2 or less if a brand name or logo is clearly readable. Reply in JSON."""
 
 
 def thumb_bytes(url: str) -> bytes | None:
@@ -325,6 +326,9 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     stock_found = state.get("animate", {}).get("stock", {})
     min_score = v.get("min_match_score", 6)
 
+    used_photos = {s["image"] for s in state["script"]["segments"] if isinstance(s.get("image"), int)}
+    spare_photos = [k for k in range(len(images)) if k not in used_photos]
+
     start = 0.0
     for i, seg in enumerate(state["script"]["segments"]):
         seconds = timed[i]["seconds"] if i < len(timed) else segment_seconds(seg["text"], rate)
@@ -376,6 +380,12 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
                 best, best_score = made, score
             if score >= min_score:
                 break
+        if (not best or best_score < 4) and spare_photos:  # an unused photo of the topic beats repeating a shot
+            k = spare_photos.pop(0)
+            try:
+                best, best_score = (image_clip(images[k], seconds, out_dir, i), "image"), 5.0
+            except (requests.RequestException, subprocess.CalledProcessError) as e:
+                log("visuals", f"segment {i}: spare photo failed ({e}).")
         if previous and (not best or best_score < 4):  # never show clearly unrelated footage
             best, best_score = (fit_clip(previous, seconds, dst), "reused"), 5.0
         if not best:

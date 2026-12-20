@@ -617,3 +617,26 @@ def test_voice_is_polished_for_clarity(cfg, monkeypatch, tmp_path):
     cfg["sound"]["engine"] = "chatterbox"
     sound.run(cfg, {"script": {"segments": [{"text": "a"}]}}, tmp_path)
     assert any("equalizer=f=3500" in " ".join(map(str, c)) for c in seen)
+
+
+def test_visuals_uses_spare_topic_photo_before_repeating_a_shot(cfg, monkeypatch, tmp_path):
+    from io import BytesIO
+    from PIL import Image
+    buf = BytesIO()
+    Image.new("RGB", (900, 1600), (30, 120, 220)).save(buf, "JPEG")
+
+    class Resp:
+        content, status_code, headers = buf.getvalue(), 200, {}
+        def raise_for_status(self): pass
+    monkeypatch.setattr(visuals.requests, "get", lambda url, **kw: Resp())
+    real = make_video(tmp_path / "real.mp4", seconds=3)
+    found = iter([real, None, None, None, None])  # line 0 has footage; line 1 has none
+    monkeypatch.setattr(visuals, "find_stock", lambda cfg, seg, out_dir, i, min_score=6: next(found))
+    cfg["visuals"] = {"pixabay_api_key": "k"}
+    state = {"sound": {"voice_rate": 1.0, "segments": [{"seconds": 2.0}, {"seconds": 2.0}]},
+             "animate": {"clips": {}, "stills": {}},
+             "research": {"images": [{"url": "https://upload.wikimedia.org/a.jpg"}]},
+             "script": {"segments": [{"text": "a toaster", "search_terms": ["toaster"]},
+                                     {"text": "wired into the earth", "search_terms": ["ground rod"]}]}}
+    out = visuals.run(cfg, state, tmp_path)["materials"]
+    assert [m["kind"] for m in out] == ["stock", "image"]
