@@ -74,7 +74,7 @@ def todays_gpu_seconds(cfg: dict, wanted_seconds: float) -> float:
     import time
 
     m = cfg.get("modal", {})
-    limit = m.get("monthly_usd_limit", 38.0)  # $30 free credits + ~₹750 of your own money
+    limit = m.get("monthly_usd_limit", 34.0)  # $30 free credits + the $4 Modal spend limit
     remaining = limit - spent_this_month()
     now = time.localtime()
     days_left = calendar.monthrange(now.tm_year, now.tm_mon)[1] - now.tm_mday + 1

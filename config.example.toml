@@ -99,7 +99,7 @@ max_dollars_per_video = 0.30 # hard cap per video (~$9/month for one Short a day
 # HARD MONEY LIMIT: also set a spend limit in Modal's dashboard (Settings > Usage & Billing), e.g. $10.
 enabled = true
 gpu = "L4"               # 24 GB, ~$0.74/hour
-monthly_usd_limit = 38   # this pipeline's own guard: $30 free credits + ~$8 (~₹750); each day gets a fair share
+monthly_usd_limit = 34   # this pipeline's own guard: $30 free credits + $4 (the Modal spend limit); each day gets a fair share
 timeout_minutes = 60
 
 [visuals]
