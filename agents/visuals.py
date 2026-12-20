@@ -20,7 +20,7 @@ from pathlib import Path
 
 import requests
 
-from .common import ROOT, USER_AGENT, log, segment_seconds
+from .common import ROOT, USER_AGENT, ask_vision_json, log, segment_seconds
 
 CACHE_FILE = ROOT / "data" / "pixabay_cache.json"
 CACHE_HOURS = 24  # Pixabay asks API users to cache search results for 24 hours
@@ -128,6 +128,60 @@ def ken_burns(image, seconds: float, dst: Path, zoom_in: bool = True) -> Path:
     return dst
 
 
+MATCH_SYSTEM = """You check whether a frame from a short educational video shows what the narrator is
+saying at that moment. Viewers get confused when the picture does not match the words. Be strict about
+the subject (the object, place, animal or person named) but not about style. Reply in JSON."""
+
+
+def middle_frame(video: Path) -> bytes:
+    """A JPEG of the clip's middle frame, small enough for a quick check."""
+    out = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{max(0.1, duration(video) / 2):.2f}", "-i", str(video),
+                          "-frames:v", "1", "-vf", "scale=360:-2", "-f", "image2", "-c:v", "mjpeg", "-"],
+                         capture_output=True, check=True).stdout
+    return out
+
+
+def match_score(cfg: dict, video: Path, line: str, scene: str = "") -> float:
+    """0-10: how well the clip shows what this line says (10 when checking is off or unavailable)."""
+    if not cfg.get("visuals", {}).get("check_match", True):
+        return 10.0
+    try:
+        frame = middle_frame(video)
+    except subprocess.CalledProcessError:
+        return 0.0
+    answer = ask_vision_json(cfg, MATCH_SYSTEM, (
+        f'Narration at this moment: "{line}"\n' + (f"Intended picture: {scene}\n" if scene else "") +
+        'Return JSON: {"shows": "what the frame actually shows, in a few words", '
+        '"score": 0-10 (10 = clearly shows what is said, 5 = loosely related, 0 = unrelated or broken)}'), frame)
+    if not answer:
+        return 10.0
+    try:
+        score = float(answer.get("score", 10))
+    except (TypeError, ValueError):
+        score = 10.0
+    log("visuals", f"  match {score:g}/10: shows {str(answer.get('shows', '?'))[:60]}")
+    return score
+
+
+def find_stock(cfg: dict, seg: dict, out_dir: Path, i: int, min_score: float = 6) -> Path | None:
+    """Real stock footage for a line, only if a frame of it really shows what the line says."""
+    v = cfg.get("visuals", {})
+    if not (v.get("pixabay_api_key") or v.get("pexels_api_key")):
+        return None
+    for n, term in enumerate(seg.get("search_terms", [])[:2]):
+        try:
+            url = stock_url(term, v)
+            if not url:
+                continue
+            path = download(url, out_dir / f"stock{i:02d}_{n}.mp4")
+        except requests.RequestException as e:
+            log("visuals", f"segment {i}: stock search for '{term}' failed ({e}).")
+            continue
+        if match_score(cfg, path, seg["text"], term) >= min_score:
+            return path
+    return None
+
+
 def poster(image, dst: Path) -> Path:
     """Fit a photo/diagram on a 2160x3840 canvas over a blurred copy of itself (nothing gets cropped off)."""
     subprocess.run([
@@ -180,47 +234,68 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     timed = state["sound"].get("segments") or []
     materials, previous = [], None
 
-    def stock(i, seg):
-        for term in seg.get("search_terms", []) if has_stock else []:
-            try:
-                url = stock_url(term, v)
-                if url:
-                    return download(url, out_dir / f"stock{i:02d}.mp4")
-            except requests.RequestException as e:  # never let stock footage stop the video
-                log("visuals", f"segment {i}: stock search for '{term}' failed ({e}); trying the next option.")
-        return None
+    stock_found = state.get("animate", {}).get("stock", {})
+    min_score = v.get("min_match_score", 6)
 
     for i, seg in enumerate(state["script"]["segments"]):
         seconds = timed[i]["seconds"] if i < len(timed) else segment_seconds(seg["text"], rate)
         label = (seg.get("on_screen") or "").strip() if font else ""
         dst = out_dir / f"seg{i:02d}.mp4"
         has_photo = isinstance(seg.get("image"), int) and seg["image"] < len(images)
-        clip, kind = None, ""
-        if ai_clips.get(str(i)):
-            clip, kind = fit_clip(ai_clips[str(i)], seconds, dst), "photo-motion" if str(i) in animated_photos else "3d"
-        if not clip and has_photo:
-            try:
-                clip, kind = image_clip(images[seg["image"]], seconds, out_dir, i), "image"
-            except (requests.RequestException, subprocess.CalledProcessError) as e:
-                log("visuals", f"segment {i}: image failed ({e}); using other footage.")
-        if not clip:
-            src = stock(i, seg)
+
+        # Candidates in order of preference; each is tried, checked against the words, and the first good
+        # match wins (else the best-scoring one). Real photos are trusted: they were chosen for this line.
+        def ai_clip():
+            if ai_clips.get(str(i)):
+                kind = "photo-motion" if str(i) in animated_photos else "3d"
+                return fit_clip(ai_clips[str(i)], seconds, dst), kind
+        def stock_clip():
+            src = stock_found.get(str(i)) or (find_stock(cfg, seg, out_dir, i, min_score) if has_stock else None)
             if src:
-                clip, kind = fit_clip(src, seconds, dst), "stock"
-        if not clip and ai_stills.get(str(i)):
-            clip, kind = ken_burns(ai_stills[str(i)], seconds, dst, zoom_in=i % 2 == 0), "3d-still"
-        if not clip and previous:
-            clip, kind = fit_clip(previous, seconds, dst), "reused"
-        if not clip:
+                return fit_clip(src, seconds, out_dir / f"seg{i:02d}_stock.mp4"), "stock"
+        def photo_clip():
+            if has_photo:
+                return image_clip(images[seg["image"]], seconds, out_dir, i), "image"
+        def still_clip():
+            if ai_stills.get(str(i)):
+                return ken_burns(ai_stills[str(i)], seconds, out_dir / f"seg{i:02d}_still.mp4", zoom_in=i % 2 == 0), "3d-still"
+
+        order = [ai_clip, photo_clip, stock_clip, still_clip] if str(i) in animated_photos else \
+                [stock_clip, ai_clip, photo_clip, still_clip] if stock_found.get(str(i)) else \
+                [ai_clip, photo_clip, stock_clip, still_clip]
+        best, best_score = None, -1.0
+        for make in order:
+            try:
+                made = make()
+            except (requests.RequestException, subprocess.CalledProcessError) as e:
+                log("visuals", f"segment {i}: {make.__name__} failed ({e}).")
+                continue
+            if not made:
+                continue
+            clip, kind = made
+            score = 10.0 if kind in ("image", "photo-motion", "stock") else match_score(cfg, clip, seg["text"], seg.get("scene", ""))
+            if score > best_score:
+                best, best_score = made, score
+            if score >= min_score:
+                break
+        if not best and previous:
+            best = (fit_clip(previous, seconds, dst), "reused")
+        if not best:
             log("visuals", f"segment {i}: no footage found, skipping.")
             continue
+        clip, kind = best
+        if clip != dst:
+            shutil.move(str(clip), dst)
+            clip = dst
         previous = clip
         if label:  # keep an unlabelled copy, in case the next line has to reuse this footage
             previous = out_dir / f"plain{i:02d}.mp4"
             shutil.copy(clip, previous)
             add_label(clip, label, font)
-        materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 3), "kind": kind})
+        materials.append({"segment": i, "file": str(clip), "seconds": round(seconds, 3), "kind": kind,
+                          "match": best_score})
         log("visuals", f"segment {i}: {kind}, {seconds:.1f}s")
+
     if not materials:
         raise RuntimeError("No footage at all. Enable the animate agent on a GPU (or set a stock-footage key).")
     return {"materials": materials}

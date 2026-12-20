@@ -579,3 +579,39 @@ def test_topics_rotate_daily_and_evergreen_days_need_no_trend_data(cfg, monkeypa
     monkeypatch.setattr(trend, "wiki_depth", lambda title: 90000)
     out = trend.run(cfg, {}, tmp_path)  # no rising posts at all: still picks an evergreen topic
     assert out["content_type"] == "history_lesson" and out["topic"]
+
+
+def test_empty_override_means_not_set():
+    from agents.common import deep_merge
+    base = {"visuals": {"pixabay_api_key": "real"}, "llm": {"model": "x"}}
+    out = deep_merge(base, {"visuals": {"pixabay_api_key": "", "prefer_stock": True}, "llm": {"api_key": ""}})
+    assert out["visuals"] == {"pixabay_api_key": "real", "prefer_stock": True}
+    assert out["llm"] == {"model": "x", "api_key": ""}  # a new key may still be empty
+
+
+def test_visuals_replaces_ai_shot_that_does_not_match_the_words(cfg, monkeypatch, tmp_path):
+    ai = make_video(tmp_path / "ai.mp4", seconds=3)
+    real = make_video(tmp_path / "real.mp4", seconds=3)
+    scores = []
+
+    def fake_score(cfg, video, line, scene=""):
+        scores.append(line)
+        return 2.0  # the AI shot shows something else
+    monkeypatch.setattr(visuals, "match_score", fake_score)
+    monkeypatch.setattr(visuals, "find_stock", lambda cfg, seg, out_dir, i, min_score=6: real)
+    cfg["visuals"] = {"pixabay_api_key": "k", "check_match": True}
+    state = {"sound": {"voice_rate": 1.0, "segments": [{"seconds": 2.0}]},
+             "animate": {"clips": {"0": str(ai)}, "stills": {}},
+             "script": {"segments": [{"text": "a phone camera recording", "scene": "phone", "search_terms": ["phone"]}]}}
+    out = visuals.run(cfg, state, tmp_path)["materials"]
+    assert out[0]["kind"] == "stock" and scores == ["a phone camera recording"]
+
+
+def test_voice_is_polished_for_clarity(cfg, monkeypatch, tmp_path):
+    seen = []
+    real_run = sound.subprocess.run
+    monkeypatch.setattr(sound.subprocess, "run", lambda cmd, **kw: (seen.append(cmd), real_run(cmd, **kw))[1])
+    monkeypatch.setattr(sound, "record", lambda cfg, texts, engine: [(tone(tmp_path / "t.wav", 1.0), ".wav", None)])
+    cfg["sound"]["engine"] = "chatterbox"
+    sound.run(cfg, {"script": {"segments": [{"text": "a"}]}}, tmp_path)
+    assert any("equalizer=f=3500" in " ".join(map(str, c)) for c in seen)

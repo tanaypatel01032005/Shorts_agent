@@ -120,7 +120,7 @@ elevenlabs_voice_id = "pNInz6obpgDQGcFmaJgB"
 # Edge voice (engine "edge" or fallback), e.g. en-US-AndrewMultilingualNeural-Male, en-IN-PrabhatNeural-Male
 voice = "en-US-AndrewMultilingualNeural-Male"
 rate = 1.0
-bgm_volume = 0.15
+bgm_volume = 0.08        # music under the voice (it also dips while the voice speaks)
 bgm_file = ""            # empty = random track from MoneyPrinterTurbo's resource/songs folder
 music_dir = ""           # the cloud job sets this itself
 

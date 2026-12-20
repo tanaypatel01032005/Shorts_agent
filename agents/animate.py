@@ -318,7 +318,22 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         if budget < 120:
             log("animate", "Not enough GPU budget left today; the video uses stock footage and photos.")
             return {"clips": veo, "stills": {}}
-    jobs = make_jobs(cfg, state, skip=set(veo))
+    # Real footage first: a line whose stock clip really shows what is said needs no AI clip (checked by eye
+    # with the vision model), so GPU time goes only to lines that real footage can't show.
+    stock = {}
+    if cfg.get("visuals", {}).get("prefer_stock"):
+        from .visuals import find_stock
+        stock_dir = Path(run_dir) / "clips"
+        stock_dir.mkdir(exist_ok=True)
+        for i, seg in enumerate(segments := state["script"]["segments"]):
+            if str(i) not in veo and seg.get("image") is None:
+                found = find_stock(cfg, seg, stock_dir, i)
+                if found:
+                    stock[str(i)] = str(found)
+        log("animate", f"{len(stock)} of {len(segments)} lines have matching real footage.")
+    jobs = make_jobs(cfg, state, skip=set(veo) | set(stock))
+    if not jobs:
+        return {"clips": veo, "stills": {}, "stock": stock}
     free_llm_memory(cfg)
     started = time.time()
     if remote:
@@ -339,5 +354,6 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         stills[key] = str(path)
     photos = sum(1 for j in jobs if j["image"] and j["key"] in result["clips"])
     log("animate", f"{len(result['clips'])} clips ({photos} animated photos), {len(stills)} stills.")
-    return {"clips": clips, "stills": stills, "animated_photos": [j["key"] for j in jobs if j["image"] and j["key"] in result["clips"]],
+    return {"clips": clips, "stills": stills, "stock": stock,
+            "animated_photos": [j["key"] for j in jobs if j["image"] and j["key"] in result["clips"]],
             "minutes": round((time.time() - started) / 60, 1)}

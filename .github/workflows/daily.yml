@@ -4,6 +4,8 @@
 #   KAGGLE_USERNAME, KAGGLE_KEY       kaggle.json: stores each video and the month's records for approval
 #   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET  from modal.com > Settings > API Tokens (cloud GPUs for clips + voice)
 #   GEMINI_API_KEY                    from aistudio.google.com/apikey (free text model)
+#   ELEVENLABS_API_KEY (optional)     when set, the voice is ElevenLabs (clearest); otherwise free Chatterbox
+#   PIXABAY_API_KEY / PEXELS_API_KEY (optional, free)  real stock footage for lines it shows best
 # SHORTS_OVERRIDES below applies the automatic setup on top of config.toml, so config.toml can stay as it is.
 name: daily-short
 
@@ -47,7 +49,11 @@ jobs:
           SHORTS_OVERRIDES: >-
             {"llm": {"provider": "gemini", "api_key": "${{ secrets.GEMINI_API_KEY }}", "model": ""},
              "modal": {"enabled": true, "gpu": "L4,A10,T4", "monthly_usd_limit": 34, "timeout_minutes": 60},
-             "sound": {"engine": "chatterbox"}, "render": {"engine": "ffmpeg", "font_size": 84},
+             "sound": {"engine": "${{ secrets.ELEVENLABS_API_KEY != '' && 'elevenlabs' || 'chatterbox' }}",
+                       "elevenlabs_api_key": "${{ secrets.ELEVENLABS_API_KEY }}", "bgm_volume": 0.08},
+             "visuals": {"pixabay_api_key": "${{ secrets.PIXABAY_API_KEY }}",
+                         "pexels_api_key": "${{ secrets.PEXELS_API_KEY }}", "prefer_stock": true, "check_match": true},
+             "render": {"engine": "ffmpeg", "font_size": 84},
              "animate": {"budget_minutes": 45, "max_frames": 121}}
         run: python cloud/kaggle_job.py
       - name: Keep the log and the video for 5 days (so Claude can review them)

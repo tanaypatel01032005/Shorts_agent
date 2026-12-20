@@ -266,9 +266,9 @@ def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
     if music:
         inputs += ["-stream_loop", "-1", "-i", music]
         filters += ["[1:a]aresample=48000,asplit=2[voice][key]",
-                    f"[2:a]aresample=48000,volume={s.get('bgm_volume', 0.15) * 2:.3f},"
+                    f"[2:a]aresample=48000,volume={s.get('bgm_volume', 0.08):.3f},"
                     f"afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[m]",
-                    "[m][key]sidechaincompress=threshold=0.02:ratio=6:attack=20:release=400[duck]",
+                    "[m][key]sidechaincompress=threshold=0.015:ratio=10:attack=15:release=350[duck]",
                     f"[voice][duck]amix=inputs=2:duration=first:normalize=0,{loud}[a]"]
     else:
         filters.append(f"[1:a]aresample=48000,{loud}[a]")

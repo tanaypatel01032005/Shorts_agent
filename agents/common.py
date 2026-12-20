@@ -20,9 +20,13 @@ def segment_seconds(text: str, voice_rate: float) -> float:
 
 
 def deep_merge(base: dict, extra: dict) -> dict:
+    """extra wins, except an empty string, which means "not set" (an unset GitHub secret) and keeps base."""
     out = dict(base)
     for key, value in extra.items():
-        out[key] = deep_merge(out.get(key, {}), value) if isinstance(value, dict) else value
+        if isinstance(value, dict):
+            out[key] = deep_merge(out.get(key, {}), value)
+        elif value != "" or key not in out:
+            out[key] = value
     return out
 
 
@@ -68,9 +72,13 @@ def gemini_model(llm: dict) -> str:
     return wanted
 
 
-def gemini_chat(llm: dict, system: str, prompt: str) -> str:
+def gemini_chat(llm: dict, system: str, prompt: str, image_jpeg: bytes | None = None) -> str:
+    parts = [{"text": prompt}]
+    if image_jpeg:
+        import base64
+        parts.insert(0, {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(image_jpeg).decode()}})
     body = {"systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": llm.get("temperature", 0.7)}}
     for attempt in range(6):
         r = requests.post(f"{GEMINI}/models/{gemini_model(llm)}:generateContent", json=body,
@@ -123,6 +131,19 @@ def ask_llm_json(cfg: dict, system: str, user: str, required_keys: list[str], re
             continue
         return data
     raise RuntimeError(f"LLM did not return valid JSON after {retries + 1} tries: {last_error}")
+
+
+def ask_vision_json(cfg: dict, system: str, prompt: str, image_jpeg: bytes) -> dict | None:
+    """Ask Gemini about a picture; None when no vision model is configured or the answer is unusable."""
+    llm = cfg["llm"]
+    if llm.get("provider") != "gemini" or not llm.get("api_key"):
+        return None
+    try:
+        data = json.loads(gemini_chat(llm, system, prompt, image_jpeg))
+        return data if isinstance(data, dict) else None
+    except (requests.RequestException, json.JSONDecodeError, KeyError, IndexError) as e:
+        log("llm", f"Vision check unavailable ({e}).")
+        return None
 
 
 def load_history() -> list[dict]:

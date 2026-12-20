@@ -18,6 +18,10 @@ import requests
 from .common import WORDS_PER_SECOND, log
 
 GAP = 0.15  # seconds of silence after each line, so sentences don't run into each other
+# Voice polish for phone speakers: cut rumble, slightly less boxiness, more presence and air, even level.
+POLISH = ("highpass=f=80,equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=3500:t=q:w=1:g=3,"
+          "equalizer=f=9000:t=h:w=1:g=2,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2,"
+          "alimiter=limit=0.95")
 
 
 def legacy_settings(cfg: dict, state: dict) -> dict:
@@ -76,12 +80,31 @@ def edge_voice(texts: list[str], s: dict) -> list:
     return out
 
 
+ELEVEN = "https://api.elevenlabs.io/v1"
+
+
+def elevenlabs_voice_id(s: dict) -> str:
+    """The configured voice if this account has it, else a narration-style premade voice."""
+    headers = {"xi-api-key": s["elevenlabs_api_key"]}
+    voices = requests.get(f"{ELEVEN}/voices", headers=headers, timeout=60).json().get("voices", [])
+    ids = {v["voice_id"] for v in voices}
+    wanted = s.get("elevenlabs_voice_id", "")
+    if wanted in ids:
+        return wanted
+    by_use = [v for v in voices if "narrat" in json.dumps(v.get("labels", {})).lower()] or voices
+    if not by_use:
+        raise RuntimeError("This ElevenLabs account has no voices available")
+    log("sound", f"Using ElevenLabs voice {by_use[0].get('name')}")
+    return by_use[0]["voice_id"]
+
+
 def elevenlabs_voice(texts: list[str], s: dict) -> list:
-    out = []
+    out, voice = [], elevenlabs_voice_id(s)
     for text in texts:
         r = requests.post(
-            f"https://api.elevenlabs.io/v1/text-to-speech/{s.get('elevenlabs_voice_id', 'pNInz6obpgDQGcFmaJgB')}/with-timestamps",
+            f"{ELEVEN}/text-to-speech/{voice}/with-timestamps",
             headers={"xi-api-key": s["elevenlabs_api_key"]}, timeout=120,
+            params={"output_format": "mp3_44100_192"},
             json={"text": text, "model_id": s.get("elevenlabs_model", "eleven_multilingual_v2"),
                   "voice_settings": {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35}})
         r.raise_for_status()
@@ -124,7 +147,7 @@ def finish(raw: Path, dst: Path, trim: bool) -> Path:
     if trim:
         filters += ["silenceremove=start_periods=1:start_threshold=-45dB",
                     "areverse", "silenceremove=start_periods=1:start_threshold=-45dB", "areverse"]
-    filters.append(f"apad=pad_dur={GAP}")
+    filters += [POLISH, f"apad=pad_dur={GAP}"]
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw), "-af", ",".join(filters),
                     "-ar", "48000", "-ac", "1", str(dst)], check=True)
     return dst
