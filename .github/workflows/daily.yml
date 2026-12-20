@@ -11,7 +11,7 @@ name: daily-short
 
 on:
   schedule:
-    - cron: "13 19 * * *"    # 19:13 UTC = 00:43 IST, every night
+    - cron: "41 8 * * *"     # 08:41 UTC = 14:11 IST daily, soon after Gemini's free quota resets (midnight Pacific)
   workflow_dispatch:         # or start one by hand: Actions > daily-short > Run workflow
     inputs:
       ai_clips:
