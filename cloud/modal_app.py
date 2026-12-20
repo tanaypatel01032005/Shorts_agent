@@ -13,7 +13,10 @@ import os
 
 import modal
 
-GPU = os.environ.get("SHORTS_MODAL_GPU", "L4")
+# One GPU type, or several in order of preference ("L4,A10,T4"): Modal uses the first one it has free,
+# so a busy GPU type doesn't leave the job waiting in a queue.
+_gpus = [g.strip() for g in os.environ.get("SHORTS_MODAL_GPU", "L4,A10,T4").split(",") if g.strip()]
+GPU = _gpus if len(_gpus) > 1 else _gpus[0]
 TIMEOUT = int(os.environ.get("SHORTS_MODAL_TIMEOUT", "3600"))
 
 app = modal.App("shorts-gpu")

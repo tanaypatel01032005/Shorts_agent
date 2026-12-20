@@ -15,6 +15,12 @@ def use_modal(cfg: dict) -> bool:
     return bool(cfg.get("modal", {}).get("enabled")) and not local_gpu()
 
 
+def gpu_list(cfg: dict) -> str:
+    """modal.gpu as "L4,A10,T4": GPU types to accept, in order of preference."""
+    g = cfg.get("modal", {}).get("gpu", "L4,A10,T4")
+    return ",".join(g) if isinstance(g, list) else g
+
+
 def on_modal(cfg: dict, function: str, *args):
     """Run one function of cloud/modal_app.py on a Modal GPU and return its result."""
     import os
@@ -22,11 +28,11 @@ def on_modal(cfg: dict, function: str, *args):
     import modal
 
     m = cfg.get("modal", {})
-    os.environ["SHORTS_MODAL_GPU"] = m.get("gpu", "L4")
+    os.environ["SHORTS_MODAL_GPU"] = gpu_list(cfg)
     os.environ["SHORTS_MODAL_TIMEOUT"] = str(int(m.get("timeout_minutes", 60) * 60))
     from cloud import modal_app
 
-    log("gpu", f"Running {function} on a Modal {m.get('gpu', 'L4')} GPU...")
+    log("gpu", f"Running {function} on a Modal GPU ({gpu_list(cfg)}, first free one)...")
     with modal.enable_output(), modal_app.app.run():
         return getattr(modal_app, function).remote(*args)
 
@@ -65,7 +71,8 @@ def record_spend(usd: float):
 
 
 def price_per_second(cfg: dict) -> float:
-    return PRICES.get(cfg.get("modal", {}).get("gpu", "L4"), 0.000553) * OVERHEAD
+    """Priced as the most expensive GPU type allowed, so the guard never under-counts."""
+    return max(PRICES.get(g.strip(), 0.000553) for g in gpu_list(cfg).split(",")) * OVERHEAD
 
 
 def todays_gpu_seconds(cfg: dict, wanted_seconds: float) -> float:

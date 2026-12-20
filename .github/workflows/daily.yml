@@ -46,7 +46,7 @@ jobs:
           SHORTS_TMP: ${{ runner.temp }}/shorts
           SHORTS_OVERRIDES: >-
             {"llm": {"provider": "gemini", "api_key": "${{ secrets.GEMINI_API_KEY }}", "model": ""},
-             "modal": {"enabled": true, "gpu": "L4", "monthly_usd_limit": 34, "timeout_minutes": 60},
+             "modal": {"enabled": true, "gpu": "L4,A10,T4", "monthly_usd_limit": 34, "timeout_minutes": 60},
              "sound": {"engine": "chatterbox"}, "render": {"engine": "ffmpeg", "font_size": 84},
              "animate": {"budget_minutes": 45, "max_frames": 121}}
         run: python cloud/kaggle_job.py
