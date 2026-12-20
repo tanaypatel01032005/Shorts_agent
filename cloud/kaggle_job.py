@@ -244,7 +244,13 @@ def main():
             restore_data(cfg)
         env = {**os.environ, "SHORTS_HOOK_FONT": str(TMP / "mpt" / "resource" / "fonts" / "BeVietnamPro-Bold.ttf"),
                "SHORTS_MUSIC_DIR": str(TMP / "mpt" / "resource" / "songs")}
-        result = subprocess.run([sys.executable, "run.py", "--until", "compile", "--runs-dir", str(WORK / "runs")],
+        args = ["--runs-dir", str(WORK / "runs")]
+        seed = APP / "seed" / os.environ.get("SHORTS_SEED", "") if os.environ.get("SHORTS_SEED") else None
+        if seed and seed.is_dir():  # a ready-made topic/research/script: those agents are skipped
+            run_dir = WORK / "runs" / time.strftime("%Y%m%d-%H%M%S")
+            shutil.copytree(seed, run_dir)
+            args = ["--resume", str(run_dir)]
+        result = subprocess.run([sys.executable, "run.py", "--until", "compile", *args],
                                 cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         print(result.stdout, flush=True)
         (WORK / "pipeline.log").write_text(result.stdout)

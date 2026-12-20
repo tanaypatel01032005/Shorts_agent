@@ -670,3 +670,14 @@ def test_gemini_moves_to_another_model_when_quota_runs_out(monkeypatch):
     cfg = {"llm": {"provider": "gemini", "api_key": "k2", "model": ""}}
     assert common.ask_llm_json(cfg, "sys", "user", ["topic"]) == {"topic": "x"}
     assert posts[-1].endswith("/models/gemini-3.6-flash:generateContent")
+
+
+def test_script_that_trails_off_is_rewritten(cfg, monkeypatch):
+    from agents import script
+    answers = iter([
+        {"title": "t", "description": "d", "chosen_hook": "h", "segments": [{"text": "one two three proves..."}]},
+        {"title": "t", "description": "d", "chosen_hook": "h", "segments": [{"text": "one two three, so it works."}]},
+    ])
+    monkeypatch.setattr(script, "ask_llm_json", lambda *a, **k: next(answers))
+    out = script.write(cfg, "user", 1, 3, 6, 4)
+    assert out["segments"][0]["text"].endswith("works.")

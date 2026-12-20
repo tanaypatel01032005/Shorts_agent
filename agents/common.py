@@ -89,6 +89,9 @@ def gemini_chat(llm: dict, system: str, prompt: str, image_jpeg: bytes | None = 
     for attempt in range(6):
         r = requests.post(f"{GEMINI}/models/{gemini_model(llm)}:generateContent", json=body,
                           headers={"x-goog-api-key": llm["api_key"]}, timeout=llm.get("timeout_seconds", 300))
+        if r.status_code == 404 and _gemini_backups.get(llm["api_key"]):  # model listed but retired
+            _gemini_model[llm["api_key"]] = _gemini_backups[llm["api_key"]].pop(0)
+            continue
         if r.status_code not in (429, 500, 503) or attempt == 5:
             break
         if r.status_code == 429 and attempt >= 1 and _gemini_backups.get(llm["api_key"]):

@@ -18,7 +18,8 @@ from .common import USER_AGENT, ask_llm_json, log
 WIKI = "https://en.wikipedia.org/w/api.php"
 FREE_LICENSES = ("public domain", "pd", "cc0", "cc by", "cc-by", "attribution")
 SKIP_IMAGE_WORDS = ("logo", "icon", "flag", "symbol", "commons-", "wiki", "edit-", "question_book", "padlock",
-                    "ambox", "disambig", "stub", "signature", "coat_of_arms", "locator", "map")
+                    "ambox", "disambig", "stub", "signature", "coat_of_arms", "locator", "map",
+                    "diagram", "chart", "graph", "schematic", "table", "plot", "flowchart", "infographic")
 
 
 def wiki_get(params: dict, attempts: int = 5) -> dict:

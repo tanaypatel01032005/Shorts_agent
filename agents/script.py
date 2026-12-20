@@ -47,17 +47,22 @@ def image_menu(images: list[dict]) -> str:
 
 
 def write(cfg: dict, user: str, lines: int, lo: int, hi: int, target: int, extra: str = "") -> dict:
-    feedback, best = extra, None
+    feedback, best, best_key = extra, None, None
     for _ in range(3):
         out = ask_llm_json(cfg, SYSTEM, user + feedback, ["title", "segments", "description", "chosen_hook"])
         out["segments"] = [seg for seg in out["segments"] if seg.get("text", "").strip()]
         words = count_words(out["segments"])
-        if best is None or abs(words - target) < abs(count_words(best["segments"]) - target):
-            best = out
-        if lo <= words <= hi:
+        last = out["segments"][-1]["text"].strip() if out["segments"] else ""
+        finished = last.endswith((".", "!", "?")) and not last.endswith(("...", "\u2026"))
+        key = (not finished, abs(words - target))  # a complete ending matters more than the word count
+        if best is None or key < best_key:
+            best, best_key = out, key
+        if lo <= words <= hi and finished:
             break
         feedback = extra + (f"\n\nYour last answer had {len(out['segments'])} segments and {words} words. "
                             f"It MUST have about {lines} segments and {lo}-{hi} words in total.")
+        if not finished:
+            feedback += " The last line trailed off: end on a complete sentence that delivers the payoff."
         log("script", f"Narration was {words} words; asking for a rewrite.")
     return best
 

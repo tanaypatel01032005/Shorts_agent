@@ -232,8 +232,8 @@ def pick_footage(cfg: dict, line: str, scene: str, candidates: list[dict]) -> tu
         answer = json.loads(body_text)
         scores = [float(x) for x in answer.get("scores", [])][: len(thumbs)]
     except (requests.RequestException, ValueError, TypeError, KeyError, IndexError) as e:
-        log("visuals", f"  footage check unavailable ({e}); taking the top search result.")
-        return thumbs[0][0], 6.0
+        log("visuals", f"  footage check unavailable ({e}); not using unchecked footage.")
+        return None, 0.0
     if not scores:
         return thumbs[0][0], 6.0
     best = max(range(len(scores)), key=lambda k: scores[k])

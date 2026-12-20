@@ -1,0 +1,120 @@
+{
+  "hook_candidates": [
+    {
+      "hook": "Every time you slice an onion, it fights back with a chemical weapon.",
+      "mechanism": "stakes"
+    }
+  ],
+  "chosen_hook": "Every time you slice an onion, it fights back with a chemical weapon.",
+  "primary_keyword": "why onions make you cry",
+  "title": "Why Onions Make You Cry: The Chemical Weapon in Your Kitchen",
+  "hook_text": "Your Onion Is Fighting Back",
+  "segments": [
+    {
+      "text": "Every time you slice an onion, it fights back with a chemical weapon.",
+      "on_screen": "",
+      "image": null,
+      "scene": "Extreme close-up of a sharp chef's knife slicing through a white onion on a wooden cutting board, slow motion, warm kitchen light.",
+      "search_terms": [
+        "chopping onion",
+        "cutting onion"
+      ]
+    },
+    {
+      "text": "Inside its cells, sulfur compounds and an enzyme are kept safely apart.",
+      "on_screen": "Two hidden ingredients",
+      "image": null,
+      "scene": "Macro shot of a red onion cut in half, glossy rings catching soft kitchen light, slow camera push-in.",
+      "search_terms": [
+        "onion cut in half",
+        "red onion close up"
+      ]
+    },
+    {
+      "text": "Your knife bursts those cells, so they finally mix and react.",
+      "on_screen": "Cells burst open",
+      "image": null,
+      "scene": "Close-up of a knife rocking quickly through onion slices on a cutting board, juice glistening, slow motion.",
+      "search_terms": [
+        "dicing onion",
+        "knife slicing onion"
+      ]
+    },
+    {
+      "text": "Then a second enzyme, only discovered in 2002, turns them into a stinging gas.",
+      "on_screen": "Found in 2002",
+      "image": null,
+      "scene": "Close-up of freshly chopped onion pieces on a wooden board, backlit so a faint mist rises from them.",
+      "search_terms": [
+        "chopped onion cutting board",
+        "onion slices"
+      ]
+    },
+    {
+      "text": "That gas drifts up and lands on the nerves of your eyes.",
+      "on_screen": "Eyes under attack",
+      "image": null,
+      "scene": "Extreme close-up of a human eye blinking, slightly watery, soft natural window light.",
+      "search_terms": [
+        "eye close up blinking",
+        "watery eye close up"
+      ]
+    },
+    {
+      "text": "Your brain sounds the alarm, and tear glands flood your eyes to wash it away.",
+      "on_screen": "Tears = rinse",
+      "image": null,
+      "scene": "A young woman in a kitchen cutting onions, wiping tears from her eyes with the back of her hand, medium close-up.",
+      "search_terms": [
+        "crying cutting onion",
+        "woman cutting onions kitchen"
+      ]
+    },
+    {
+      "text": "It's a defense system: onions evolved it to stop hungry animals and germs.",
+      "on_screen": "Built-in defense",
+      "image": null,
+      "scene": "Rows of onions growing in a sunny farm field, green shoots, slow sideways camera move.",
+      "search_terms": [
+        "onion field",
+        "onions growing"
+      ]
+    },
+    {
+      "text": "Want fewer tears? Chill the onion first and use a sharp knife.",
+      "on_screen": "Chill it + sharp knife",
+      "image": null,
+      "scene": "A hand taking a whole onion out of a refrigerator shelf, close-up, clean modern kitchen.",
+      "search_terms": [
+        "onion refrigerator",
+        "sharp kitchen knife"
+      ]
+    },
+    {
+      "text": "Cold slows the gas, and a clean cut bursts fewer cells, so the onion barely fights back.",
+      "on_screen": "Fewer tears",
+      "image": null,
+      "scene": "A gleaming sharp knife making one clean slice through a chilled onion on a cutting board, slow motion.",
+      "search_terms": [
+        "slicing onion slow motion",
+        "sharp knife cutting vegetables"
+      ]
+    }
+  ],
+  "description": "Why do onions make you cry? Cutting an onion bursts its cells, two enzymes turn its sulfur compounds into a stinging gas (syn-propanethial-S-oxide), and your eyes flood with tears to wash it away. It's the onion's defense system. Tip: chill the onion and use a sharp knife.\n\nSources:\nhttps://en.wikipedia.org/wiki/Syn-Propanethial-S-oxide\nhttps://en.wikipedia.org/wiki/Onion\nhttps://www.loc.gov/everyday-mysteries/food-and-nutrition/item/why-does-chopping-an-onion-make-you-cry/\nhttps://pubmed.ncbi.nlm.nih.gov/28708375/",
+  "tags": [
+    "why onions make you cry",
+    "onion",
+    "cooking science",
+    "kitchen hacks",
+    "science explained",
+    "chemistry",
+    "food science"
+  ],
+  "script": "Every time you slice an onion, it fights back with a chemical weapon. Inside its cells, sulfur compounds and an enzyme are kept safely apart. Your knife bursts those cells, so they finally mix and react. Then a second enzyme, only discovered in 2002, turns them into a stinging gas. That gas drifts up and lands on the nerves of your eyes. Your brain sounds the alarm, and tear glands flood your eyes to wash it away. It's a defense system: onions evolved it to stop hungry animals and germs. Want fewer tears? Chill the onion first and use a sharp knife. Cold slows the gas, and a clean cut bursts fewer cells, so the onion barely fights back.",
+  "image_credits": [],
+  "editor_review": {
+    "score": 9,
+    "note": "Written and fact-checked by hand in chat (LOC, RSC, ACS Chem Biol 2017)."
+  }
+}

@@ -18,6 +18,10 @@ on:
         description: "Make AI video clips (false = cheap test: real footage and photos only, no GPU video)"
         type: boolean
         default: true
+      seed:
+        description: "Optional folder under seed/ with ready trend/research/script JSON (skips those agents)"
+        type: string
+        default: ""
 
 concurrency: daily-short     # never two at once
 
@@ -48,6 +52,7 @@ jobs:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
           SHORTS_PLATFORM: actions
+          SHORTS_SEED: ${{ github.event.inputs.seed }}
           SHORTS_APP_DIR: ${{ github.workspace }}
           SHORTS_WORK: ${{ runner.temp }}/work
           SHORTS_TMP: ${{ runner.temp }}/shorts
