@@ -647,3 +647,26 @@ def test_rushed_voice_is_slowed_to_a_storytelling_pace(cfg, monkeypatch, tmp_pat
     cfg["sound"]["engine"] = "chatterbox"
     out = sound.run(cfg, {"script": {"segments": [{"text": "six words said in one second"}]}}, tmp_path)
     assert out["segments"][0]["seconds"] > 1.5  # 360 words/min slowed by the 0.85x floor, pause included
+
+
+def test_gemini_moves_to_another_model_when_quota_runs_out(monkeypatch):
+    from agents import common
+    common._gemini_model.clear()
+    models = {"models": [{"name": f"models/{n}", "supportedGenerationMethods": ["generateContent"]} for n in
+                         ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.8-flash-lite"]]}
+    monkeypatch.setattr(common.requests, "get", lambda url, headers, params, timeout: Resp(models))
+    posts = []
+
+    class Busy:
+        status_code, headers = 429, {"Retry-After": "1"}
+
+    def fake_post(url, json, headers, timeout):
+        posts.append(url)
+        if "3.8-flash:" in url:
+            return Busy()  # the main model's daily quota is gone
+        return Resp({"candidates": [{"content": {"parts": [{"text": '{"topic": "x"}'}]}}]})
+    monkeypatch.setattr(common.requests, "post", fake_post)
+    monkeypatch.setattr(common.time, "sleep", lambda s: None)
+    cfg = {"llm": {"provider": "gemini", "api_key": "k2", "model": ""}}
+    assert common.ask_llm_json(cfg, "sys", "user", ["topic"]) == {"topic": "x"}
+    assert posts[-1].endswith("/models/gemini-3.6-flash:generateContent")

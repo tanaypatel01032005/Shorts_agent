@@ -47,6 +47,7 @@ def log(agent: str, msg: str):
 
 GEMINI = "https://generativelanguage.googleapis.com/v1beta"
 _gemini_model = {}
+_gemini_backups: dict = {}
 
 
 def gemini_model(llm: dict) -> str:
@@ -68,6 +69,11 @@ def gemini_model(llm: dict) -> str:
         version = lambda n: [float(x) for x in re.findall(r"\d+(?:\.\d+)?", n)[:1]] or [0.0]
         wanted = max(flash, key=lambda n: (version(n), "latest" not in n, -len(n)))
         log("llm", f"Using Gemini model {wanted}")
+    # each model has its own free daily quota: when one runs out, carry on with the next one
+    version = lambda n: [float(x) for x in re.findall(r"\d+(?:\.\d+)?", n)[:1]] or [0.0]
+    spare = [n for n in names if "flash" in n and n != wanted
+             and not any(w in n for w in ("image", "tts", "live", "audio", "embedding", "exp", "preview", "thinking"))]
+    _gemini_backups[key] = sorted(spare, key=lambda n: ("lite" in n, [-v for v in version(n)], "latest" in n, len(n)))
     _gemini_model[key] = wanted
     return wanted
 
@@ -85,6 +91,11 @@ def gemini_chat(llm: dict, system: str, prompt: str, image_jpeg: bytes | None = 
                           headers={"x-goog-api-key": llm["api_key"]}, timeout=llm.get("timeout_seconds", 300))
         if r.status_code not in (429, 500, 503) or attempt == 5:
             break
+        if r.status_code == 429 and attempt >= 1 and _gemini_backups.get(llm["api_key"]):
+            backup = _gemini_backups[llm["api_key"]].pop(0)  # this model's quota is used up for now
+            log("llm", f"{gemini_model(llm)} is out of quota; switching to {backup}")
+            _gemini_model[llm["api_key"]] = backup
+            continue
         wait = int(r.headers.get("Retry-After", 0)) or 15 * (attempt + 1)  # free tier: a few requests a minute
         log("llm", f"Gemini busy or rate-limited ({r.status_code}); waiting {wait}s")
         time.sleep(wait)
