@@ -12,7 +12,12 @@ name: daily-short
 on:
   schedule:
     - cron: "13 19 * * *"    # 19:13 UTC = 00:43 IST, every night
-  workflow_dispatch: {}      # or start one by hand: Actions > daily-short > Run workflow
+  workflow_dispatch:         # or start one by hand: Actions > daily-short > Run workflow
+    inputs:
+      ai_clips:
+        description: "Make AI video clips (false = cheap test: real footage and photos only, no GPU video)"
+        type: boolean
+        default: true
 
 concurrency: daily-short     # never two at once
 
@@ -54,7 +59,8 @@ jobs:
              "visuals": {"pixabay_api_key": "${{ secrets.PIXABAY_API_KEY }}",
                          "pexels_api_key": "${{ secrets.PEXELS_API_KEY }}", "prefer_stock": true, "check_match": true},
              "render": {"engine": "ffmpeg", "font_size": 84},
-             "animate": {"budget_minutes": 45, "max_frames": 121,
+             "script": {"min_score": 8},
+             "animate": {"enabled": ${{ github.event.inputs.ai_clips != 'false' }}, "budget_minutes": 45, "max_frames": 121,
                          "style": "realistic HD documentary footage, natural lighting, sharp focus"}}
         run: python cloud/kaggle_job.py
       - name: Keep the log and the video for 5 days (so Claude can review them)
