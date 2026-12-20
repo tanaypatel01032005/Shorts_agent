@@ -165,7 +165,7 @@ def test_visuals_uses_3d_clips_first_then_stock_fitted_to_narration(cfg, monkeyp
     visuals.USED_FOOTAGE.clear()
     seven_words, twenty_words = "one two three four five six seven", " ".join(["w"] * 20)
     state = {"sound": {"voice_rate": 1.0}, "animate": {"clips": {"0": str(ai)}},
-             "script": {"segments": [{"text": twenty_words, "search_terms": ["x"]},
+             "script": {"segments": [{"text": twenty_words, "search_terms": ["rare thing"]},
                                      {"text": seven_words, "search_terms": ["rare thing", "ocean"]},
                                      {"text": seven_words, "search_terms": ["rare thing"]}]}}
     out = visuals.run(cfg, state, tmp_path)["materials"]
@@ -458,7 +458,7 @@ def test_sound_records_each_line_and_falls_back_to_edge(cfg, monkeypatch, tmp_pa
     out = sound.run(cfg, state, tmp_path)
     assert calls == ["chatterbox", "edge"] and out["engine"] == "edge"
     assert len(out["segments"]) == 2
-    assert abs(out["segments"][0]["seconds"] - 2.15) < 0.08  # the line plus a short pause
+    assert abs(out["segments"][0]["seconds"] - 2.35) < 0.08  # the line plus a breath
     assert out["segments"][0]["words"] == [{"word": "hi", "start": 0.1, "end": 0.4}]
 
 
@@ -591,7 +591,7 @@ def test_empty_override_means_not_set():
     assert out["llm"] == {"model": "x", "api_key": ""}  # a new key may still be empty
 
 
-def test_visuals_replaces_ai_shot_that_does_not_match_the_words(cfg, monkeypatch, tmp_path):
+def test_visuals_prefers_matching_real_footage_over_ai_shot(cfg, monkeypatch, tmp_path):
     ai = make_video(tmp_path / "ai.mp4", seconds=3)
     real = make_video(tmp_path / "real.mp4", seconds=3)
     scores = []
@@ -606,7 +606,7 @@ def test_visuals_replaces_ai_shot_that_does_not_match_the_words(cfg, monkeypatch
              "animate": {"clips": {"0": str(ai)}, "stills": {}},
              "script": {"segments": [{"text": "a phone camera recording", "scene": "phone", "search_terms": ["phone"]}]}}
     out = visuals.run(cfg, state, tmp_path)["materials"]
-    assert out[0]["kind"] == "stock" and scores == ["a phone camera recording"]
+    assert out[0]["kind"] == "stock" and scores == []  # matching real footage wins before any AI shot
 
 
 def test_voice_is_polished_for_clarity(cfg, monkeypatch, tmp_path):
@@ -640,3 +640,10 @@ def test_visuals_uses_spare_topic_photo_before_repeating_a_shot(cfg, monkeypatch
                                      {"text": "wired into the earth", "search_terms": ["ground rod"]}]}}
     out = visuals.run(cfg, state, tmp_path)["materials"]
     assert [m["kind"] for m in out] == ["stock", "image"]
+
+
+def test_rushed_voice_is_slowed_to_a_storytelling_pace(cfg, monkeypatch, tmp_path):
+    monkeypatch.setattr(sound, "record", lambda cfg, texts, engine: [(tone(tmp_path / "t.wav", 1.0), ".wav", None)])
+    cfg["sound"]["engine"] = "chatterbox"
+    out = sound.run(cfg, {"script": {"segments": [{"text": "six words said in one second"}]}}, tmp_path)
+    assert out["segments"][0]["seconds"] > 1.5  # 360 words/min slowed by the 0.85x floor, pause included

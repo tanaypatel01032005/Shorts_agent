@@ -17,7 +17,7 @@ import requests
 
 from .common import WORDS_PER_SECOND, log
 
-GAP = 0.15  # seconds of silence after each line, so sentences don't run into each other
+GAP = 0.35  # a breath after each line, so it sounds like someone telling a story, not reading a list
 # Voice polish for phone speakers: cut rumble, slightly less boxiness, more presence and air, even level.
 POLISH = ("highpass=f=80,equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=3500:t=q:w=1:g=3,"
           "equalizer=f=9000:t=h:w=1:g=2,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2,"
@@ -133,8 +133,9 @@ def chatterbox_voice(cfg: dict, texts: list[str], s: dict) -> list:
     if gpu.todays_gpu_seconds(cfg, 300) < 120:
         raise RuntimeError("no GPU budget left this month")
     sample = Path(s["voice_sample"]).read_bytes() if s.get("voice_sample") else None
-    settings = {"exaggeration": s.get("exaggeration", 0.6), "cfg_weight": s.get("cfg_weight", 0.45),
-                "temperature": s.get("temperature", 0.8)}
+    # calm, even storytelling: lower cfg_weight slows Chatterbox down, lower exaggeration keeps it natural
+    settings = {"exaggeration": s.get("exaggeration", 0.5), "cfg_weight": s.get("cfg_weight", 0.3),
+                "temperature": s.get("temperature", 0.7)}
     wavs = gpu.on_modal_metered(cfg, "make_voice", texts, settings, sample)
     return [(w, ".wav", None) for w in wavs]
 
@@ -187,11 +188,16 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         segments.append({"file": str(wav), "seconds": duration(wav), "words": words})
     max_seconds = cfg["render"].get("max_seconds", 60) - 1.0
     total = sum(seg["seconds"] for seg in segments)
-    if total > max_seconds:
+    # a medium, storytelling pace (~160 words a minute): slow a rushed voice down, but never past what fits
+    words = sum(len(t.split()) for t in texts)
+    wpm = words / max(total - GAP * len(segments), 1.0) * 60
+    tempo = max(s.get("words_per_minute", 160) / wpm, 0.85) if wpm > s.get("words_per_minute", 160) * 1.05 else 1.0
+    if total / tempo > max_seconds:
         tempo = total / max_seconds
-        if tempo > 1.2:
-            raise RuntimeError(f"Narration is {total:.0f}s, too long for a Short; lower script.target_words.")
-        log("sound", f"Speeding the narration up {tempo:.2f}x to fit {max_seconds + 1:.0f}s.")
+    if tempo > 1.2:
+        raise RuntimeError(f"Narration is {total:.0f}s, too long for a Short; lower script.target_words.")
+    if abs(tempo - 1.0) > 0.02:
+        log("sound", f"Voice was {wpm:.0f} words/min; retiming it {tempo:.2f}x.")
         for seg in segments:
             fast = Path(seg["file"]).with_suffix(".fast.wav")
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", seg["file"], "-af", f"atempo={tempo:.4f}",

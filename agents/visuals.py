@@ -362,9 +362,9 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
             if ai_stills.get(str(i)):
                 return ken_burns(ai_stills[str(i)], seconds, out_dir / f"seg{i:02d}_still.mp4", zoom_in=i % 2 == 0), "3d-still"
 
-        order = [ai_clip, photo_clip, stock_clip, topic_stock, still_clip] if str(i) in animated_photos else \
-                [stock_clip, photo_clip, ai_clip, topic_stock, still_clip] if stock_found.get(str(i)) else \
-                [photo_clip, ai_clip, stock_clip, topic_stock, still_clip]
+        # moving video of the topic first; a still photo (slow zoom) only when no video shows this line
+        order = [ai_clip, stock_clip, photo_clip, topic_stock, still_clip] if str(i) in animated_photos else \
+                [stock_clip, ai_clip, topic_stock, photo_clip, still_clip]
         best, best_score = None, -1.0
         for make in order:
             try:
