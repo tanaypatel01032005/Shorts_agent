@@ -308,6 +308,11 @@ def add_hook_text(video: Path, text: str, font_file: str, seconds: float = 3.0) 
     return video
 
 
+def stream_seconds(probe: dict, kind: str) -> float:
+    stream = next((s for s in probe["streams"] if s["codec_type"] == kind), {})
+    return float(stream.get("duration") or probe["format"]["duration"])
+
+
 def verify(path: Path, max_seconds: float) -> dict:
     probe = json.loads(subprocess.run(
         ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
@@ -324,6 +329,7 @@ def verify(path: Path, max_seconds: float) -> dict:
         f"duration_under_{max_seconds:g}s": 5 <= duration <= max_seconds,
         "has_audio": has_audio,
         "audio_not_silent": mean_db > -35,
+        "voice_as_long_as_picture": abs(stream_seconds(probe, "audio") - stream_seconds(probe, "video")) < 0.5,
     }
     return {"checks": checks, "duration": round(duration, 1), "mean_volume_db": mean_db,
             "passed": all(checks.values())}

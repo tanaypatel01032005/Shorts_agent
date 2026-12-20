@@ -681,3 +681,17 @@ def test_script_that_trails_off_is_rewritten(cfg, monkeypatch):
     monkeypatch.setattr(script, "ask_llm_json", lambda *a, **k: next(answers))
     out = script.write(cfg, "user", 1, 3, 6, 4)
     assert out["segments"][0]["text"].endswith("works.")
+
+
+def test_garbled_voice_line_is_recorded_again(cfg, monkeypatch, tmp_path):
+    calls = []
+
+    def fake_record(cfg, texts, engine):
+        calls.append((list(texts), cfg["sound"].get("seed", 0)))
+        return [(tone(tmp_path / f"t{len(calls)}{n}.wav", 1.0), ".wav", None) for n, _ in enumerate(texts)]
+    heard_ok = {"first line": [True, True], "second line": [False, True]}  # line 2 comes out garbled once
+    monkeypatch.setattr(sound, "record", fake_record)
+    monkeypatch.setattr(sound, "said_right", lambda path, text: heard_ok[text].pop(0))
+    cfg["sound"]["engine"] = "chatterbox"
+    out = sound.run(cfg, {"script": {"segments": [{"text": "first line"}, {"text": "second line"}]}}, tmp_path)
+    assert calls == [(["first line", "second line"], 0), (["second line"], 1)] and out["engine"] == "chatterbox"

@@ -67,7 +67,7 @@ def make_voice(texts: list, settings: dict, sample: bytes | None = None) -> list
     for n, text in enumerate(texts):
         words = len(text.split())
         for attempt in range(2):
-            torch.manual_seed(100 * n + attempt)
+            torch.manual_seed(100 * n + attempt + 10000 * settings.get("seed", 0))
             wav = model.generate(text, audio_prompt_path=prompt, exaggeration=settings.get("exaggeration", 0.6),
                                  cfg_weight=settings.get("cfg_weight", 0.45), temperature=settings.get("temperature", 0.8))
             seconds = wav.shape[-1] / model.sr

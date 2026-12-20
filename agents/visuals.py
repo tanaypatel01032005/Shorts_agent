@@ -229,6 +229,10 @@ def pick_footage(cfg: dict, line: str, scene: str, candidates: list[dict]) -> tu
               'Return JSON: {"scores": [one 0-10 score per image, in order], "best": 1-based number of the best image}')
     try:
         body_text = gemini_chat({**llm, "_parts": parts}, PICK_SYSTEM, prompt)
+        from .common import gemini_model
+        if "lite" in gemini_model(llm):  # too weak a judge (it once passed raw meat as onions): don't trust it
+            log("visuals", "  only a lite model is left today; not using stock footage it picked.")
+            return None, 0.0
         answer = json.loads(body_text)
         scores = [float(x) for x in answer.get("scores", [])][: len(thumbs)]
     except (requests.RequestException, ValueError, TypeError, KeyError, IndexError) as e:

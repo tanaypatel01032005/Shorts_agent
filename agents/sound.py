@@ -10,6 +10,7 @@ With render.engine = "mpt" (the old MoneyPrinterTurbo renderer) the voice is mad
 """
 import base64
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -51,9 +52,22 @@ def legacy_settings(cfg: dict, state: dict) -> dict:
 
 
 def duration(path) -> float:
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", str(path)],
-                         capture_output=True, text=True, check=True).stdout
-    return float(json.loads(out)["format"]["duration"])
+    """Seconds of audio actually in the file (decoded, so a wrong header can't throw the timing off)."""
+    pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                         capture_output=True, check=True).stdout
+    return len(pcm) / 32000
+
+
+def said_right(path, text: str) -> bool | None:
+    """Listen to a recorded line: does it say (nearly) all the script's words? None if no listener is available."""
+    from .compile import whisper_words
+    heard = whisper_words(str(path))
+    if heard is None:
+        return None
+    norm = lambda t: re.findall(r"[a-z0-9]+", t.lower())
+    wanted, got = norm(text), norm(" ".join(w["word"] for w in heard))
+    found = sum(1 for w in wanted if w in got)
+    return found >= 0.8 * len(wanted)
 
 
 # ---- engines: each returns [(audio bytes, file suffix, words or None)] in segment order ----------------
@@ -133,9 +147,9 @@ def chatterbox_voice(cfg: dict, texts: list[str], s: dict) -> list:
     if gpu.todays_gpu_seconds(cfg, 300) < 120:
         raise RuntimeError("no GPU budget left this month")
     sample = Path(s["voice_sample"]).read_bytes() if s.get("voice_sample") else None
-    # calm, even storytelling: lower cfg_weight slows Chatterbox down, lower exaggeration keeps it natural
-    settings = {"exaggeration": s.get("exaggeration", 0.5), "cfg_weight": s.get("cfg_weight", 0.3),
-                "temperature": s.get("temperature", 0.7)}
+    # calm, even delivery (cfg 0.5 is the most stable); the pace is set afterwards by retiming
+    settings = {"exaggeration": s.get("exaggeration", 0.5), "cfg_weight": s.get("cfg_weight", 0.5),
+                "temperature": s.get("temperature", 0.7), "seed": s.get("seed", 0)}
     wavs = gpu.on_modal_metered(cfg, "make_voice", texts, settings, sample)
     return [(w, ".wav", None) for w in wavs]
 
@@ -163,29 +177,50 @@ def record(cfg: dict, texts: list[str], engine: str) -> list:
     return edge_voice(texts, s)
 
 
+def save(takes: list, out_dir: Path, first: int = 0) -> list[dict]:
+    segments = []
+    for i, (audio, suffix, words) in enumerate(takes, start=first):
+        raw = out_dir / f"raw{i:02d}{suffix}"
+        raw.write_bytes(audio)
+        wav = finish(raw, out_dir / f"seg{i:02d}.wav", trim=words is None)
+        raw.unlink()
+        segments.append({"file": str(wav), "seconds": duration(wav), "words": words})
+    return segments
+
+
+def take_all(cfg: dict, texts: list[str], engine: str, out_dir: Path) -> list[dict]:
+    """Record every line, then listen to each one: a garbled or cut-off line is recorded again once."""
+    segments = save(record(cfg, texts, engine), out_dir)
+    if engine == "edge":  # the Edge voice reads text exactly (and gives word timings)
+        return segments
+    for attempt in range(2):
+        bad = [i for i, seg in enumerate(segments) if said_right(seg["file"], texts[i]) is False]
+        if not bad:
+            return segments
+        if attempt == 1:
+            raise RuntimeError(f"lines {bad} still don't say their script after a retake")
+        log("sound", f"Lines {bad} don't say what the script says; recording them again.")
+        retry = {**cfg, "sound": {**cfg.get("sound", {}), "seed": cfg.get("sound", {}).get("seed", 0) + 1}}
+        for i, take in zip(bad, record(retry, [texts[i] for i in bad], engine)):
+            segments[i] = save([take], out_dir, first=i)[0]
+    return segments
+
+
 def run(cfg: dict, state: dict, run_dir) -> dict:
     if cfg.get("render", {}).get("engine", "ffmpeg") == "mpt":
         return legacy_settings(cfg, state)
     s = cfg.get("sound", {})
     engine = s.get("engine", "edge")
     texts = [seg["text"] for seg in state["script"]["segments"]]
+    out_dir = Path(run_dir) / "audio"
+    out_dir.mkdir(parents=True, exist_ok=True)
     try:
-        takes = record(cfg, texts, engine)
+        segments = take_all(cfg, texts, engine, out_dir)
     except Exception as e:  # never lose the day's video over the voice: fall back to the free Edge voice
         if engine == "edge":
             raise
         log("sound", f"{engine} voice failed ({e}); using the free Edge voice instead.")
-        engine, takes = "edge", record(cfg, texts, "edge")
-
-    out_dir = Path(run_dir) / "audio"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    segments = []
-    for i, (audio, suffix, words) in enumerate(takes):
-        raw = out_dir / f"raw{i:02d}{suffix}"
-        raw.write_bytes(audio)
-        wav = finish(raw, out_dir / f"seg{i:02d}.wav", trim=words is None)
-        raw.unlink()
-        segments.append({"file": str(wav), "seconds": duration(wav), "words": words})
+        engine, segments = "edge", take_all(cfg, texts, "edge", out_dir)
     max_seconds = cfg["render"].get("max_seconds", 60) - 1.0
     total = sum(seg["seconds"] for seg in segments)
     # a medium, storytelling pace (~160 words a minute): slow a rushed voice down, but never past what fits
