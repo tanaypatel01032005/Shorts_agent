@@ -376,7 +376,7 @@ def add_hook_text(video: Path, text: str, font_file: str, seconds: float = 3.0) 
     # relative file names (cwd=work) avoid ffmpeg's path escaping problems, e.g. "C:" on Windows
     subprocess.run([
         "ffmpeg", "-loglevel", "error", "-y", "-i", video.name, "-vf",
-        "drawtext=fontfile=hookfont.ttf:textfile=hook.txt:fontsize=86:fontcolor=white:line_spacing=12:"
+        "drawtext=fontfile=hookfont.ttf:textfile=hook.txt:expansion=none:fontsize=86:fontcolor=white:line_spacing=12:"
         "box=1:boxcolor=black@0.55:boxborderw=28:x=(w-text_w)/2:y=h*0.16:"
         f"enable='lt(t,{seconds})'",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", out.name,

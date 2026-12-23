@@ -314,7 +314,7 @@ def add_label(clip: Path, text: str, font_file: str) -> Path:
     out = work / f"labelled_{clip.name}"
     subprocess.run([
         "ffmpeg", "-loglevel", "error", "-y", "-i", clip.name, "-vf",
-        "drawtext=fontfile=labelfont.ttf:textfile=label.txt:fontsize=72:fontcolor=white:line_spacing=10:"
+        "drawtext=fontfile=labelfont.ttf:textfile=label.txt:expansion=none:fontsize=72:fontcolor=white:line_spacing=10:"
         "box=1:boxcolor=0x1a1a2e@0.72:boxborderw=24:x=(w-text_w)/2:y=h*0.13",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out.name,
     ], check=True, cwd=work)  # relative names avoid ffmpeg path escaping (e.g. "C:" on Windows)

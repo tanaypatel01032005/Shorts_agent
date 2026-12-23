@@ -1,17 +1,17 @@
 {
  "hook_candidates": [
   {
-   "hook": "Every popcorn kernel is a tiny pressure cooker, built to explode.",
+   "hook": "Every popcorn kernel is a tiny pressure cooker.",
    "mechanism": "surprising stakes"
   }
  ],
- "chosen_hook": "Every popcorn kernel is a tiny pressure cooker, built to explode.",
+ "chosen_hook": "Every popcorn kernel is a tiny pressure cooker.",
  "primary_keyword": "why does popcorn pop",
  "title": "Why Does Popcorn Pop? (It's a Tiny Pressure Cooker) #shorts",
  "hook_text": "A Tiny Pressure Cooker",
  "segments": [
   {
-   "text": "Every popcorn kernel is a tiny pressure cooker, built to explode.",
+   "text": "Every popcorn kernel is a tiny pressure cooker.",
    "on_screen": "A tiny pressure cooker",
    "image": null,
    "scene": "Extreme macro photograph of golden popcorn kernels sitting in a hot stainless steel pot, glistening with a little oil, warm kitchen light from the side",
@@ -39,7 +39,7 @@
    ]
   },
   {
-   "text": "Heat it, and the water turns to steam that can't escape.",
+   "text": "Heat it, and that water turns to steam that can't escape.",
    "on_screen": "Steam, trapped",
    "image": null,
    "scene": "Close-up photograph of popcorn kernels sizzling in hot oil in a black frying pan, small bubbles around them and faint wisps of steam rising",
@@ -95,7 +95,7 @@
    ]
   },
   {
-   "text": "That pop you hear isn't the shell cracking. It's the steam escaping.",
+   "text": "That pop isn't the shell cracking. It's the steam escaping.",
    "on_screen": "The pop = escaping steam",
    "image": null,
    "scene": "Popcorn kernels jumping and flipping in the air above a hot pan as they pop, frozen in motion by a fast shutter, home kitchen",
@@ -108,7 +108,7 @@
    ]
   },
   {
-   "text": "So old, dried-out kernels never pop: no water, no steam, no explosion.",
+   "text": "So old, dry kernels never pop: no water, no steam.",
    "on_screen": "No water, no pop",
    "image": null,
    "scene": "Close-up of a few hard unpopped popcorn kernels left at the bottom of an empty white bowl among a few crumbs, soft light",
@@ -132,7 +132,7 @@
   "physics",
   "science shorts"
  ],
- "script": "Every popcorn kernel is a tiny pressure cooker, built to explode. Under its rock-hard shell: starch, and a drop of water. Heat it, and the water turns to steam that can't escape. Pressure climbs to about nine times normal air. At 180 degrees Celsius, the shell rips open. Steam blasts out, and the cooked starch puffs into foam, forty times bigger. That pop you hear isn't the shell cracking. It's the steam escaping. So old, dried-out kernels never pop: no water, no steam, no explosion.",
+ "script": "Every popcorn kernel is a tiny pressure cooker. Under its rock-hard shell: starch, and a drop of water. Heat it, and that water turns to steam that can't escape. Pressure climbs to about nine times normal air. At 180 degrees Celsius, the shell rips open. Steam blasts out, and the cooked starch puffs into foam, forty times bigger. That pop isn't the shell cracking. It's the steam escaping. So old, dry kernels never pop: no water, no steam.",
  "image_credits": [],
  "editor_review": {
   "score": 9,
