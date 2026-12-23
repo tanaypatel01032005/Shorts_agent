@@ -1,6 +1,7 @@
 # Daily Short: Claude's procedure
 
-Channel: **Tiny LightBulb** (handle @thetinylightbulb), vidIQ YouTube account id `UCAcQn7xer-yXK5ArdHMXv_Q`.
+Channel: **Tiny LightBulb**. YouTube @thetinylightbulb (vidIQ account id `UCAcQn7xer-yXK5ArdHMXv_Q`);
+Instagram @thetinylightbulbyt (vidIQ account id `41065173893098446`). Every video goes to both.
 Owner: Tanay (IST). He only approves or skips. **Never publish without his reply in this session.**
 Budget: ElevenLabs Starter, 40,000 credits a month, shared by voice (~350 a video) and pictures
 (103 each). Use at most 12 pictures a day. Modal and GitHub Actions cost nothing here.
@@ -37,7 +38,10 @@ shape of `seed/golfball/` (same keys). The script:
   `description`: written fresh, NOT the narration: no sentence may repeat 5 or more words in a row
   from the script. Open with the question in a new form, add one extra fact or detail the video does
   not say, then one line inviting viewers to comment their own "why" question, then `Sources:` with
-  the links, then 3-4 hashtags. `tags` (6-8),
+  the links, then 3-4 hashtags. `ig_caption` (for the Instagram Reel, also not the narration: a
+  one-line hook under 125 characters, 1-2 short sentences with the extra fact, "Follow
+  @thetinylightbulbyt for a new why every day", then 5-8 hashtags; no links, Instagram does not
+  make them clickable). `tags` (6-8),
   `primary_keyword`, `chosen_hook`, `script` (all lines joined).
 - Check every fact against your sources before moving on.
 
@@ -76,11 +80,14 @@ still fails, stop and tell Tanay what went wrong instead of sending a weak video
   `uploadId` until status is `ready`.
 - `vidiq_social_post_draft_create`: YOUTUBE destination above, title, `categoryId` 27, tags,
   `privacyStatus` "public", the description as `text`, media = the uploadId, and
-  `containsSyntheticMedia` false (Tanay's answer: the stylized cartoon visuals are not realistic).
+  `containsSyntheticMedia` false (Tanay's answer: the stylized cartoon visuals are not realistic);
+  plus an INSTAGRAM destination (account id above) with the same media and `text` = `ig_caption`
+  (no `isAiGenerated`, no trialParams: a regular Reel). One draft holds both destinations.
 - The render also sends Tanay a Telegram preview (no buttons) as soon as it finishes.
 - Send Tanay the video (SendUserFile) and a short message: the topic, what you checked, credits used,
-  and: "Reply **post** to publish it publicly now, or **skip**." Then end your turn and wait.
+  and: "Reply **post** to publish it on YouTube and Instagram now, or **skip**." Then end your turn and wait.
 - Only after he replies "post" in this session: `vidiq_social_post_publish` with the draft's postId and
-  latest revision, check `vidiq_social_post_status` until completed, send him the YouTube link, and
-  append `<date> | <topic> | <youtube link>` to `data/published.txt` and push (`git add -f`, data/ is ignored). On "skip", append the
+  latest revision (this posts to YouTube and Instagram together), check `vidiq_social_post_status`
+  until both are completed, send him both links, and
+  append `<date> | <topic> | <youtube link> | <instagram link>` to `data/published.txt` and push (`git add -f`, data/ is ignored). On "skip", append the
   topic with `skipped` so it is not made again.
