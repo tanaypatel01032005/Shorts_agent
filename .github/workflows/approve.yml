@@ -1,11 +1,17 @@
 # Every 10 minutes: records your Telegram ✅ Post / ❌ Skip taps in data/decisions/ (and answers them).
-# Claude's hourly publish task then posts approved videos to YouTube and Instagram through vidIQ.
+# Started with watch_minutes (Claude's morning run does this at 7:30), it waits for your tap and records
+# it within seconds, so Claude publishes the approved video to YouTube and Instagram right away.
 name: approve-short
 
 on:
   schedule:
     - cron: "*/10 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      watch_minutes:
+        description: "Wait this many minutes for taps (0 = check once)"
+        type: string
+        default: "0"
 
 concurrency: approve-short     # never two at once, so a tap is handled exactly once
 
@@ -15,7 +21,7 @@ permissions:
 jobs:
   approve:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -27,7 +33,7 @@ jobs:
           SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
         run: printf '%s' "$SHORTS_CONFIG" > config.toml
       - name: Record taps
-        run: python cloud/decisions.py
+        run: python cloud/decisions.py "${{ github.event.inputs.watch_minutes || 0 }}"
       - name: Commit decisions
         run: |
           git config user.name "shorts-bot"

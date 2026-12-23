@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import subprocess
 import time
 import tomllib
 from pathlib import Path
@@ -182,3 +183,37 @@ def append_history(entry: dict):
     history.append(entry)
     HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
     HISTORY_FILE.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def media_seconds(path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True).stdout.strip()
+    return float(out or 0)
+
+
+def dissolve_join(parts: list, dst, fade: float = 0.4) -> Path:
+    """Join video clips with a soft cross-dissolve instead of a hard cut, keeping every clip's start time:
+    each clip but the last holds its final frame for `fade` s, which melts into the next clip's first frames,
+    so the total length (and the sync with the voice) stays exactly the same as a plain join."""
+    parts, dst = [Path(p) for p in parts], Path(dst)
+    if len(parts) == 1:
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(parts[0]), "-c", "copy", "-an", str(dst)],
+                       check=True)
+        return dst
+    lengths = [media_seconds(p) for p in parts]
+    norm = "fps=30,format=yuv420p,setsar=1,settb=AVTB"
+    f, inputs = [], []
+    for k, p in enumerate(parts):
+        inputs += ["-i", str(p)]
+        pad = f",tpad=stop_mode=clone:stop_duration={fade:.3f}" if k < len(parts) - 1 else ""
+        f.append(f"[{k}:v]{norm}{pad}[p{k}]")
+    last, offset = "[p0]", 0.0
+    for k in range(1, len(parts)):
+        offset += lengths[k - 1]
+        out = "[v]" if k == len(parts) - 1 else f"[x{k}]"
+        f.append(f"{last}[p{k}]xfade=transition=fade:duration={fade:.3f}:offset={offset:.3f}{out}")
+        last = out
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", ";".join(f), "-map", "[v]",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-an", str(dst)],
+                   check=True)
+    return dst

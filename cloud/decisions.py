@@ -1,10 +1,14 @@
 """Record Tanay's ✅ Post / ❌ Skip taps as data/decisions/<seed>.json, for Claude's hourly publish task.
 
 Only taps from the chat_id in config.toml count. Run every 10 minutes by .github/workflows/approve.yml,
-which commits the files. Nothing is published here: Claude publishes the vidIQ draft on an approve.
+which commits the files. With a number of minutes (the morning watch), it waits for taps that long and pushes
+each decision the moment it arrives, so Claude can publish within a minute or two.
+Nothing is published here: Claude publishes the vidIQ draft on an approve.
 """
 import json
+import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,13 +21,33 @@ from cloud import telegram  # noqa: E402
 DECISIONS = ROOT / "data" / "decisions"
 
 
-def main():
+def push():
+    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=False)
+    run("add", "-f", "data/decisions")
+    if run("diff", "--cached", "--quiet").returncode:
+        run("-c", "user.name=shorts-bot", "-c", "user.email=shorts-bot@users.noreply.github.com",
+            "commit", "-q", "-m", "Telegram decision")
+        for _ in range(3):
+            if run("pull", "-q", "--rebase").returncode == 0 and run("push", "-q").returncode == 0:
+                break
+            time.sleep(5)
+
+
+def watch(minutes: float):
+    """Long-poll Telegram until the deadline; push each decision as soon as it is recorded."""
+    end = time.time() + minutes * 60
+    while time.time() < end:
+        if main(wait=min(50, max(1, int(end - time.time())))):
+            push()
+
+
+def main(wait: int = 0) -> bool:
     tg = load_config()["telegram"]
     token, chat = tg["bot_token"], tg["chat_id"]
-    presses, last = telegram.get_button_presses(token, chat)
+    presses, last = telegram.get_button_presses(token, chat, wait)
     if last is None:
         print("No new taps.")
-        return
+        return False
     try:
         latest = {}  # the last tap per video wins
         for press in presses:
@@ -43,7 +67,11 @@ def main():
                 telegram.send_message(token, chat, "❌ Skipped. Nothing will be posted.")
     finally:
         telegram.confirm_updates(token, last)
+    return bool(latest)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and float(sys.argv[1]) > 0:
+        watch(float(sys.argv[1]))
+    else:
+        main()

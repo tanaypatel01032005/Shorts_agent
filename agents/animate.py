@@ -19,7 +19,7 @@ from pathlib import Path
 
 import requests
 
-from .common import fetch, log, segment_seconds
+from .common import dissolve_join, fetch, log, segment_seconds
 
 
 def make_veo_client(api_key: str):
@@ -274,17 +274,11 @@ def render_jobs(a: dict, jobs: list[dict], budget_seconds: float) -> dict:
 
 
 def join_shots(parts: list[Path], dst: Path) -> Path:
-    """Hard cuts between a line's shots (all from the same model, so they share size and frame rate)."""
+    """A line's shots, joined with a soft dissolve (no hard cut)."""
     if len(parts) == 1:
         parts[0].replace(dst)
         return dst
-    lst = dst.with_suffix(".txt")
-    lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts))
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-an", str(dst)],
-                   check=True)
-    lst.unlink()
-    return dst
+    return dissolve_join(parts, dst)
 
 
 def make_jobs(cfg: dict, state: dict, skip: set, base=None) -> list[dict]:

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import requests
 
-from .common import log
+from .common import dissolve_join, log
 
 STATE_DONE, STATE_FAILED = 1, -1
 
@@ -293,7 +293,10 @@ def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
     (work / "clips.txt").write_text("".join(f"file '{Path(m['file']).resolve().as_posix()}'\n" for m in materials))
     (work / "voice.txt").write_text("".join(f"file '{Path(a['file']).resolve().as_posix()}'\n" for a in audio))
     run = lambda *args: subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True, cwd=work)
-    run("-f", "concat", "-safe", "0", "-i", "clips.txt", "-c", "copy", "video.mp4")
+    if r.get("transition", "dissolve") == "dissolve":  # soft cross-dissolves between lines, not hard cuts
+        dissolve_join([m["file"] for m in materials], work / "video.mp4", r.get("dissolve_seconds", 0.4))
+    else:
+        run("-f", "concat", "-safe", "0", "-i", "clips.txt", "-c", "copy", "video.mp4")
     run("-f", "concat", "-safe", "0", "-i", "voice.txt", "-c:a", "pcm_s16le", "voice.wav")
     speech = sum(a["seconds"] for a in audio)
     font = r.get("hook_font_file") or os.environ.get("SHORTS_HOOK_FONT", "")
@@ -340,7 +343,8 @@ def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
         beds.append("[duck]")
     else:
         filters.append(f"[1:a]aresample=48000,apad=pad_dur={outro:.2f}[voice]")
-    cuts = cut_times(state, materials) + ([round(speech, 3)] if outro else [])  # a whoosh into the end card
+    # a whoosh on each cut only if asked for (cut_sounds); the default is quiet, smooth transitions
+    cuts = (cut_times(state, materials) + ([round(speech, 3)] if outro else [])) if r.get("cut_sounds", False) else []
     if r.get("sfx", True) and SFX_DIR.joinpath("whoosh.mp3").exists() and cuts:
         n = inputs.count("-i")  # index of the whoosh input
         inputs += ["-i", str(SFX_DIR / "whoosh.mp3"), "-i", str(SFX_DIR / "pop.mp3")]

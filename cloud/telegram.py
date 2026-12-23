@@ -55,9 +55,10 @@ def caption_for(state: dict) -> str:
     return (f"🎬 {script['title']}\n\nTopic: {state['trend']['topic']}\n\n{script['script']}")
 
 
-def get_button_presses(token: str, chat_id) -> tuple[list[dict], int | None]:
-    """Unanswered button presses from YOUR chat only, plus the update id to confirm them with."""
-    updates = call(token, "getUpdates", allowed_updates=["callback_query"], timeout=0)
+def get_button_presses(token: str, chat_id, wait: int = 0) -> tuple[list[dict], int | None]:
+    """Unanswered button presses from YOUR chat only, plus the update id to confirm them with.
+    wait: seconds to hold the request open for a new tap (long polling)."""
+    updates = call(token, "getUpdates", allowed_updates=["callback_query"], timeout=wait)
     presses = [u["callback_query"] for u in updates
                if "callback_query" in u and str(u["callback_query"]["message"]["chat"]["id"]) == str(chat_id)]
     last = updates[-1]["update_id"] if updates else None

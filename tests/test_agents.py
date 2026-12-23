@@ -722,3 +722,16 @@ def test_premade_shot_pictures_become_image_to_video_jobs(cfg, tmp_path):
     jobs = animate.make_jobs(cfg, state, skip=set(), base=tmp_path)
     assert [j["key"] for j in jobs] == ["0.0", "0.1"] and all(j["image"] for j in jobs)
     assert "ball flies" in jobs[1]["prompt"]
+
+
+def test_dissolve_join_keeps_total_length(tmp_path):
+    from agents.common import dissolve_join, media_seconds
+
+    parts = []
+    for k, (c, d) in enumerate([("red", 2), ("blue", 1.5), ("green", 3)]):
+        p = tmp_path / f"{k}.mp4"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"color=c={c}:s=180x320:d={d}:r=30",
+                        "-pix_fmt", "yuv420p", str(p)], check=True)
+        parts.append(p)
+    out = dissolve_join(parts, tmp_path / "out.mp4")
+    assert abs(media_seconds(out) - 6.5) < 0.1  # same as a plain join: the voice stays in sync
