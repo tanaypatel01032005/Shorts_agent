@@ -37,8 +37,12 @@ def watch(minutes: float):
     """Long-poll Telegram until the deadline; push each decision as soon as it is recorded."""
     end = time.time() + minutes * 60
     while time.time() < end:
-        if main(wait=min(50, max(1, int(end - time.time())))):
-            push()
+        try:
+            if main(wait=min(50, max(1, int(end - time.time())))):
+                push()
+        except Exception as e:  # a dropped connection must not end the morning watch
+            print(f"Telegram check failed ({e!r}); retrying in 10 s.")
+            time.sleep(10)
 
 
 def main(wait: int = 0) -> bool:
