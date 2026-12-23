@@ -352,16 +352,16 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         log("animate", "Wan disabled in config.")
         return {"clips": veo, "stills": {}}
     remote = gpu.use_modal(cfg)
-    if not remote and not gpu.local_gpu() and not a.get("allow_cpu", False):
-        log("animate", "No NVIDIA GPU here and Modal is off; skipping AI visuals.")
-        return {"clips": veo, "stills": {}}
+    has_gpu = remote or gpu.local_gpu() or a.get("allow_cpu", False)
+    if not has_gpu:
+        log("animate", "No NVIDIA GPU here and Modal is off; only pictures drawn beforehand can be used.")
 
     budget = a.get("budget_minutes", 150) * 60
     if remote:
         budget = gpu.todays_gpu_seconds(cfg, budget) - 240  # keep ~4 min for the model to load
         if budget < 120:
-            log("animate", "Not enough GPU budget left today; the video uses stock footage and photos.")
-            return {"clips": veo, "stills": {}}
+            log("animate", "Not enough GPU budget left today; no AI motion.")
+            has_gpu = False
     # Real footage first: a line whose stock clip really shows what is said needs no AI clip (checked by eye
     # with the vision model), so GPU time goes only to lines that real footage can't show.
     stock = {}
@@ -379,20 +379,26 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     jobs = make_jobs(cfg, state, skip=set(veo) | set(stock), base=run_dir)
     if not jobs:
         return {"clips": veo, "stills": {}, "stock": stock}
+    # Pictures drawn beforehand move with a smooth camera move (zoom/pan): clean, free and never smeared.
+    # picture_motion = "ai" asks the video model to animate them instead.
+    zoomed = a.get("picture_motion", "zoom") == "zoom"
+    gpu_jobs = [j for j in jobs if not (j.get("image") and "." in j["key"] and zoomed)] if has_gpu else []
     free_llm_memory(cfg)
     started = time.time()
-    if remote:
+    result = {"clips": {}, "stills": {}}
+    if not gpu_jobs:
+        pass
+    elif remote:
         # one GPU: each model part moves onto the card only while it works (CPU offload), so the 11 GB text
         # encoder and the 10 GB video model never sit on it together; and metered GPU time goes to moving
         # clips, not backup stills
         settings = {**a, "low_memory": False, "stills": a.get("stills", False)}
         try:
-            result = gpu.on_modal_metered(cfg, "make_clips", settings, jobs, budget)
-        except Exception as e:  # never lose the day's video: real footage and photos fill these lines
-            log("animate", f"AI clips failed ({str(e)[:300]}); using real footage and photos instead.")
-            return {"clips": veo, "stills": {}, "stock": stock}
+            result = gpu.on_modal_metered(cfg, "make_clips", settings, gpu_jobs, budget)
+        except Exception as e:  # never lose the day's video: pictures, real footage and photos fill these lines
+            log("animate", f"AI clips failed ({str(e)[:300]}); using pictures, real footage and photos instead.")
     else:
-        result = render_jobs(a, jobs, budget)
+        result = render_jobs(a, gpu_jobs, budget)
     clips, stills = dict(veo), {}
     shots = {}
     for key, data in result["clips"].items():
@@ -409,10 +415,10 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         if k and job.get("image") and job["key"] not in result["clips"]:
             still = out_dir / f"shot{int(seg):02d}_{k}.png"
             still.write_bytes(job["image"])
+            moves = ["in", "up", "out", "left", "in", "down", "out", "right"]
             path = ken_burns(still, max(1.5, job["frames"] / a.get("fps", 24) * 1.25), out_dir / f"seg{int(seg):02d}_{k}.mp4",
-                             zoom_in=int(k) % 2 == 0)
+                             move=moves[(2 * int(seg) + int(k)) % len(moves)])
             shots.setdefault(seg, []).append((int(k), path))
-            log("animate", f"shot {job['key']}: no AI motion; using a slow zoom on its picture.")
     for seg, parts in shots.items():  # a line's shots, back to back, as its one clip
         clips[seg] = str(join_shots([p for _, p in sorted(parts)], out_dir / f"seg{int(seg):02d}.mp4"))
     for key, data in result["stills"].items():
@@ -420,6 +426,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         path.write_bytes(data)
         stills[key] = str(path)
     photos = sum(1 for j in jobs if j["image"] and j["key"] in result["clips"])
+    log("animate", f"{sum(len(v) for v in shots.values())} shots from pictures drawn beforehand.")
     log("animate", f"{len(result['clips'])} clips ({photos} animated photos), {len(stills)} stills.")
     return {"clips": clips, "stills": stills, "stock": stock,
             "animated_photos": [j["key"] for j in jobs if j["image"] and j["key"] in result["clips"]],

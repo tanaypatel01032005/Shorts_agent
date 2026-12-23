@@ -148,16 +148,26 @@ def stock_url(term: str, v: dict) -> str | None:
     return url
 
 
-def ken_burns(image, seconds: float, dst: Path, zoom_in: bool = True) -> Path:
-    """Turn a still into a moving 1080x1920 clip with a slow, smooth zoom."""
+def ken_burns(image, seconds: float, dst: Path, zoom_in: bool = True, move: str = "") -> Path:
+    """Turn a still into a moving 1080x1920 clip with a slow, smooth camera move, eased in and out:
+    move = in / out (zoom) or up / down / left / right (pan across a slightly enlarged picture)."""
+    move = move or ("in" if zoom_in else "out")
     frames = max(1, round(seconds * 30))
-    step = 0.15 / frames  # 15% zoom over the clip
-    zoom = f"1+{step}*on" if zoom_in else f"1.15-{step}*on"
+    ease = f"(3*pow(on/{frames},2)-2*pow(on/{frames},3))"  # smoothstep 0..1: starts and stops gently
+    z, x, y = "1.12", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+    if move == "in":
+        z = f"1+0.15*{ease}"
+    elif move == "out":
+        z = f"1.15-0.15*{ease}"
+    elif move in ("left", "right"):
+        x = f"(iw-iw/zoom)*{ease if move == 'right' else '(1-' + ease + ')'}"
+    elif move in ("up", "down"):
+        y = f"(ih-ih/zoom)*{ease if move == 'down' else '(1-' + ease + ')'}"
     subprocess.run([
         "ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-i", str(image), "-t", f"{seconds:.2f}", "-vf",
-        # upscale first so the zoom moves smoothly instead of in 1-pixel jumps
+        # upscale first so the move is smooth instead of in 1-pixel jumps
         "scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,"
-        f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps=30",
+        f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s=1080x1920:fps=30",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(dst),
     ], check=True)
     return dst
