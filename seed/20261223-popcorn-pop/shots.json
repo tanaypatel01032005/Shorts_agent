@@ -2,7 +2,7 @@
  {
   "n": 0,
   "engine": "photo",
-  "prompt": "Extreme macro photograph of golden popcorn kernels sitting in a hot stainless steel pot, glistening with a little oil, warm kitchen light from the side"
+  "prompt": "Extreme macro photograph of a pile of hard, shiny, unpopped golden-yellow corn kernels (small teardrop-shaped seeds) at the bottom of a stainless steel pot. Only raw kernels, nothing popped, no white fluffy pieces"
  },
  {
   "n": 1,
@@ -17,17 +17,17 @@
  {
   "n": 3,
   "engine": "photo",
-  "prompt": "Close-up photograph of popcorn kernels sizzling in hot oil in a black frying pan, small bubbles around them and faint wisps of steam rising"
+  "prompt": "Close-up photograph of hard, shiny, unpopped golden corn kernels sizzling in a thin layer of hot oil in a black frying pan, tiny oil bubbles around each kernel. Only raw kernels, nothing popped, no white fluffy pieces"
  },
  {
   "n": 4,
   "engine": "cgi",
-  "prompt": "Cutaway of a popcorn kernel glowing orange with heat, swirling white steam filling the inside of the sealed amber shell"
+  "prompt": "Cutaway of one whole sealed teardrop-shaped corn kernel with a thick glossy amber shell, the inside glowing orange with heat and filled with swirling white steam, the shell completely closed with no opening and nothing escaping"
  },
  {
   "n": 5,
   "engine": "cgi",
-  "prompt": "Cross-section of a popcorn kernel under strain, faint glowing lines pushing outward from the centre against the bulging amber shell, the shell stretched tight"
+  "prompt": "Cutaway of one sealed teardrop-shaped corn kernel with a glossy amber shell bulging outward under strain, the white starch inside compressed, faint glowing lines pushing outward from the centre against the shell wall, no opening"
  },
  {
   "n": 6,
@@ -52,6 +52,6 @@
  {
   "n": 10,
   "engine": "photo",
-  "prompt": "Close-up of a few hard unpopped popcorn kernels left at the bottom of an empty white bowl among a few crumbs, soft light"
+  "prompt": "Close-up photograph of a few hard, shiny, unpopped golden corn kernels lying alone at the bottom of an empty white ceramic bowl, soft window light. Only raw kernels, nothing popped, no white fluffy pieces"
  }
 ]
