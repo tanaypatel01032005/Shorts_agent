@@ -240,6 +240,32 @@ def pick_music(cfg: dict) -> str:
 
 
 SFX_DIR = Path(__file__).resolve().parent.parent / "assets" / "sfx"
+BRAND_LOGO = Path(__file__).resolve().parent.parent / "assets" / "brand" / "logo.png"
+
+
+def end_card(path: Path, font: str, r: dict) -> Path:
+    """The last seconds: the picture dims and the channel's logo and name appear."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+    card = Image.new("RGBA", (1080, 1920), (14, 22, 46, 205))
+    size = 520
+    logo = Image.open(BRAND_LOGO).convert("RGB").resize((size, size), Image.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, size, size], fill=255)
+    card.paste(logo, ((1080 - size) // 2, 560), mask.filter(ImageFilter.GaussianBlur(2)))
+    d = ImageDraw.Draw(card)
+    face = font if font and Path(font).exists() else "DejaVuSans-Bold.ttf"
+    try:
+        big, small = ImageFont.truetype(face, 104), ImageFont.truetype(face, 56)
+    except OSError:
+        big = small = ImageFont.load_default()
+    name, tagline = r.get("channel_name", "Tiny LightBulb"), r.get("end_line", "Follow for more aha moments")
+    w = d.textlength(name, font=big)
+    d.text(((1080 - w) / 2, 1130), name, font=big, fill=(255, 255, 255), stroke_width=4, stroke_fill=(10, 15, 35))
+    w = d.textlength(tagline, font=small)
+    d.text(((1080 - w) / 2, 1270), tagline, font=small, fill=(255, 205, 64), stroke_width=3, stroke_fill=(10, 15, 35))
+    card.save(path)
+    return path
 
 
 def cut_times(state: dict, materials: list[dict]) -> list[float]:
@@ -269,10 +295,18 @@ def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
     run = lambda *args: subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True, cwd=work)
     run("-f", "concat", "-safe", "0", "-i", "clips.txt", "-c", "copy", "video.mp4")
     run("-f", "concat", "-safe", "0", "-i", "voice.txt", "-c:a", "pcm_s16le", "voice.wav")
-    total = sum(a["seconds"] for a in audio)
+    speech = sum(a["seconds"] for a in audio)
+    font = r.get("hook_font_file") or os.environ.get("SHORTS_HOOK_FONT", "")
+    # A proper ending: after the last word the picture holds, dims, and the channel's end card fades in
+    # while the music finishes, instead of the video stopping dead on the last syllable.
+    outro = r.get("outro_seconds", 2.5) if BRAND_LOGO.exists() else 0.0
+    total = speech + outro
 
     filters = []
-    font = r.get("hook_font_file") or os.environ.get("SHORTS_HOOK_FONT", "")
+    vin = "[0:v]"
+    if outro:
+        filters.append(f"[0:v]tpad=stop_mode=clone:stop_duration={outro:.2f}[vx]")
+        vin = "[vx]"
     if r.get("captions", True):
         if font and Path(font).exists():
             shutil.copy(font, work / "fonts" / Path(font).name)
@@ -282,21 +316,31 @@ def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
         sub_state = {"script": {"segments": [state["script"]["segments"][i] for i in sorted(used)]},
                      "sound": {"segments": audio}}
         (work / "captions.ass").write_text(captions_ass(timed_words(sub_state), family, r), encoding="utf-8")
-        filters.append("[0:v]subtitles=captions.ass:fontsdir=fonts[v]")
+        filters.append(f"{vin}subtitles=captions.ass:fontsdir=fonts[vc]")
+        vin = "[vc]"
     music = pick_music(cfg)
     inputs = ["-i", "video.mp4", "-i", "voice.wav"]
+    if outro:
+        end_card(work / "endcard.png", font, r)
+        k = inputs.count("-i")
+        inputs += ["-loop", "1", "-t", f"{outro:.2f}", "-i", "endcard.png"]
+        filters += [f"[{k}:v]format=rgba,fade=in:st=0:d=0.6:alpha=1,setpts=PTS+{speech:.3f}/TB[ec]",
+                    f"{vin}[ec]overlay=eof_action=pass:enable='gte(t,{speech:.3f})'[vo]"]
+        vin = "[vo]"
+    filters.append(f"{vin}null[v]")
     loud = "loudnorm=I=-14:TP=-1.5:LRA=11"
     beds = []  # extra sound under the voice: ducked music, then sound effects on the cuts
     if music:
         inputs += ["-stream_loop", "-1", "-i", music]
-        filters += ["[1:a]aresample=48000,asplit=2[voice][key]",
-                    f"[2:a]aresample=48000,volume={s.get('bgm_volume', 0.08):.3f},"
-                    f"afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[m]",
+        m = inputs.count("-i") - 1
+        filters += [f"[1:a]aresample=48000,apad=pad_dur={outro:.2f},asplit=2[voice][key]",
+                    f"[{m}:a]aresample=48000,volume={s.get('bgm_volume', 0.08):.3f},"
+                    f"afade=t=out:st={max(0, total - 2.0):.2f}:d=2.0[m]",
                     "[m][key]sidechaincompress=threshold=0.015:ratio=10:attack=15:release=350[duck]"]
         beds.append("[duck]")
     else:
-        filters.append("[1:a]aresample=48000[voice]")
-    cuts = cut_times(state, materials)
+        filters.append(f"[1:a]aresample=48000,apad=pad_dur={outro:.2f}[voice]")
+    cuts = cut_times(state, materials) + ([round(speech, 3)] if outro else [])  # a whoosh into the end card
     if r.get("sfx", True) and SFX_DIR.joinpath("whoosh.mp3").exists() and cuts:
         n = inputs.count("-i")  # index of the whoosh input
         inputs += ["-i", str(SFX_DIR / "whoosh.mp3"), "-i", str(SFX_DIR / "pop.mp3")]
@@ -312,7 +356,7 @@ def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
         filters.append(f"[voice]{''.join(beds)}amix=inputs={len(beds) + 1}:duration=first:normalize=0,{loud}[a]")
     else:
         filters.append(f"[voice]{loud}[a]")
-    vmap = "[v]" if r.get("captions", True) else "0:v"
+    vmap = "[v]"
     run(*inputs, "-filter_complex", ";".join(filters), "-map", vmap, "-map", "[a]", "-t", f"{total:.3f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "final.mp4")

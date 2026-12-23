@@ -505,7 +505,7 @@ def test_ffmpeg_render_joins_clips_voice_music_and_captions(cfg, monkeypatch, tm
              "sound": {"segments": voice},
              "visuals": {"materials": [{"segment": i, "file": str(c), "seconds": 2.5} for i, c in enumerate(clips)]}}
     out = compile.run(cfg, state, tmp_path)
-    assert out["passed"] and abs(out["duration"] - 5.0) < 0.2
+    assert out["passed"] and abs(out["duration"] - 7.5) < 0.2  # 5 s of voice + the 2.5 s end card
     assert out["mean_volume_db"] > -35
 
 

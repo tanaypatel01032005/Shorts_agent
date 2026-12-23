@@ -22,15 +22,22 @@ beyond well-established facts; no real people, brands, logos or copyrighted char
 ## 3. Write the seed: `seed/<YYYYMMDD>-<slug>/`
 Copy `seed/golfball/market.json`. Write `trend.json`, `research.json` and `script.json` in exactly the
 shape of `seed/golfball/` (same keys). The script:
-- 5 lines, 55-70 words in total (about 25 s), written for the ear, curious storytelling tone.
+- 5-6 lines, 60-80 words in total (about 25-32 s), written for the ear, curious storytelling tone.
 - Line 1: the hook, at most 12 words, a surprising claim or question; no greeting.
 - Middle: the real reason, step by step, with one concrete number or historical detail.
-- Last line: the payoff, a complete sentence that loops back to the hook. Never trail off.
+- A PROPER ENDING: the last line wraps the story up: it answers the hook in plain words and leaves a
+  takeaway, e.g. "So next time you tee off, those little dents are doing the heavy lifting." It must
+  sound finished when read aloud on its own: no cliffhanger, no "but...", no question, never trailing
+  off. (The render then holds the last shot, dims it and shows the channel end card for 2.5 s while
+  the music finishes, so the video never stops dead.)
 - Each line: `on_screen` (2-6 words; empty for the hook), `scene` (= first shot),
   `scenes` (two shot descriptions), `shot_images` (`["shots/<2i>.jpg", "shots/<2i+1>.jpg"]`),
   `image: null`, `search_terms: []`.
 - `title` (keyword first, under 70 characters, ends with ` #shorts`), `hook_text` (max 6 words),
-  `description` (2-3 sentences, then `Sources:` with the links, then 3-4 hashtags), `tags` (6-8),
+  `description`: written fresh, NOT the narration: no sentence may repeat 5 or more words in a row
+  from the script. Open with the question in a new form, add one extra fact or detail the video does
+  not say, then one line inviting viewers to comment their own "why" question, then `Sources:` with
+  the links, then 3-4 hashtags. `tags` (6-8),
   `primary_keyword`, `chosen_hook`, `script` (all lines joined).
 - Check every fact against your sources before moving on.
 
@@ -53,6 +60,8 @@ poll it every 10 s (it takes 5-10 minutes), then download its artifact zip (`...
 `status.json` must say `"state": "done"`; the video is `runs/*/final.mp4`.
 
 ## 6. Review (do not skip)
+- Read the last line aloud in your head: it must sound like an ending. Check the description shares no
+  run of 5+ words with the narration.
 - One frame from the middle of every shot (each line has two shots; line lengths are in
   `runs/*/sound.json`): every frame must show what is being said; captions and labels readable.
 - Transcribe the audio (`pip install faster-whisper`, model small.en, decode with ffmpeg to 16 kHz
