@@ -1,0 +1,25 @@
+{
+  "answer": "The tiny breather (bleed) hole in the middle acrylic pane lets cabin air into the gap so cabin pressure is carried by the outer pane alone, keeping the middle pane as a fail-safe backup; the airflow also keeps the gap from fogging.",
+  "explanation_steps": [
+    "Each cabin window is three layers of stretched acrylic: outer, middle and an inner scratch pane.",
+    "The tiny breather hole is drilled through the middle pane, near the bottom.",
+    "It lets cabin air into the gap, so at around 35,000 feet the outer pane carries the cabin pressure.",
+    "The middle pane stays unloaded as a fail-safe backup, and the airflow keeps the gap from fogging."
+  ],
+  "facts": [
+    "Three acrylic panes, not glass (AFAR, Mental Floss, Gizmodo).",
+    "Breather/bleed hole is in the middle pane (AFAR, Mental Floss, Gizmodo).",
+    "Cabin pressure is applied only to the outer pane, preserving the middle pane for emergencies (Gizmodo, quoting GKN Aerospace; Time).",
+    "Hole keeps the window fog-free (Time, AFAR, Mental Floss).",
+    "Cruise around 35,000 feet; cabin ~11 psi vs ~3.4 psi outside (Gizmodo)."
+  ],
+  "best_hook_fact": "The tiny hole in a plane window is there on purpose.",
+  "angle": "A hole that makes the window safer.",
+  "sources": [
+    "https://time.com/4725944/tiny-hole-airplane-windows-travel",
+    "https://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371",
+    "https://www.afar.com/magazine/why-airplane-windows-have-tiny-holes",
+    "https://www.mentalfloss.com/transportation/planes-airports/why-airplane-windows-have-tiny-holes"
+  ],
+  "images": []
+}

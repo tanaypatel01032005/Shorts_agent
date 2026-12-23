@@ -1,0 +1,106 @@
+{
+  "hook_candidates": [
+    {
+      "hook": "That tiny hole in your plane window is there on purpose.",
+      "mechanism": "curiosity about an overlooked detail"
+    }
+  ],
+  "chosen_hook": "That tiny hole in your plane window is there on purpose.",
+  "primary_keyword": "why airplane windows have a hole",
+  "title": "Why Airplane Windows Have a Tiny Hole #shorts",
+  "hook_text": "The Hole Is On Purpose",
+  "segments": [
+    {
+      "text": "That tiny hole in your plane window is there on purpose.",
+      "on_screen": "",
+      "image": null,
+      "scene": "close-up of an airplane cabin window with one tiny round hole near the bottom of the pane, blue sky and clouds outside",
+      "scenes": [
+        "close-up of an airplane cabin window with one tiny round hole near the bottom of the pane, blue sky and clouds outside",
+        "a white passenger jet flying above soft clouds, a row of small oval cabin windows along its side"
+      ],
+      "search_terms": [],
+      "shot_images": [
+        "shots/0.jpg",
+        "shots/1.jpg"
+      ]
+    },
+    {
+      "text": "Each window is really three layers of tough acrylic, not glass.",
+      "on_screen": "3 layers, not glass",
+      "image": null,
+      "scene": "exploded view of an airplane window: three clear curved oval panes floating one behind another",
+      "scenes": [
+        "exploded view of an airplane window: three clear curved oval panes floating one behind another",
+        "three clear acrylic oval window sheets standing side by side, light shining through"
+      ],
+      "search_terms": [],
+      "shot_images": [
+        "shots/2.jpg",
+        "shots/3.jpg"
+      ]
+    },
+    {
+      "text": "The hole sits in the middle layer and lets cabin air pass through.",
+      "on_screen": "Hole in the middle pane",
+      "image": null,
+      "scene": "three oval window panes, the middle one glowing blue with a tiny hole near its bottom",
+      "scenes": [
+        "three oval window panes, the middle one glowing blue with a tiny hole near its bottom",
+        "cross-section of a window: soft blue air swirling from the cabin into the gap between the panes"
+      ],
+      "search_terms": [],
+      "shot_images": [
+        "shots/4.jpg",
+        "shots/5.jpg"
+      ]
+    },
+    {
+      "text": "At 35,000 feet, that lets the outer pane take the strain and saves the middle one as a backup.",
+      "on_screen": "Middle pane = backup",
+      "image": null,
+      "scene": "a white passenger jet cruising high above a sea of clouds, the curve of the Earth faintly visible",
+      "scenes": [
+        "a white passenger jet cruising high above a sea of clouds, the curve of the Earth faintly visible",
+        "cross-section: the outer pane bulging under orange pressure arrows while the middle pane glows calm green"
+      ],
+      "search_terms": [],
+      "shot_images": [
+        "shots/6.jpg",
+        "shots/7.jpg"
+      ]
+    },
+    {
+      "text": "So next time you fly, that little hole is keeping a spare pane ready and your view fog-free.",
+      "on_screen": "Spare pane, no fog",
+      "image": null,
+      "scene": "view from the cabin through a perfectly clear oval window at a white wing and sunny clouds",
+      "scenes": [
+        "view from the cabin through a perfectly clear oval window at a white wing and sunny clouds",
+        "a cosy window seat with a pillow and a cup of tea, golden sunset clouds outside the clear window"
+      ],
+      "search_terms": [],
+      "shot_images": [
+        "shots/8.jpg",
+        "shots/9.jpg"
+      ]
+    }
+  ],
+  "description": "Ever wondered about the little pinhole near the bottom of a plane window? It's called a breather or bleed hole, and it is drilled through the middle of three acrylic panes. At cruising height the cabin is kept at roughly 11 psi while the air outside is near 3.4 psi, so the windows are always under load, and engineers want only the outermost layer carrying it.\n\nWhat everyday \"why\" should we explain next? Drop your question in the comments.\n\nSources:\nhttps://time.com/4725944/tiny-hole-airplane-windows-travel\nhttps://gizmodo.com/why-is-there-a-hole-in-airplane-windows-1703660371\nhttps://www.afar.com/magazine/why-airplane-windows-have-tiny-holes\nhttps://www.mentalfloss.com/transportation/planes-airports/why-airplane-windows-have-tiny-holes\n\n#shorts #airplane #aviation #science",
+  "ig_caption": "Ever noticed the pinhole in your plane window? 🛫\n\nIt's called a breather hole. The cabin is kept near 11 psi while the air outside at cruising height is about 3.4 psi, so only the outer pane is meant to carry that load.\n\nFollow @thetinylightbulbyt for a new why every day\n\n#airplane #aviation #travelfacts #sciencefacts #didyouknow #flying #avgeek",
+  "tags": [
+    "why airplane windows have a hole",
+    "airplane window hole",
+    "breather hole",
+    "aviation",
+    "plane facts",
+    "science explained",
+    "travel facts"
+  ],
+  "script": "That tiny hole in your plane window is there on purpose. Each window is really three layers of tough acrylic, not glass. The hole sits in the middle layer and lets cabin air pass through. At 35,000 feet, that lets the outer pane take the strain and saves the middle one as a backup. So next time you fly, that little hole is keeping a spare pane ready and your view fog-free.",
+  "image_credits": [],
+  "editor_review": {
+    "score": 9,
+    "note": "Written and fact-checked by Claude (Time, Gizmodo/GKN Aerospace, AFAR, Mental Floss)."
+  }
+}

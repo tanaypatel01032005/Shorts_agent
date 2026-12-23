@@ -1,0 +1,20 @@
+{
+  "topic": "Why do airplane windows have a tiny hole?",
+  "answer_preview": "The tiny breather (bleed) hole in the middle acrylic pane lets cabin air into the gap so cabin pressure is carried by the outer pane alone, keeping the middle pane as a fail-safe backup; the airflow also keeps the gap from fogging.",
+  "format": "explained simply",
+  "why_trending": "Evergreen everyday travel question.",
+  "demand": 8.0,
+  "competition": 6.0,
+  "original_angle": "The hole is what keeps a spare pane in reserve.",
+  "main_subject": "Airplane window",
+  "search_keywords": [
+    "airplane window",
+    "plane window hole"
+  ],
+  "evidence_titles": [],
+  "wiki_bytes": 0,
+  "score": 0,
+  "evidence": "",
+  "other_candidates": "",
+  "content_type": "explained_simply"
+}
