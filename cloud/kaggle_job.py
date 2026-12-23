@@ -166,6 +166,8 @@ def notify(cfg: dict, status: dict):
     tg = cfg.get("telegram", {})
     if not (tg.get("bot_token") and tg.get("chat_id")):
         return
+    if os.environ.get("SHORTS_SEED"):  # Claude's daily task reviews the video and asks you itself
+        return
     sys.path.insert(0, str(APP))
     from cloud import telegram
 
