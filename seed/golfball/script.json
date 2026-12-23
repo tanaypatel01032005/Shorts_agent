@@ -19,7 +19,11 @@
         "a shiny, perfectly smooth white golf ball resting on a tee on green grass, slow camera orbit around it",
         "a smooth white golf ball flies a short low arc and drops onto the grass far before a small red flag"
       ],
-      "search_terms": []
+      "search_terms": [],
+      "shot_images": [
+        "shots/0.jpg",
+        "shots/1.jpg"
+      ]
     },
     {
       "text": "In the 1800s, golfers noticed their old, beaten-up balls flew farther than new ones.",
@@ -30,7 +34,11 @@
         "an old scuffed and dented golf ball slowly rolling across a wooden table, warm light",
         "a golfer in a flat cap and tweed jacket swings on a misty seaside golf course, the ball sails far away"
       ],
-      "search_terms": []
+      "search_terms": [],
+      "shot_images": [
+        "shots/2.jpg",
+        "shots/3.jpg"
+      ]
     },
     {
       "text": "So they started hammering dents into new balls on purpose.",
@@ -41,7 +49,11 @@
         "a small hammer tapping little dents into a smooth white ball on a wooden workbench, close-up",
         "macro close-up of a white golf ball covered in neat round dimples, slowly rotating"
       ],
-      "search_terms": []
+      "search_terms": [],
+      "shot_images": [
+        "shots/4.jpg",
+        "shots/5.jpg"
+      ]
     },
     {
       "text": "Those dimples stir the air into a thin, swirling layer that hugs the ball.",
@@ -52,7 +64,11 @@
         "a golf ball flying from left to right with soft white streams of air wrapping tightly around it",
         "extreme close-up of tiny white air swirls spinning inside the dimples of a flying golf ball"
       ],
-      "search_terms": []
+      "search_terms": [],
+      "shot_images": [
+        "shots/6.jpg",
+        "shots/7.jpg"
+      ]
     },
     {
       "text": "That shrinks the drag pulling it back, so it flies nearly twice as far.",
@@ -63,7 +79,11 @@
         "a dimpled golf ball soaring high in a long arc over a sunny green fairway",
         "a golf ball landing softly right beside a red flag on a bright green putting green"
       ],
-      "search_terms": []
+      "search_terms": [],
+      "shot_images": [
+        "shots/8.jpg",
+        "shots/9.jpg"
+      ]
     }
   ],
   "description": "Why do golf balls have dimples? A smooth golf ball would fly only about half as far. In the 1800s golfers noticed beaten-up balls flew farther, so they dented new ones on purpose. The dimples make a thin turbulent layer of air that hugs the ball, shrinking the wake and the drag behind it.\n\nSources:\nhttps://www.scientificamerican.com/article/how-do-dimples-in-golf-ba/\nhttps://www.psu.edu/news/research/story/probing-question-how-do-dimples-make-golf-balls-travel-farther",

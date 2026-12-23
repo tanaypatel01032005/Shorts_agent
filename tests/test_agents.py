@@ -708,3 +708,17 @@ def test_line_with_two_scenes_becomes_two_quick_shots_and_two_cut_sounds(cfg):
     assert jobs[0]["frames"] < animate.frames_for(4.0, cfg["animate"])  # each shot covers half the line
     materials = [{"segment": 0, "seconds": 4.0, "kind": "3d"}, {"segment": 1, "seconds": 3.0, "kind": "3d"}]
     assert comp.cut_times(state, materials) == [2.0, 4.0]
+
+
+def test_premade_shot_pictures_become_image_to_video_jobs(cfg, tmp_path):
+    from PIL import Image
+    (tmp_path / "shots").mkdir()
+    for k in range(2):
+        Image.new("RGB", (768, 1376), (200, 220, 255)).save(tmp_path / "shots" / f"{k}.jpg")
+    cfg["animate"] = {"fps": 24}
+    state = {"script": {"segments": [{"text": "a line", "scenes": ["ball on tee", "ball flies"],
+                                      "shot_images": ["shots/0.jpg", "shots/1.jpg"]}]},
+             "sound": {"segments": [{"seconds": 4.0}], "voice_rate": 1.0}}
+    jobs = animate.make_jobs(cfg, state, skip=set(), base=tmp_path)
+    assert [j["key"] for j in jobs] == ["0.0", "0.1"] and all(j["image"] for j in jobs)
+    assert "ball flies" in jobs[1]["prompt"]

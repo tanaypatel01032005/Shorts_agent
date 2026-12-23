@@ -177,11 +177,17 @@ def frames_for(seconds: float, a: dict) -> int:
     return int(4 * math.ceil((n - 1) / 4) + 1)
 
 
-def photo_for_clip(img_bytes: bytes, width: int, height: int):
-    """The photo fitted on the clip's canvas over a blurred copy of itself (nothing cut off)."""
+def photo_for_clip(img_bytes: bytes, width: int, height: int, fill: bool = False):
+    """The photo fitted on the clip's canvas over a blurred copy of itself (nothing cut off). With fill, an
+    image made for this frame (already vertical) is scaled to cover it, trimming only a sliver."""
     from PIL import Image, ImageFilter
 
     photo = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+    if fill:
+        scale = max(width / photo.width, height / photo.height)
+        photo = photo.resize((math.ceil(photo.width * scale), math.ceil(photo.height * scale)), Image.LANCZOS)
+        left, top = (photo.width - width) // 2, (photo.height - height) // 2
+        return photo.crop((left, top, left + width, top + height))
     bg = photo.copy()
     scale = max(width / bg.width, height / bg.height)
     bg = bg.resize((math.ceil(bg.width * scale), math.ceil(bg.height * scale)))
@@ -281,7 +287,8 @@ def join_shots(parts: list[Path], dst: Path) -> Path:
     return dst
 
 
-def make_jobs(cfg: dict, state: dict, skip: set) -> list[dict]:
+def make_jobs(cfg: dict, state: dict, skip: set, base=None) -> list[dict]:
+    """base: the run folder, which holds shot pictures given by relative path (e.g. shots/0.jpg)."""
     a = cfg.get("animate", {})
     segments = state["script"]["segments"]
     images = state.get("research", {}).get("images", [])
@@ -294,6 +301,23 @@ def make_jobs(cfg: dict, state: dict, skip: set) -> list[dict]:
             continue
         seconds = timed[i]["seconds"] if i < len(timed) else segment_seconds(seg["text"], sound.get("voice_rate", 1.0))
         shots = [x for x in seg.get("scenes") or [] if x]
+        pictures = [u for u in seg.get("shot_images") or [] if u]
+        if pictures:  # shots drawn beforehand (e.g. Nano Banana) and checked: bring each one to life
+            n = len(pictures)
+            for k, url in enumerate(pictures):
+                job = {"key": f"{i}.{k}", "seed": 1000 + 10 * i + k, "frames": frames_for(seconds / n, a),
+                       "prompt": f"{a.get('motion', 'gentle slow camera push-in, subtle natural motion')}, "
+                                 f"{shots[k] if k < len(shots) else seg.get('scene', '')}, keep the picture exactly as it is"}
+                try:
+                    buf = io.BytesIO()
+                    data = fetch(url).content if url.startswith("http") else (Path(base or ".") / url).read_bytes()
+                    photo_for_clip(data, a.get("width", 704), a.get("height", 1280), fill=True).save(buf, "PNG")
+                    job["image"] = buf.getvalue()
+                except (requests.RequestException, OSError) as e:
+                    log("animate", f"shot {i}.{k}: picture download failed ({e}); skipping it.")
+                    continue
+                jobs.append(job)
+            continue
         if len(shots) > 1 and seg.get("image") is None:  # quick cuts: several short shots for this line
             for k, shot in enumerate(shots):
                 jobs.append({"key": f"{i}.{k}", "seed": 1000 + 10 * i + k, "image": None,
@@ -352,7 +376,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
                 if found:
                     stock[str(i)] = str(found)
         log("animate", f"{len(stock)} of {len(segments)} lines have matching real footage.")
-    jobs = make_jobs(cfg, state, skip=set(veo) | set(stock))
+    jobs = make_jobs(cfg, state, skip=set(veo) | set(stock), base=run_dir)
     if not jobs:
         return {"clips": veo, "stills": {}, "stock": stock}
     free_llm_memory(cfg)
@@ -379,6 +403,16 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
             shots.setdefault(seg, []).append((int(k), path))
         else:
             clips[key] = str(path)
+    from .visuals import ken_burns
+    for job in jobs:
+        seg, _, k = job["key"].partition(".")
+        if k and job.get("image") and job["key"] not in result["clips"]:
+            still = out_dir / f"shot{int(seg):02d}_{k}.png"
+            still.write_bytes(job["image"])
+            path = ken_burns(still, max(1.5, job["frames"] / a.get("fps", 24) * 1.25), out_dir / f"seg{int(seg):02d}_{k}.mp4",
+                             zoom_in=int(k) % 2 == 0)
+            shots.setdefault(seg, []).append((int(k), path))
+            log("animate", f"shot {job['key']}: no AI motion; using a slow zoom on its picture.")
     for seg, parts in shots.items():  # a line's shots, back to back, as its one clip
         clips[seg] = str(join_shots([p for _, p in sorted(parts)], out_dir / f"seg{int(seg):02d}.mp4"))
     for key, data in result["stills"].items():
