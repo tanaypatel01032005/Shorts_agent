@@ -35,14 +35,16 @@ def preview(video: Path) -> Path:
     return out
 
 
-def send_for_approval(token: str, chat_id, video: Path, run_id: str, caption: str) -> dict:
-    buttons = {"inline_keyboard": [[{"text": "✅ Upload", "callback_data": f"approve:{run_id}"},
-                                    {"text": "❌ Skip", "callback_data": f"deny:{run_id}"}]]}
+def send_for_approval(token: str, chat_id, video: Path, run_id: str, caption: str, buttons: bool = True) -> dict:
+    """buttons=False: a preview only (you approve elsewhere, e.g. by replying in the day's Claude run)."""
+    keyboard = {"inline_keyboard": [[{"text": "✅ Upload", "callback_data": f"approve:{run_id}"},
+                                     {"text": "❌ Skip", "callback_data": f"deny:{run_id}"}]]}
+    extra = {"reply_markup": keyboard} if buttons else {}
     small = preview(video)
     try:
         with open(small, "rb") as f:
             return call(token, "sendVideo", files={"video": ("short.mp4", f, "video/mp4")}, chat_id=chat_id,
-                        caption=caption[:1024], supports_streaming=True, reply_markup=buttons)
+                        caption=caption[:1024], supports_streaming=True, **extra)
     finally:
         if small != video:  # never delete the real video
             small.unlink(missing_ok=True)

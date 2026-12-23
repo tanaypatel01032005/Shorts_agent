@@ -166,8 +166,6 @@ def notify(cfg: dict, status: dict):
     tg = cfg.get("telegram", {})
     if not (tg.get("bot_token") and tg.get("chat_id")):
         return
-    if os.environ.get("SHORTS_SEED"):  # Claude's daily task reviews the video and asks you itself
-        return
     sys.path.insert(0, str(APP))
     from cloud import telegram
 
@@ -176,8 +174,13 @@ def notify(cfg: dict, status: dict):
         if done:
             run = done[-1]
             state = {n: json.loads((run / f"{n}.json").read_text()) for n in ("trend", "script")}
-            telegram.send_for_approval(tg["bot_token"], tg["chat_id"], run / "final.mp4", run.name,
-                                       telegram.caption_for(state))
+            seeded = bool(os.environ.get("SHORTS_SEED"))  # Claude's daily task: approve by replying there
+            caption = telegram.caption_for(state)
+            if seeded:
+                caption = ("👀 Preview. Claude is checking it now; to publish, reply \"post\" (or \"skip\") "
+                           "in today's Claude run.\n\n" + caption)
+            telegram.send_for_approval(tg["bot_token"], tg["chat_id"], run / "final.mp4", run.name, caption,
+                                       buttons=not seeded)
         else:
             telegram.send_message(tg["bot_token"], tg["chat_id"], failure_text(cfg, status))
     except Exception as e:

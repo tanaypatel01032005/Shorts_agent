@@ -66,8 +66,9 @@ still fails, stop and tell Tanay what went wrong instead of sending a weak video
   returns a shell command: run it exactly as given in Bash, then call `vidiq_video_upload` with the
   `uploadId` until status is `ready`.
 - `vidiq_social_post_draft_create`: YOUTUBE destination above, title, `categoryId` 27, tags,
-  `privacyStatus` "public", the description as `text`, media = the uploadId. Leave
-  `containsSyntheticMedia` unset (Tanay has not answered that question).
+  `privacyStatus` "public", the description as `text`, media = the uploadId, and
+  `containsSyntheticMedia` false (Tanay's answer: the stylized cartoon visuals are not realistic).
+- The render also sends Tanay a Telegram preview (no buttons) as soon as it finishes.
 - Send Tanay the video (SendUserFile) and a short message: the topic, what you checked, credits used,
   and: "Reply **post** to publish it publicly now, or **skip**." Then end your turn and wait.
 - Only after he replies "post" in this session: `vidiq_social_post_publish` with the draft's postId and
