@@ -72,5 +72,5 @@ still fails, stop and tell Tanay what went wrong instead of sending a weak video
   and: "Reply **post** to publish it publicly now, or **skip**." Then end your turn and wait.
 - Only after he replies "post" in this session: `vidiq_social_post_publish` with the draft's postId and
   latest revision, check `vidiq_social_post_status` until completed, send him the YouTube link, and
-  append `<date> | <topic> | <youtube link>` to `data/published.txt` and push. On "skip", append the
+  append `<date> | <topic> | <youtube link>` to `data/published.txt` and push (`git add -f`, data/ is ignored). On "skip", append the
   topic with `skipped` so it is not made again.
