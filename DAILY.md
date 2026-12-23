@@ -1,6 +1,6 @@
 # Daily Short: Claude's procedure
 
-Channel: **Tiny LightBulb** (handle @thewhyshelfyt), vidIQ YouTube account id `UCAcQn7xer-yXK5ArdHMXv_Q`.
+Channel: **Tiny LightBulb** (handle @thetinylightbulb), vidIQ YouTube account id `UCAcQn7xer-yXK5ArdHMXv_Q`.
 Owner: Tanay (IST). He only approves or skips. **Never publish without his reply in this session.**
 Budget: ElevenLabs Starter, 40,000 credits a month, shared by voice (~350 a video) and pictures
 (103 each). Use at most 12 pictures a day. Modal and GitHub Actions cost nothing here.
