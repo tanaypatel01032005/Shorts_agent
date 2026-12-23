@@ -37,7 +37,7 @@ def preview(video: Path) -> Path:
 
 def send_for_approval(token: str, chat_id, video: Path, run_id: str, caption: str, buttons: bool = True) -> dict:
     """buttons=False: a preview only (you approve elsewhere, e.g. by replying in the day's Claude run)."""
-    keyboard = {"inline_keyboard": [[{"text": "✅ Upload", "callback_data": f"approve:{run_id}"},
+    keyboard = {"inline_keyboard": [[{"text": "✅ Post", "callback_data": f"approve:{run_id}"},
                                      {"text": "❌ Skip", "callback_data": f"deny:{run_id}"}]]}
     extra = {"reply_markup": keyboard} if buttons else {}
     small = preview(video)

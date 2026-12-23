@@ -1,8 +1,9 @@
 """GPU work on Modal (modal.com), used by the daily GitHub Actions run (no GPU there).
 
-Two functions, each in its own container image:
-  make_clips  the Wan 2.2 video model: animates real photos and makes 3D scenes (agents/animate.py);
-  make_voice  the Chatterbox expressive voice (Resemble AI, MIT licence), one take per script line.
+Three functions:
+  make_clips   the Wan 2.2 video model: animates real photos and makes 3D scenes (agents/animate.py);
+  make_voice   the Chatterbox expressive voice (Resemble AI, MIT licence), one take per script line;
+  make_images  Z-Image-Turbo (Tongyi-MAI, Apache 2.0): photorealistic stills for the shots (cloud/draw_shots.py).
 Models are cached in a Modal Volume, so they are downloaded once, not every day.
 Nothing here runs on its own schedule: agents/gpu.py starts it, and the spending guard there plus
 the spend limit in Modal's dashboard cap the cost.
@@ -77,4 +78,31 @@ def make_voice(texts: list, settings: dict, sample: bytes | None = None) -> list
         sf.write(buf, wav.squeeze(0).cpu().numpy(), model.sr, format="WAV")
         out.append(buf.getvalue())
     cache.commit()
+    return out
+
+
+IMAGE_GPU = ["L40S", "A100-40GB", "A100-80GB", "L4"]  # ~21 GB of weights: on a 24 GB card it offloads to CPU
+
+
+@app.function(image=video_image, gpu=IMAGE_GPU, cpu=4, memory=49152, volumes={"/cache": cache}, timeout=30 * 60)
+def make_images(prompts: list, seeds: list, width: int = 1088, height: int = 1920, steps: int = 9) -> list:
+    """One JPEG per prompt, 9:16. Z-Image-Turbo needs no guidance (guidance_scale 0)."""
+    import io
+
+    import torch
+    from diffusers import ZImagePipeline
+
+    pipe = ZImagePipeline.from_pretrained("Tongyi-MAI/Z-Image-Turbo", torch_dtype=torch.bfloat16)
+    if torch.cuda.get_device_properties(0).total_memory > 40e9:
+        pipe.to("cuda")
+    else:
+        pipe.enable_model_cpu_offload()
+    cache.commit()
+    out = []
+    for prompt, seed in zip(prompts, seeds):
+        img = pipe(prompt=prompt, width=width, height=height, num_inference_steps=steps, guidance_scale=0.0,
+                   generator=torch.Generator("cuda").manual_seed(seed)).images[0]
+        buf = io.BytesIO()
+        img.convert("RGB").save(buf, "JPEG", quality=92)
+        out.append(buf.getvalue())
     return out

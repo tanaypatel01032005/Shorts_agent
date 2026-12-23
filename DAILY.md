@@ -3,8 +3,8 @@
 Channel: **Tiny LightBulb**. YouTube @thetinylightbulb (vidIQ account id `UCAcQn7xer-yXK5ArdHMXv_Q`);
 Instagram @thetinylightbulbyt (vidIQ account id `41065173893098446`). Every video goes to both.
 Owner: Tanay (IST). He only approves or skips. **Never publish without his reply in this session.**
-Budget: ElevenLabs Starter, 40,000 credits a month, shared by voice (~350 a video) and pictures
-(103 each). Use at most 12 pictures a day. Modal and GitHub Actions cost nothing here.
+Budget: ElevenLabs Starter, 40,000 credits a month: voice (~500 a video) and at most 3 Nano Banana
+pictures a day (103 each). All other pictures are drawn free with Z-Image-Turbo on Modal. GitHub Actions is free.
 
 ## 1. Set up
 - `git clone https://github.com/tanaypatel01032005/Shorts_agent.git` (public) and work inside it.
@@ -21,19 +21,26 @@ Research it with WebSearch: at least two reliable sources that agree. No health 
 beyond well-established facts; no real people, brands, logos or copyrighted characters.
 
 ## 3. Write the seed: `seed/<YYYYMMDD>-<slug>/`
+Goal: a ~30-second Reel so rich and well paced that people watch to the end and follow for more.
 Copy `seed/golfball/market.json`. Write `trend.json`, `research.json` and `script.json` in exactly the
 shape of `seed/golfball/` (same keys). The script:
-- 5-6 lines, 60-80 words in total (about 25-32 s), written for the ear, curious storytelling tone.
-- Line 1: the hook, at most 12 words, a surprising claim or question; no greeting.
-- Middle: the real reason, step by step, with one concrete number or historical detail.
-- A PROPER ENDING: the last line wraps the story up: it answers the hook in plain words and leaves a
-  takeaway, e.g. "So next time you tee off, those little dents are doing the heavy lifting." It must
-  sound finished when read aloud on its own: no cliffhanger, no "but...", no question, never trailing
-  off. (The render then holds the last shot, dims it and shows the channel end card for 2.5 s while
-  the music finishes, so the video never stops dead.)
-- Each line: `on_screen` (2-6 words; empty for the hook), `scene` (= first shot),
-  `scenes` (two shot descriptions), `shot_images` (`["shots/<2i>.jpg", "shots/<2i+1>.jpg"]`),
-  `image: null`, `search_terms: []`.
+- 7-9 lines, 78-88 words in total (about 30 s at 170 words a minute). Written for the ear: short, vivid
+  sentences, one idea each. Every line must teach something new: zero filler ("let's find out", "have you
+  ever wondered", "in this video", "it turns out" with nothing after it).
+- Line 1, the hook (max 12 words): a specific, surprising claim that opens a question the viewer needs
+  answered, e.g. "A perfectly smooth golf ball would fly only half as far." No greeting.
+- Lines 2-3: the twist or the common wrong belief, and the first piece of the answer.
+- Middle: the real mechanism, step by step, cause then effect, in plain words a 12-year-old follows but
+  an adult still learns from. At least two concrete specifics (a number, a date, a name, a measurement).
+- Second-last line: the payoff, answering the hook clearly.
+- Last line: a satisfying wrap-up with a bonus fact or takeaway that rewards watching to the end, e.g.
+  "That's why every ball today carries 300 to 500 of them." It must sound finished: no cliffhanger, no
+  "but...", no question. (The render then holds the last shot, dims it and shows the channel end card
+  for 2.5 s while the music finishes.)
+- Each line: `on_screen` (2-5 punchy words, the key fact or number; for line 1 the hook in 3-5 words),
+  `scene` (= its first shot), `scenes` (one description per shot), `shot_images`
+  (`["shots/<n>.jpg", ...]`, numbered in order), `image: null`, `search_terms: []`.
+  10-12 shots in total, one new picture every 2.5-3 s: 1 shot for a short line, 2 for a long one.
 - `title` (keyword first, under 70 characters, ends with ` #shorts`), `hook_text` (max 6 words),
   `description`: written fresh, NOT the narration: no sentence may repeat 5 or more words in a row
   from the script. Open with the question in a new form, add one extra fact or detail the video does
@@ -45,16 +52,28 @@ shape of `seed/golfball/` (same keys). The script:
   `primary_keyword`, `chosen_hook`, `script` (all lines joined).
 - Check every fact against your sources before moving on.
 
-## 4. Draw the 10 shots (ElevenLabs connector)
-`creative_generate_image`, model `gemini-3.1-flash-lite-image`, `model_parameters {"aspect_ratio": "9:16"}`,
-one call per shot. Each prompt: what is in the shot (matching its line exactly), composition (vertical
-9:16, where the subject sits), then this style sentence, word for word:
-"Style: clean stylized 3D render, smooth rounded shapes, bright pastel colours, soft studio lighting with
-gentle rim light, simple uncluttered background, polished animated explainer look. No text."
-Then `creative_get_flow_run_status` once per shot (with `_save_result_to_file`) to get `media[0].url`,
-download it with curl, and look at every picture (Read). If one contradicts its line (wrong object,
-text, extra limbs, wrong era), redraw it once with a clearer prompt (max 2 redraws).
-Save as `shots/<n>.jpg` with `ffmpeg -i in -q:v 3 shots/<n>.jpg`.
+## 4. Pictures: realistic first
+Write `shots.json` in the seed folder: one entry per shot, `{"n": <number>, "engine": ..., "prompt": ...}`.
+- `"photo"` (the default): anything a camera could film: objects, food, places, nature, people doing
+  things (generic people, never a real or famous person), historical scenes (period-accurate clothes and
+  objects). Describe it like a photographer: subject, action, setting, angle (macro, close-up, wide,
+  overhead), light. The script draws it photorealistic.
+- `"cgi"`: only what a camera cannot show: how something works inside, airflow, forces, the microscopic,
+  a cutaway. Ask for a realistic science-documentary visualization (real materials, subtle glowing guide
+  lines), never a cartoon.
+- `"nano"`: at most 3 a day, for a `cgi` shot Z-Image keeps getting wrong. Draw it yourself with the
+  ElevenLabs connector: `creative_generate_image`, model `gemini-3.1-flash-lite-image`,
+  `model_parameters {"aspect_ratio": "9:16"}`, the prompt plus "Photorealistic scientific visualization,
+  realistic materials and lighting, documentary style, not a cartoon. No text."; then
+  `creative_get_flow_run_status` (with `_save_result_to_file`) for `media[0].url`, download it with curl and
+  save it as `shots/<n>.jpg` with `ffmpeg -i in -q:v 3 shots/<n>.jpg`.
+No text, letters or logos in any picture (the render adds the words). Commit and push the seed, then draw:
+`gh api -X POST repos/tanaypatel01032005/Shorts_agent/actions/workflows/draw.yml/dispatches -f ref=main -f 'inputs[seed]=<folder>'`
+Poll the newest draw-shots run until it finishes (~3-6 min), `git pull`, and look at `shots/sheet.jpg`
+and then every picture (Read). Reject any shot that is not photorealistic, contradicts its line, shows
+text, warped hands or faces, extra limbs, wrong era, or a plastic/toy look. Fix the prompt in
+`shots.json`, push, and redraw just those with `-f 'inputs[only]=3,7' -f 'inputs[variant]=1'` (max 2 rounds,
+then use `nano` for what is still wrong).
 
 ## 5. Render
 Commit and push the seed folder, then:
@@ -64,30 +83,35 @@ poll it every 10 s (it takes 5-10 minutes), then download its artifact zip (`...
 `status.json` must say `"state": "done"`; the video is `runs/*/final.mp4`.
 
 ## 6. Review (do not skip)
-- Read the last line aloud in your head: it must sound like an ending. Check the description shares no
-  run of 5+ words with the narration.
-- One frame from the middle of every shot (each line has two shots; line lengths are in
-  `runs/*/sound.json`): every frame must show what is being said; captions and labels readable.
+- Would a stranger keep watching? The hook lands in the first 2 s, every line adds a new fact, the
+  pictures change every 2.5-3 s, and the ending pays off the hook. If a line is dull or vague, rewrite it.
+- Read the last line aloud in your head: it must sound like an ending. Check the description and the
+  Instagram caption share no run of 5+ words with the narration.
+- One frame from the middle of every shot (shot lengths follow the line lengths in `runs/*/sound.json`):
+  every frame must look real (or like a realistic visualization) and show what is being said; captions
+  and labels readable.
 - Transcribe the audio (`pip install faster-whisper`, model small.en, decode with ffmpeg to 16 kHz
   float32): every word of the script must be there, nothing garbled.
-- Audio and video lengths equal (within 0.5 s), 1080x1920, under 60 s.
+- Audio and video lengths equal (within 0.5 s), 1080x1920, 28-40 s including the end card.
 If something fails, fix it once (redraw the shot or rewrite the line, push, render again). If it
 still fails, stop and tell Tanay what went wrong instead of sending a weak video.
 
-## 7. Hand it to Tanay
+## 7. Hand it to Tanay (he approves in Telegram)
 - Upload to vidIQ: `vidiq_video_upload` with `localFile` (path, size from `wc -c`, `video/mp4`). It
   returns a shell command: run it exactly as given in Bash, then call `vidiq_video_upload` with the
   `uploadId` until status is `ready`.
 - `vidiq_social_post_draft_create`: YOUTUBE destination above, title, `categoryId` 27, tags,
   `privacyStatus` "public", the description as `text`, media = the uploadId, and
-  `containsSyntheticMedia` false (Tanay's answer: the stylized cartoon visuals are not realistic);
+  `containsSyntheticMedia` true (the pictures are realistic AI images, which YouTube asks to label);
   plus an INSTAGRAM destination (account id above) with the same media and `text` = `ig_caption`
   (no `isAiGenerated`, no trialParams: a regular Reel). One draft holds both destinations.
-- The render also sends Tanay a Telegram preview (no buttons) as soon as it finishes.
-- Send Tanay the video (SendUserFile) and a short message: the topic, what you checked, credits used,
-  and: "Reply **post** to publish it on YouTube and Instagram now, or **skip**." Then end your turn and wait.
-- Only after he replies "post" in this session: `vidiq_social_post_publish` with the draft's postId and
-  latest revision (this posts to YouTube and Instagram together), check `vidiq_social_post_status`
-  until both are completed, send him both links, and
-  append `<date> | <topic> | <youtube link> | <instagram link>` to `data/published.txt` and push (`git add -f`, data/ is ignored). On "skip", append the
-  topic with `skipped` so it is not made again.
+  Do NOT publish it.
+- Write `data/pending/<seed folder>.json`: `{"seed", "postId", "title", "render_run_id", "created"}`
+  (created = now, ISO with timezone). `git add -f data/pending`, commit, push.
+- Send him the checked video in Telegram with ✅ Post / ❌ Skip buttons:
+  `gh api -X POST repos/tanaypatel01032005/Shorts_agent/actions/workflows/notify.yml/dispatches -f ref=main -f 'inputs[kind]=video' -f 'inputs[seed]=<seed folder>' -f 'inputs[run_id]=<render run id>' -f 'inputs[message]=<caption>'`
+  Caption: "🎬 <title>", a blank line, one sentence on what the video explains, a blank line, then
+  "Tap ✅ Post to publish it on YouTube and Instagram, or ❌ Skip." Check the notify run succeeds.
+- In this chat, send a short message (no question): the topic, what you checked, credits used, and
+  that the video is waiting for his tap in Telegram. Then end.
+- Publishing is done by the hourly task (`PUBLISH.md`) once his tap is recorded in `data/decisions/`.

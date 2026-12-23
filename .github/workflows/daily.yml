@@ -60,12 +60,12 @@ jobs:
              "modal": {"enabled": true, "gpu": "L4,A10,T4", "monthly_usd_limit": 34, "timeout_minutes": 60},
              "sound": {"engine": "${{ secrets.ELEVENLABS_API_KEY != '' && 'elevenlabs' || 'chatterbox' }}",
                        "elevenlabs_api_key": "${{ secrets.ELEVENLABS_API_KEY }}",
-                       "elevenlabs_voice_id": "XrExE9yKIg1WjnnlVkGX", "bgm_volume": 0.07, "sfx_volume": 0.35},
+                       "elevenlabs_voice_id": "XrExE9yKIg1WjnnlVkGX", "words_per_minute": 170, "bgm_volume": 0.07, "sfx_volume": 0.35},
              "visuals": {"stock": false, "prefer_stock": false, "check_match": false},
              "render": {"engine": "ffmpeg", "font_size": 84, "sfx": true},
              "script": {"min_score": 8, "target_words": 65, "fixed_length": true},
              "animate": {"enabled": ${{ github.event.inputs.ai_clips != 'false' }}, "budget_minutes": 45, "max_frames": 121,
-                         "style": "clean stylized 3D animation, smooth rounded low-poly shapes, soft studio lighting, bright pastel colours, simple uncluttered background, gentle camera move"}}
+                         "style": "photorealistic documentary footage, natural light, true-to-life detail, gentle camera move"}}
         run: python cloud/kaggle_job.py
       - name: Keep the log and the video for 5 days (so Claude can review them)
         if: always()

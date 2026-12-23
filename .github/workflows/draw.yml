@@ -1,0 +1,48 @@
+# Draws a seed's photorealistic shot pictures (Z-Image-Turbo on Modal) and commits them to seed/<folder>/shots/.
+# Claude's daily task starts it, checks the pictures, and redraws any that don't match (only + variant).
+name: draw-shots
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Folder under seed/ that has shots.json"
+        type: string
+        required: true
+      only:
+        description: "Optional: redraw just these shot numbers, e.g. 3,7"
+        type: string
+        default: ""
+      variant:
+        description: "Optional: a number for a different take of the same prompts"
+        type: string
+        default: "0"
+
+concurrency: draw-shots
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q modal pillow
+      - name: Draw on Modal
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: python cloud/draw_shots.py "${{ github.event.inputs.seed }}" "${{ github.event.inputs.only }}" "${{ github.event.inputs.variant }}"
+      - name: Commit the pictures
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          git add "seed/${{ github.event.inputs.seed }}/shots"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Shots for ${{ github.event.inputs.seed }}"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

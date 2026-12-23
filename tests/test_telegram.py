@@ -190,3 +190,29 @@ def test_upload_failure_message_carries_renewal_steps(fake, checker, monkeypatch
     approve_cloud.main()
     sent = [p["text"] for m, p in fake.calls if m == "sendMessage"][-1]
     assert "Renew YouTube login.bat" in sent and "tap ✅ Upload again" in sent
+
+
+def test_decisions_records_only_owner_taps(monkeypatch, tmp_path):
+    from cloud import decisions
+
+    f = FakeTelegram([press("a", "approve:20261224-tea", update_id=1),
+                      press("b", "approve:20261224-evil", chat=999, update_id=2),
+                      press("c", "deny:../x", update_id=3)])
+    monkeypatch.setattr(telegram.requests, "post", f.post)
+    monkeypatch.setattr(decisions, "load_config", lambda: {"telegram": {"bot_token": "t", "chat_id": OWNER}})
+    monkeypatch.setattr(decisions, "DECISIONS", tmp_path)
+    decisions.main()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["20261224-tea.json"]
+    assert json.loads((tmp_path / "20261224-tea.json").read_text())["action"] == "approve"
+    assert any(m == "getUpdates" and p.get("offset") == 4 for m, p in f.calls)  # taps confirmed
+
+
+def test_draw_shots_picks_missing_realistic_shots(tmp_path):
+    from cloud import draw_shots
+
+    (tmp_path / "shots").mkdir()
+    (tmp_path / "shots" / "0.jpg").write_bytes(b"x")
+    shots = [{"n": 0, "engine": "photo", "prompt": "a"}, {"n": 1, "engine": "cgi", "prompt": "b"},
+             {"n": 2, "engine": "nano", "prompt": "c"}]
+    assert [s["n"] for s in draw_shots.todo(shots, tmp_path, set())] == [1]
+    assert [s["n"] for s in draw_shots.todo(shots, tmp_path, {0, 2})] == [0]

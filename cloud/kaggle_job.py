@@ -174,13 +174,10 @@ def notify(cfg: dict, status: dict):
         if done:
             run = done[-1]
             state = {n: json.loads((run / f"{n}.json").read_text()) for n in ("trend", "script")}
-            seeded = bool(os.environ.get("SHORTS_SEED"))  # Claude's daily task: approve by replying there
-            caption = telegram.caption_for(state)
-            if seeded:
-                caption = ("👀 Preview. Claude is checking it now; to publish, reply \"post\" (or \"skip\") "
-                           "in today's Claude run.\n\n" + caption)
-            telegram.send_for_approval(tg["bot_token"], tg["chat_id"], run / "final.mp4", run.name, caption,
-                                       buttons=not seeded)
+            if os.environ.get("SHORTS_SEED"):  # Claude's daily task checks it first, then sends it (cloud/notify.py)
+                return
+            telegram.send_for_approval(tg["bot_token"], tg["chat_id"], run / "final.mp4", run.name,
+                                       telegram.caption_for(state))
         else:
             telegram.send_message(tg["bot_token"], tg["chat_id"], failure_text(cfg, status))
     except Exception as e:

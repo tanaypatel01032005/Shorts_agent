@@ -1,55 +1,38 @@
-# Every hour: restarts a failed Kaggle run (up to 3 attempts), then checks Telegram for your
-# ✅ Upload / ❌ Skip tap and uploads to YouTube from the cloud.
-# Extra repository secrets needed (besides KAGGLE_USERNAME, KAGGLE_KEY, SHORTS_CONFIG):
-#   YT_CLIENT_SECRET   the full text of client_secret.json
-#   YT_TOKEN           the token text printed by  python cloud/setup_helper.py
+# Every 10 minutes: records your Telegram ✅ Post / ❌ Skip taps in data/decisions/ (and answers them).
+# Claude's hourly publish task then posts approved videos to YouTube and Instagram through vidIQ.
 name: approve-short
 
 on:
   schedule:
-    - cron: "23 * * * *"      # every hour (at :53 IST)
-  workflow_dispatch: {}        # or run it by hand right after tapping
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
 
 concurrency: approve-short     # never two at once, so a tap is handled exactly once
+
+permissions:
+  contents: write
 
 jobs:
   approve:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -q -r requirements.txt
-      - name: Kaggle login file
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          mkdir -p ~/.kaggle
-          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
-          chmod 600 ~/.kaggle/kaggle.json
-      - name: Write secrets to files
+      - run: pip install -q requests
+      - name: Write config.toml from secret
         env:
           SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+        run: printf '%s' "$SHORTS_CONFIG" > config.toml
+      - name: Record taps
+        run: python cloud/decisions.py
+      - name: Commit decisions
         run: |
-          printf '%s' "$SHORTS_CONFIG" > config.toml
-          printf '%s' "$YT_CLIENT_SECRET" > client_secret.json
-          printf '%s' "$YT_TOKEN" > token.json
-      - name: Restore watchdog memory
-        uses: actions/cache@v4
-        with:
-          path: .watchdog
-          key: watchdog-${{ github.run_id }}
-          restore-keys: watchdog-
-      - name: Restart a failed Kaggle run
-        continue-on-error: true
-        run: python cloud/watchdog.py
-      - name: Handle Telegram taps
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: python cloud/approve_cloud.py
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+          git add -f data/decisions 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Telegram decisions"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

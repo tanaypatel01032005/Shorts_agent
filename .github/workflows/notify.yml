@@ -1,0 +1,54 @@
+# Sends Tanay a Telegram message: the checked video with ✅ Post / ❌ Skip buttons, or a plain text.
+# Started by Claude's daily and publish tasks (the bot token is only in the SHORTS_CONFIG secret).
+name: notify
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "video or text"
+        type: string
+        default: text
+      seed:
+        description: "video: the seed folder (the buttons carry it)"
+        type: string
+        default: ""
+      run_id:
+        description: "video: the daily-short run whose artifact holds final.mp4"
+        type: string
+        default: ""
+      message:
+        description: "The caption (video) or the message (text)"
+        type: string
+        required: true
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Write config.toml from secret
+        env:
+          SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
+        run: printf '%s' "$SHORTS_CONFIG" > config.toml
+      - name: Get the video
+        if: github.event.inputs.kind == 'video'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ github.event.inputs.run_id }}" -n run-log -D art
+      - name: Send
+        env:
+          KIND: ${{ github.event.inputs.kind }}
+          SEED: ${{ github.event.inputs.seed }}
+          MESSAGE: ${{ github.event.inputs.message }}
+        run: |
+          if [ "$KIND" = video ]; then
+            python cloud/notify.py video "$SEED" "$(ls art/runs/*/final.mp4 | tail -1)" "$MESSAGE"
+          else
+            python cloud/notify.py text "$MESSAGE"
+          fi
