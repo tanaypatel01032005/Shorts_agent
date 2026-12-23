@@ -120,7 +120,8 @@ def elevenlabs_voice(texts: list[str], s: dict) -> list:
             headers={"xi-api-key": s["elevenlabs_api_key"]}, timeout=120,
             params={"output_format": s.get("elevenlabs_format", "mp3_44100_128")},  # 192k needs the Creator plan
             json={"text": text, "model_id": s.get("elevenlabs_model", "eleven_multilingual_v2"),
-                  "voice_settings": {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35}})
+                  "voice_settings": {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35,
+                                     "speed": s.get("elevenlabs_speed", 1.0)}})  # 0.7-1.2; 1.0 = the voice's own pace
         r.raise_for_status()
         data = r.json()
         a = data.get("alignment") or {}
