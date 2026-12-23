@@ -1,0 +1,57 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "Extreme macro photograph of golden popcorn kernels sitting in a hot stainless steel pot, glistening with a little oil, warm kitchen light from the side"
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "High-speed photograph of a single popcorn kernel bursting open in mid-air into a white fluffy flake, tiny wisps of steam, dark warm kitchen background"
+ },
+ {
+  "n": 2,
+  "engine": "cgi",
+  "prompt": "Cutaway of a single popcorn kernel cut in half: a thick glossy amber outer shell, a dense white starch interior, and a few tiny clear water droplets trapped inside"
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "Close-up photograph of popcorn kernels sizzling in hot oil in a black frying pan, small bubbles around them and faint wisps of steam rising"
+ },
+ {
+  "n": 4,
+  "engine": "cgi",
+  "prompt": "Cutaway of a popcorn kernel glowing orange with heat, swirling white steam filling the inside of the sealed amber shell"
+ },
+ {
+  "n": 5,
+  "engine": "cgi",
+  "prompt": "Cross-section of a popcorn kernel under strain, faint glowing lines pushing outward from the centre against the bulging amber shell, the shell stretched tight"
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "High-speed macro photograph of a popcorn kernel's amber shell splitting open along a jagged crack, white starch starting to push through, black background"
+ },
+ {
+  "n": 7,
+  "engine": "photo",
+  "prompt": "High-speed photograph of white popcorn foam erupting out of a split golden kernel, the fluffy flake expanding in mid-air, burst of steam, dark background"
+ },
+ {
+  "n": 8,
+  "engine": "photo",
+  "prompt": "A big glass bowl overflowing with fresh fluffy white popcorn on a wooden table, soft window light"
+ },
+ {
+  "n": 9,
+  "engine": "photo",
+  "prompt": "Popcorn kernels jumping and flipping in the air above a hot pan as they pop, frozen in motion by a fast shutter, home kitchen"
+ },
+ {
+  "n": 10,
+  "engine": "photo",
+  "prompt": "Close-up of a few hard unpopped popcorn kernels left at the bottom of an empty white bowl among a few crumbs, soft light"
+ }
+]
