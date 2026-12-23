@@ -1,0 +1,85 @@
+{
+  "hook_candidates": [
+    {
+      "hook": "A perfectly smooth golf ball would fly only half as far.",
+      "mechanism": "surprising stakes"
+    }
+  ],
+  "chosen_hook": "A perfectly smooth golf ball would fly only half as far.",
+  "primary_keyword": "why golf balls have dimples",
+  "title": "Why Golf Balls Have Dimples (Smooth Ones Fly Half as Far)",
+  "hook_text": "Smooth Balls Fly Half As Far",
+  "segments": [
+    {
+      "text": "A perfectly smooth golf ball would fly only half as far.",
+      "on_screen": "",
+      "image": null,
+      "scene": "a shiny, perfectly smooth white golf ball resting on a tee on green grass, slow camera orbit around it",
+      "scenes": [
+        "a shiny, perfectly smooth white golf ball resting on a tee on green grass, slow camera orbit around it",
+        "a smooth white golf ball flies a short low arc and drops onto the grass far before a small red flag"
+      ],
+      "search_terms": []
+    },
+    {
+      "text": "In the 1800s, golfers noticed their old, beaten-up balls flew farther than new ones.",
+      "on_screen": "1800s: old balls flew farther",
+      "image": null,
+      "scene": "an old scuffed and dented golf ball slowly rolling across a wooden table, warm light",
+      "scenes": [
+        "an old scuffed and dented golf ball slowly rolling across a wooden table, warm light",
+        "a golfer in a flat cap and tweed jacket swings on a misty seaside golf course, the ball sails far away"
+      ],
+      "search_terms": []
+    },
+    {
+      "text": "So they started hammering dents into new balls on purpose.",
+      "on_screen": "Dents on purpose",
+      "image": null,
+      "scene": "a small hammer tapping little dents into a smooth white ball on a wooden workbench, close-up",
+      "scenes": [
+        "a small hammer tapping little dents into a smooth white ball on a wooden workbench, close-up",
+        "macro close-up of a white golf ball covered in neat round dimples, slowly rotating"
+      ],
+      "search_terms": []
+    },
+    {
+      "text": "Those dimples stir the air into a thin, swirling layer that hugs the ball.",
+      "on_screen": "Air hugs the ball",
+      "image": null,
+      "scene": "a golf ball flying from left to right with soft white streams of air wrapping tightly around it",
+      "scenes": [
+        "a golf ball flying from left to right with soft white streams of air wrapping tightly around it",
+        "extreme close-up of tiny white air swirls spinning inside the dimples of a flying golf ball"
+      ],
+      "search_terms": []
+    },
+    {
+      "text": "That shrinks the drag pulling it back, so it flies nearly twice as far.",
+      "on_screen": "Nearly 2x farther",
+      "image": null,
+      "scene": "a dimpled golf ball soaring high in a long arc over a sunny green fairway",
+      "scenes": [
+        "a dimpled golf ball soaring high in a long arc over a sunny green fairway",
+        "a golf ball landing softly right beside a red flag on a bright green putting green"
+      ],
+      "search_terms": []
+    }
+  ],
+  "description": "Why do golf balls have dimples? A smooth golf ball would fly only about half as far. In the 1800s golfers noticed beaten-up balls flew farther, so they dented new ones on purpose. The dimples make a thin turbulent layer of air that hugs the ball, shrinking the wake and the drag behind it.\n\nSources:\nhttps://www.scientificamerican.com/article/how-do-dimples-in-golf-ba/\nhttps://www.psu.edu/news/research/story/probing-question-how-do-dimples-make-golf-balls-travel-farther",
+  "tags": [
+    "why golf balls have dimples",
+    "golf ball dimples",
+    "physics",
+    "science explained",
+    "golf",
+    "aerodynamics",
+    "fun facts"
+  ],
+  "script": "A perfectly smooth golf ball would fly only half as far. In the 1800s, golfers noticed their old, beaten-up balls flew farther than new ones. So they started hammering dents into new balls on purpose. Those dimples stir the air into a thin, swirling layer that hugs the ball. That shrinks the drag pulling it back, so it flies nearly twice as far.",
+  "image_credits": [],
+  "editor_review": {
+    "score": 9,
+    "note": "Written and fact-checked by Claude (Scientific American, Penn State, USPTO patents)."
+  }
+}

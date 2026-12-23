@@ -13,6 +13,7 @@ come from Google Veo instead. A backup still pass exists for local GPUs (animate
 """
 import io
 import math
+import subprocess
 import time
 from pathlib import Path
 
@@ -266,6 +267,20 @@ def render_jobs(a: dict, jobs: list[dict], budget_seconds: float) -> dict:
     return {"clips": clips, "stills": stills, "minutes": round((time.time() - started) / 60, 1)}
 
 
+def join_shots(parts: list[Path], dst: Path) -> Path:
+    """Hard cuts between a line's shots (all from the same model, so they share size and frame rate)."""
+    if len(parts) == 1:
+        parts[0].replace(dst)
+        return dst
+    lst = dst.with_suffix(".txt")
+    lst.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-an", str(dst)],
+                   check=True)
+    lst.unlink()
+    return dst
+
+
 def make_jobs(cfg: dict, state: dict, skip: set) -> list[dict]:
     a = cfg.get("animate", {})
     segments = state["script"]["segments"]
@@ -278,8 +293,14 @@ def make_jobs(cfg: dict, state: dict, skip: set) -> list[dict]:
         if str(i) in skip:
             continue
         seconds = timed[i]["seconds"] if i < len(timed) else segment_seconds(seg["text"], sound.get("voice_rate", 1.0))
+        shots = [x for x in seg.get("scenes") or [] if x]
+        if len(shots) > 1 and seg.get("image") is None:  # quick cuts: several short shots for this line
+            for k, shot in enumerate(shots):
+                jobs.append({"key": f"{i}.{k}", "seed": 1000 + 10 * i + k, "image": None,
+                             "frames": frames_for(seconds / len(shots), a), "prompt": f"{style}, {shot}"})
+            continue
         job = {"key": str(i), "seed": 1000 + i, "frames": frames_for(seconds, a), "image": None,
-               "prompt": f"{style}, {seg.get('scene') or seg['text']}"}
+               "prompt": f"{style}, {seg.get('scene') or (shots[0] if shots else seg['text'])}"}
         idx = seg.get("image")
         if a.get("animate_photos", True) and isinstance(idx, int) and idx < len(images):
             try:
@@ -349,10 +370,17 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     else:
         result = render_jobs(a, jobs, budget)
     clips, stills = dict(veo), {}
+    shots = {}
     for key, data in result["clips"].items():
-        path = out_dir / f"seg{int(key):02d}.mp4"
+        seg, _, k = key.partition(".")
+        path = out_dir / (f"seg{int(seg):02d}_{k}.mp4" if k else f"seg{int(seg):02d}.mp4")
         path.write_bytes(data)
-        clips[key] = str(path)
+        if k:
+            shots.setdefault(seg, []).append((int(k), path))
+        else:
+            clips[key] = str(path)
+    for seg, parts in shots.items():  # a line's shots, back to back, as its one clip
+        clips[seg] = str(join_shots([p for _, p in sorted(parts)], out_dir / f"seg{int(seg):02d}.mp4"))
     for key, data in result["stills"].items():
         path = out_dir / f"still{int(key):02d}.png"
         path.write_bytes(data)

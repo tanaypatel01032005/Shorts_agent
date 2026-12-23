@@ -239,6 +239,23 @@ def pick_music(cfg: dict) -> str:
     return str(random.choice(songs)) if songs else ""
 
 
+SFX_DIR = Path(__file__).resolve().parent.parent / "assets" / "sfx"
+
+
+def cut_times(state: dict, materials: list[dict]) -> list[float]:
+    """Seconds at which the picture cuts: between lines, and between the shots inside a line."""
+    cuts, start = [], 0.0
+    segments = state["script"]["segments"]
+    for m in materials:
+        if start > 0:
+            cuts.append(start)
+        shots = len([x for x in segments[m["segment"]].get("scenes") or [] if x])
+        if shots > 1 and m.get("kind") == "3d":
+            cuts += [start + m["seconds"] * k / shots for k in range(1, shots)]
+        start += m["seconds"]
+    return [round(t, 3) for t in cuts]
+
+
 def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
     r, s = cfg["render"], cfg.get("sound", {})
     work = out_path.parent / "render"
@@ -269,22 +286,40 @@ def render_ffmpeg(cfg: dict, state: dict, out_path: Path) -> Path:
     music = pick_music(cfg)
     inputs = ["-i", "video.mp4", "-i", "voice.wav"]
     loud = "loudnorm=I=-14:TP=-1.5:LRA=11"
+    beds = []  # extra sound under the voice: ducked music, then sound effects on the cuts
     if music:
         inputs += ["-stream_loop", "-1", "-i", music]
         filters += ["[1:a]aresample=48000,asplit=2[voice][key]",
                     f"[2:a]aresample=48000,volume={s.get('bgm_volume', 0.08):.3f},"
                     f"afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[m]",
-                    "[m][key]sidechaincompress=threshold=0.015:ratio=10:attack=15:release=350[duck]",
-                    f"[voice][duck]amix=inputs=2:duration=first:normalize=0,{loud}[a]"]
+                    "[m][key]sidechaincompress=threshold=0.015:ratio=10:attack=15:release=350[duck]"]
+        beds.append("[duck]")
     else:
-        filters.append(f"[1:a]aresample=48000,{loud}[a]")
+        filters.append("[1:a]aresample=48000[voice]")
+    cuts = cut_times(state, materials)
+    if r.get("sfx", True) and SFX_DIR.joinpath("whoosh.mp3").exists() and cuts:
+        n = inputs.count("-i")  # index of the whoosh input
+        inputs += ["-i", str(SFX_DIR / "whoosh.mp3"), "-i", str(SFX_DIR / "pop.mp3")]
+        vol = s.get("sfx_volume", 0.35)
+        filters.append(f"[{n}:a]aresample=48000,volume={vol:.2f},asplit={len(cuts)}" + "".join(f"[w{k}]" for k in range(len(cuts))))
+        # the whoosh peaks ~0.3 s in, so it starts just before each cut
+        filters += [f"[w{k}]adelay={max(0, round((t - 0.3) * 1000))}:all=1[d{k}]" for k, t in enumerate(cuts)]
+        filters.append(f"[{n + 1}:a]aresample=48000,volume={vol * 0.8:.2f}[pop]")
+        filters.append("[pop]" + "".join(f"[d{k}]" for k in range(len(cuts))) +
+                       f"amix=inputs={len(cuts) + 1}:duration=longest:normalize=0[fx]")
+        beds.append("[fx]")
+    if beds:
+        filters.append(f"[voice]{''.join(beds)}amix=inputs={len(beds) + 1}:duration=first:normalize=0,{loud}[a]")
+    else:
+        filters.append(f"[voice]{loud}[a]")
     vmap = "[v]" if r.get("captions", True) else "0:v"
     run(*inputs, "-filter_complex", ";".join(filters), "-map", vmap, "-map", "[a]", "-t", f"{total:.3f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", "final.mp4")
     shutil.move(str(work / "final.mp4"), out_path)
     shutil.rmtree(work, ignore_errors=True)
-    log("compile", f"Rendered {total:.1f}s with {'music' if music else 'no music'} and word-by-word captions.")
+    log("compile", f"Rendered {total:.1f}s with {'music' if music else 'no music'}, {len(cuts)} cut sounds "
+                       "and word-by-word captions.")
     return out_path
 
 

@@ -80,14 +80,14 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     s = cfg.get("script", {})
     target = s.get("target_words", 120)
     lo, hi = int(target * 0.8), int(target * 1.2)
-    lines = max(7, round(target / 13))
+    lines = max(4, round(target / 13))
     research = state["research"]
     question = state["trend"]["topic"]
     playbook = state.get("market", {}).get("playbook") or {}
     if playbook.get("ideal_seconds") and not s.get("fixed_length"):  # match what's winning this week
         target = int(min(max(round(playbook["ideal_seconds"] * 2.5), 80), 130))
         lo, hi = int(target * 0.8), int(target * 1.2)
-        lines = max(7, round(target / 13))
+        lines = max(4, round(target / 13))
     steps = "\n".join(f"{i + 1}. {st['step']}" for i, st in enumerate(research.get("explanation_steps", [])))
     facts = "\n".join(f"- {f['fact']}" for f in research["facts"])
     images = research.get("images", [])
@@ -126,6 +126,9 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         "simple, concrete 3D animated shot of a physical subject (a planet, a ship, a telescope, a scientist "
         "at a desk) with clear motion and a camera move. Never abstract things like equations, forces or data. "
         "No text, no logos. Consecutive scenes should feel like one film: same style and lighting;\n"
+        "- scenes: when no image is used, TWO such shot sentences that together show this line (a new shot "
+        "every ~2 seconds keeps viewers watching), e.g. [\"a hand snaps a dry spaghetti strand\", \"close-up: "
+        "three pieces land on a tray\"];\n"
         "- search_terms: 1-2 short, literal stock-footage searches for what the viewer should SEE during this line, "
         "naming the concrete subject (e.g. \"phone camera recording\", \"hand holding smartphone\"), never abstract "
         "words (\"stability\", \"technology\");\n"
@@ -136,7 +139,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         "tags (5-10, first = primary_keyword).\n"
         'Return JSON: {"hook_candidates": [{"hook": "...", "mechanism": "..."}], "chosen_hook": "...", '
         '"primary_keyword": "...", "title": "...", "hook_text": "...", '
-        '"segments": [{"text": "...", "on_screen": "...", "image": null, "scene": "...", "search_terms": ["..."]}], '
+        '"segments": [{"text": "...", "on_screen": "...", "image": null, "scene": "...", "scenes": ["...", "..."], "search_terms": ["..."]}], '
         '"description": "...", "tags": ["..."]}'
     )
     out = write(cfg, user, lines, lo, hi, target)

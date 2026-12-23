@@ -695,3 +695,16 @@ def test_garbled_voice_line_is_recorded_again(cfg, monkeypatch, tmp_path):
     cfg["sound"]["engine"] = "chatterbox"
     out = sound.run(cfg, {"script": {"segments": [{"text": "first line"}, {"text": "second line"}]}}, tmp_path)
     assert calls == [(["first line", "second line"], 0), (["second line"], 1)] and out["engine"] == "chatterbox"
+
+
+def test_line_with_two_scenes_becomes_two_quick_shots_and_two_cut_sounds(cfg):
+    from agents import animate, compile as comp
+    cfg["animate"] = {"style": "clean 3D", "fps": 24}
+    state = {"script": {"segments": [{"text": "hook line", "scenes": ["a toaster", "toast popping up"]},
+                                     {"text": "second line", "scene": "a kitchen"}]},
+             "sound": {"segments": [{"seconds": 4.0}, {"seconds": 3.0}], "voice_rate": 1.0}}
+    jobs = animate.make_jobs(cfg, state, skip=set())
+    assert [j["key"] for j in jobs] == ["0.0", "0.1", "1"]
+    assert jobs[0]["frames"] < animate.frames_for(4.0, cfg["animate"])  # each shot covers half the line
+    materials = [{"segment": 0, "seconds": 4.0, "kind": "3d"}, {"segment": 1, "seconds": 3.0, "kind": "3d"}]
+    assert comp.cut_times(state, materials) == [2.0, 4.0]

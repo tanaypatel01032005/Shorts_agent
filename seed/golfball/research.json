@@ -1,0 +1,20 @@
+{
+  "answer": "Dimples create a turbulent boundary layer that stays attached longer, shrinking the low-pressure wake and pressure drag; a smooth ball would travel about half as far.",
+  "explanation_steps": [
+    "In the 1800s, golfers noticed their old, beaten-up balls flew farther than new ones.",
+    "So they started hammering dents into new balls on purpose.",
+    "Those dimples stir the air into a thin, swirling layer that hugs the ball.",
+    "That shrinks the drag pulling it back, so it flies nearly twice as far."
+  ],
+  "facts": [
+    "Smooth ball travels about half as far (Scientific American).",
+    "Late 1800s golfers roughened gutta-percha balls on purpose."
+  ],
+  "best_hook_fact": "A perfectly smooth golf ball would fly only half as far.",
+  "angle": "Damage made the ball better.",
+  "sources": [
+    "https://www.scientificamerican.com/article/how-do-dimples-in-golf-ba/",
+    "https://www.psu.edu/news/research/story/probing-question-how-do-dimples-make-golf-balls-travel-farther"
+  ],
+  "images": []
+}

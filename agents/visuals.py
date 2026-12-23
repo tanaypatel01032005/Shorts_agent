@@ -318,7 +318,7 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     font = cfg.get("render", {}).get("hook_font_file") or os.environ.get("SHORTS_HOOK_FONT", "")
     font = font if font and Path(font).exists() else ""
     ai_stills = state.get("animate", {}).get("stills", {})
-    has_stock = bool(v.get("pixabay_api_key") or v.get("pexels_api_key"))
+    has_stock = v.get("stock", True) and bool(v.get("pixabay_api_key") or v.get("pexels_api_key"))
     ai_clips = state.get("animate", {}).get("clips", {})
     rate = state["sound"]["voice_rate"]
     out_dir = Path(run_dir) / "clips"
