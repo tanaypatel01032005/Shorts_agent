@@ -4,7 +4,7 @@
 #   KAGGLE_USERNAME, KAGGLE_KEY       kaggle.json: stores each video and the month's records for approval
 #   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET  from modal.com > Settings > API Tokens (cloud GPUs for clips + voice)
 #   GEMINI_API_KEY                    from aistudio.google.com/apikey (free text model)
-#   ELEVENLABS_API_KEY (optional)     when set, the voice is ElevenLabs (Matilda); otherwise free Chatterbox
+#   ELEVENLABS_API_KEY (optional)     when set, the voice is ElevenLabs (Max); otherwise free Chatterbox
 #   PIXABAY_API_KEY / PEXELS_API_KEY (optional, free)  real stock footage for lines it shows best
 # SHORTS_OVERRIDES below applies the automatic setup on top of config.toml, so config.toml can stay as it is.
 name: daily-short
@@ -60,7 +60,7 @@ jobs:
              "modal": {"enabled": true, "gpu": "L4,A10,T4", "monthly_usd_limit": 34, "timeout_minutes": 60},
              "sound": {"engine": "${{ secrets.ELEVENLABS_API_KEY != '' && 'elevenlabs' || 'chatterbox' }}",
                        "elevenlabs_api_key": "${{ secrets.ELEVENLABS_API_KEY }}",
-                       "elevenlabs_voice_id": "XrExE9yKIg1WjnnlVkGX", "words_per_minute": 170, "bgm_volume": 0.07, "sfx_volume": 0.35},
+                       "elevenlabs_voice_id": "Gfpl8Yo74Is0W6cPUWWT", "words_per_minute": 170, "bgm_volume": 0.07, "sfx_volume": 0.35},
              "visuals": {"stock": false, "prefer_stock": false, "check_match": false},
              "render": {"engine": "ffmpeg", "font_size": 84, "sfx": true},
              "script": {"min_score": 8, "target_words": 65, "fixed_length": true},
