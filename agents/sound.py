@@ -118,7 +118,7 @@ def elevenlabs_voice(texts: list[str], s: dict) -> list:
         r = requests.post(
             f"{ELEVEN}/text-to-speech/{voice}/with-timestamps",
             headers={"xi-api-key": s["elevenlabs_api_key"]}, timeout=120,
-            params={"output_format": "mp3_44100_192"},
+            params={"output_format": s.get("elevenlabs_format", "mp3_44100_128")},  # 192k needs the Creator plan
             json={"text": text, "model_id": s.get("elevenlabs_model", "eleven_multilingual_v2"),
                   "voice_settings": {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35}})
         r.raise_for_status()
