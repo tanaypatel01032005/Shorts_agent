@@ -24,7 +24,7 @@ beyond well-established facts; no real people, brands, logos or copyrighted char
 Goal: a ~30-second Reel so rich and well paced that people watch to the end and follow for more.
 Copy `seed/golfball/market.json`. Write `trend.json`, `research.json` and `script.json` in exactly the
 shape of `seed/golfball/` (same keys). The script:
-- 7-9 lines, 72-80 words in total (about 30 s of speech with the pauses). Written for the ear: short, vivid
+- 7-9 lines, 68-75 words in total (about 30 s of speech with the pauses, at Max's pace). Written for the ear: short, vivid
   sentences, one idea each. Every line must teach something new: zero filler ("let's find out", "have you
   ever wondered", "in this video", "it turns out" with nothing after it).
 - Line 1, the hook (max 12 words): a specific, surprising claim that opens a question the viewer needs
