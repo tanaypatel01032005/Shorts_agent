@@ -25,7 +25,7 @@
  },
  {
   "n": 4,
-  "engine": "cgi",
+  "engine": "nano",
   "prompt": "Two glowing light waves on a black background, one above the other: on top a blue wave with many tight, closely packed peaks; below a red wave with only three long, wide, gentle peaks. Clearly different spacing between peaks",
   "motion": "Both waves travel smoothly from left to right, the blue one rippling fast, the red one slow."
  },
