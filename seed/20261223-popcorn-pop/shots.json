@@ -2,56 +2,67 @@
  {
   "n": 0,
   "engine": "photo",
-  "prompt": "Extreme macro photograph of a pile of hard, shiny, unpopped golden-yellow corn kernels (small teardrop-shaped seeds) at the bottom of a stainless steel pot. Only raw kernels, nothing popped, no white fluffy pieces"
+  "prompt": "Extreme macro photograph of a pile of hard, shiny, unpopped golden-yellow corn kernels (small teardrop-shaped seeds) at the bottom of a stainless steel pot. Only raw kernels, nothing popped, no white fluffy pieces",
+  "motion": "The kernels shimmer in the heat and a few start to rock and twitch as the camera slowly pushes in."
  },
  {
   "n": 1,
   "engine": "photo",
-  "prompt": "High-speed photograph of a single popcorn kernel bursting open in mid-air into a white fluffy flake, tiny wisps of steam, dark warm kitchen background"
+  "prompt": "High-speed photograph of a single popcorn kernel bursting open in mid-air into a white fluffy flake, tiny wisps of steam, dark warm kitchen background",
+  "motion": "The kernel bursts open in slow motion, the white flake unfolding outward while thin steam swirls away."
  },
  {
   "n": 2,
   "engine": "cgi",
-  "prompt": "Cutaway of a single popcorn kernel cut in half: a thick glossy amber outer shell, a dense white starch interior, and a few tiny clear water droplets trapped inside"
+  "prompt": "Cutaway of a single popcorn kernel cut in half: a thick glossy amber outer shell, a dense white starch interior, and a few tiny clear water droplets trapped inside",
+  "motion": "The camera slowly orbits the cut kernel; tiny water droplets inside glisten and tremble."
  },
  {
   "n": 3,
   "engine": "photo",
-  "prompt": "Close-up photograph of hard, shiny, unpopped golden corn kernels sizzling in a thin layer of hot oil in a black frying pan, tiny oil bubbles around each kernel. Only raw kernels, nothing popped, no white fluffy pieces"
+  "prompt": "Close-up photograph of hard, shiny, unpopped golden corn kernels sizzling in a thin layer of hot oil in a black frying pan, tiny oil bubbles around each kernel. Only raw kernels, nothing popped, no white fluffy pieces",
+  "motion": "Oil bubbles fizz around the kernels and thin wisps of steam rise and drift upward."
  },
  {
   "n": 4,
   "engine": "cgi",
-  "prompt": "Cutaway of one whole sealed teardrop-shaped corn kernel with a thick glossy amber shell, the inside glowing orange with heat and filled with swirling white steam, the shell completely closed with no opening and nothing escaping"
+  "prompt": "Cutaway of one whole sealed teardrop-shaped corn kernel with a thick glossy amber shell, the inside glowing orange with heat and filled with swirling white steam, the shell completely closed with no opening and nothing escaping",
+  "motion": "Steam swirls faster and faster inside the glowing kernel while its shell glows brighter."
  },
  {
   "n": 5,
   "engine": "cgi",
-  "prompt": "Cutaway of one sealed teardrop-shaped corn kernel with a glossy amber shell bulging outward under strain, the white starch inside compressed, faint glowing lines pushing outward from the centre against the shell wall, no opening"
+  "prompt": "Cutaway of one sealed teardrop-shaped corn kernel with a glossy amber shell bulging outward under strain, the white starch inside compressed, faint glowing lines pushing outward from the centre against the shell wall, no opening",
+  "motion": "The shell slowly bulges outward and the glowing pressure lines pulse and spread."
  },
  {
   "n": 6,
   "engine": "photo",
-  "prompt": "High-speed macro photograph of a popcorn kernel's amber shell splitting open along a jagged crack, white starch starting to push through, black background"
+  "prompt": "High-speed macro photograph of a popcorn kernel's amber shell splitting open along a jagged crack, white starch starting to push through, black background",
+  "motion": "The crack slowly widens and white starch foam pushes out through the split shell."
  },
  {
   "n": 7,
   "engine": "photo",
-  "prompt": "High-speed photograph of white popcorn foam erupting out of a split golden kernel, the fluffy flake expanding in mid-air, burst of steam, dark background"
+  "prompt": "High-speed photograph of white popcorn foam erupting out of a split golden kernel, the fluffy flake expanding in mid-air, burst of steam, dark background",
+  "motion": "The white foam erupts and expands outward in slow motion, steam bursting around it."
  },
  {
   "n": 8,
   "engine": "photo",
-  "prompt": "A big glass bowl overflowing with fresh fluffy white popcorn on a wooden table, soft window light"
+  "prompt": "A big glass bowl overflowing with fresh fluffy white popcorn on a wooden table, soft window light",
+  "motion": "The camera slowly pushes in over the bowl as a few fresh pieces tumble onto the pile."
  },
  {
   "n": 9,
   "engine": "photo",
-  "prompt": "Popcorn kernels jumping and flipping in the air above a hot pan as they pop, frozen in motion by a fast shutter, home kitchen"
+  "prompt": "Popcorn kernels jumping and flipping in the air above a hot pan as they pop, frozen in motion by a fast shutter, home kitchen",
+  "motion": "Kernels pop and leap into the air above the pan in slow motion, flipping as they rise."
  },
  {
   "n": 10,
   "engine": "photo",
-  "prompt": "Close-up photograph of a few hard, shiny, unpopped golden corn kernels lying alone at the bottom of an empty white ceramic bowl, soft window light. Only raw kernels, nothing popped, no white fluffy pieces"
+  "prompt": "Close-up photograph of a few hard, shiny, unpopped golden corn kernels lying alone at the bottom of an empty white ceramic bowl, soft window light. Only raw kernels, nothing popped, no white fluffy pieces",
+  "motion": "The camera slowly pushes in on the hard kernels; dust motes drift in the window light."
  }
 ]

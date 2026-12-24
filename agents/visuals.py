@@ -148,6 +148,21 @@ def stock_url(term: str, v: dict) -> str | None:
     return url
 
 
+def fit_clip(src: Path, seconds: float, dst: Path, max_slow: float = 1.35) -> Path:
+    """A moving clip made to fill exactly `seconds` at 1080x1920, 30 fps: cropped to fill the frame, slowed a
+    little (up to max_slow) if it is short, and holding its last frame only if it is shorter still."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)],
+                         capture_output=True, text=True).stdout.strip()
+    length = float(out or 0) or seconds
+    slow = min(max_slow, max(1.0, seconds / length))
+    hold = max(0.0, seconds - length * slow)
+    vf = (f"setpts={slow:.4f}*PTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+          f"fps=30,tpad=stop_mode=clone:stop_duration={hold + 0.1:.3f},format=yuv420p,setsar=1")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-vf", vf, "-t", f"{seconds:.3f}", "-an",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(dst)], check=True)
+    return dst
+
+
 def ken_burns(image, seconds: float, dst: Path, zoom_in: bool = True, move: str = "") -> Path:
     """Turn a still into a moving 1080x1920 clip with a slow, smooth camera move, eased in and out:
     move = in / out (zoom) or up / down / left / right (pan across a slightly enlarged picture)."""

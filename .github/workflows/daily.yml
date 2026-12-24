@@ -21,6 +21,10 @@ on:
         description: "Optional folder under seed/ with ready trend/research/script JSON (skips those agents)"
         type: string
         default: ""
+      clips_run:
+        description: "Optional: the motion-shots run whose moving clips replace the seed's still pictures"
+        type: string
+        default: ""
 
 concurrency: daily-short     # never two at once
 
@@ -46,6 +50,11 @@ jobs:
         env:
           SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
         run: printf '%s' "$SHORTS_CONFIG" > config.toml
+      - name: Get the moving clips
+        if: github.event.inputs.clips_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ github.event.inputs.clips_run }}" -n clips -D "seed/${{ github.event.inputs.seed }}" && rm -f "seed/${{ github.event.inputs.seed }}/sheet.jpg"
       - name: Make the Short (GPU work runs on Modal)
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}

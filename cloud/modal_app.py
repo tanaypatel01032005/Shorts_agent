@@ -1,9 +1,11 @@
 """GPU work on Modal (modal.com), used by the daily GitHub Actions run (no GPU there).
 
-Three functions:
+Four functions:
   make_clips   the Wan 2.2 video model: animates real photos and makes 3D scenes (agents/animate.py);
   make_voice   the Chatterbox expressive voice (Resemble AI, MIT licence), one take per script line;
-  make_images  Z-Image-Turbo (Tongyi-MAI, Apache 2.0): photorealistic stills for the shots (cloud/draw_shots.py).
+  make_images  Z-Image-Turbo (Tongyi-MAI, Apache 2.0): photorealistic stills for the shots (cloud/draw_shots.py);
+  make_motion  LTX-Video 0.9.8 13B distilled (Lightricks open weights): turns each checked still into a
+               real moving clip (cloud/motion_shots.py).
 Models are cached in a Modal Volume, so they are downloaded once, not every day.
 Nothing here runs on its own schedule: agents/gpu.py starts it, and the spending guard there plus
 the spend limit in Modal's dashboard cap the cost.
@@ -105,4 +107,51 @@ def make_images(prompts: list, seeds: list, width: int = 1088, height: int = 192
         buf = io.BytesIO()
         img.convert("RGB").save(buf, "JPEG", quality=92)
         out.append(buf.getvalue())
+    return out
+
+
+MOTION_GPU = ["H100", "A100-80GB", "L40S"]
+MOTION_NEGATIVE = ("worst quality, inconsistent motion, blurry, jittery, distorted, morphing, warping, melting, "
+                   "flicker, cartoon, text, letters, watermark")
+
+
+@app.function(image=video_image, gpu=MOTION_GPU, cpu=4, memory=65536, volumes={"/cache": cache}, timeout=60 * 60)
+def make_motion(items: list, width: int = 512, height: int = 896) -> list:
+    """items: [{"image": jpg bytes, "prompt": str, "frames": 97, "seed": int}] -> one 24 fps MP4 per item,
+    at twice width x height (1024x1792): a fast low-res pass, the 2x latent upscaler, then a short refine pass."""
+    import io
+    import tempfile
+
+    import torch
+    from diffusers import LTXConditionPipeline, LTXLatentUpsamplePipeline
+    from diffusers.pipelines.ltx.pipeline_ltx_condition import LTXVideoCondition
+    from diffusers.utils import export_to_video
+    from PIL import Image
+
+    pipe = LTXConditionPipeline.from_pretrained("Lightricks/LTX-Video-0.9.8-13B-distilled", torch_dtype=torch.bfloat16)
+    upscale = LTXLatentUpsamplePipeline.from_pretrained("Lightricks/ltxv-spatial-upscaler-0.9.8", vae=pipe.vae,
+                                                        torch_dtype=torch.bfloat16)
+    pipe.to("cuda")
+    upscale.to("cuda")
+    pipe.vae.enable_tiling()
+    cache.commit()
+    out = []
+    for item in items:
+        image = Image.open(io.BytesIO(item["image"])).convert("RGB")
+        frames = item.get("frames", 97)
+        common = dict(prompt=item["prompt"], negative_prompt=MOTION_NEGATIVE, num_frames=frames,
+                      decode_timestep=0.05, decode_noise_scale=0.025, image_cond_noise_scale=0.0,
+                      guidance_scale=1.0, guidance_rescale=0.7)
+        low = pipe(conditions=[LTXVideoCondition(image=image.resize((width, height)), frame_index=0)],
+                   width=width, height=height, timesteps=[1000, 993, 987, 981, 975, 909, 725, 0.03],
+                   generator=torch.Generator().manual_seed(item.get("seed", 0)), output_type="latent",
+                   **common).frames
+        up = upscale(latents=low, output_type="latent").frames
+        video = pipe(conditions=[LTXVideoCondition(image=image.resize((2 * width, 2 * height)), frame_index=0)],
+                     width=2 * width, height=2 * height, latents=up, denoise_strength=0.999,
+                     timesteps=[1000, 909, 725, 421, 0], generator=torch.Generator().manual_seed(item.get("seed", 0)),
+                     output_type="pil", **common).frames[0]
+        path = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False).name
+        export_to_video(video, path, fps=24)
+        out.append(open(path, "rb").read())
     return out

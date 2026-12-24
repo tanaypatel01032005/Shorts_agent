@@ -735,3 +735,35 @@ def test_dissolve_join_keeps_total_length(tmp_path):
         parts.append(p)
     out = dissolve_join(parts, tmp_path / "out.mp4")
     assert abs(media_seconds(out) - 6.5) < 0.1  # same as a plain join: the voice stays in sync
+
+
+def test_fit_clip_fills_the_shot(tmp_path):
+    from agents.common import media_seconds
+    from agents.visuals import fit_clip
+
+    src = tmp_path / "c.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=512x896:d=4:r=24",
+                    "-pix_fmt", "yuv420p", str(src)], check=True)
+    for want in (2.5, 5.0, 7.0):  # shorter (trim), a bit longer (slow down), much longer (slow + hold)
+        out = fit_clip(src, want, tmp_path / f"o{want}.mp4")
+        assert abs(media_seconds(out) - want) < 0.1
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+                            str(out)], capture_output=True, text=True).stdout.strip()
+    assert probe == "1080,1920"
+
+
+def test_pictured_shot_uses_its_moving_clip(tmp_path):
+    from agents.animate import make_jobs
+
+    (tmp_path / "shots").mkdir()
+    (tmp_path / "clips").mkdir()
+    from PIL import Image
+    Image.new("RGB", (64, 112)).save(tmp_path / "shots" / "0.jpg")
+    Image.new("RGB", (64, 112)).save(tmp_path / "shots" / "1.jpg")
+    (tmp_path / "clips" / "1.mp4").write_bytes(b"x")
+    state = {"script": {"segments": [{"text": "one two three four five six", "scenes": ["a", "b"],
+                                      "shot_images": ["shots/0.jpg", "shots/1.jpg"]}]},
+             "sound": {"segments": [{"seconds": 4.0}]}}
+    jobs = make_jobs({"animate": {}}, state, set(), base=tmp_path)
+    assert [bool(j.get("image")) for j in jobs] == [True, False]
+    assert jobs[1]["clip"].endswith("clips/1.mp4") and abs(jobs[1]["seconds"] - 2.0) < 1e-6

@@ -1,0 +1,52 @@
+# Turns a seed's checked shot pictures into 4-second moving clips (LTX-Video on Modal) and keeps them as
+# the run's "clips" artifact. Claude checks out/sheet.jpg and the clips, redoes bad ones (only + variant +
+# base_run, which carries the good clips over), then renders with daily.yml's clips_run = this run's id.
+name: motion-shots
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Folder under seed/ with shots.json and shots/"
+        type: string
+        required: true
+      only:
+        description: "Optional: redo just these shot numbers, e.g. 3,7"
+        type: string
+        default: ""
+      variant:
+        description: "Optional: a number for a different take"
+        type: string
+        default: "0"
+      base_run:
+        description: "Optional: an earlier motion-shots run whose clips to keep"
+        type: string
+        default: ""
+
+concurrency: motion-shots
+
+jobs:
+  animate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q modal pillow && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: Keep the earlier clips
+        if: github.event.inputs.base_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ github.event.inputs.base_run }}" -n clips -D out
+      - name: Animate on Modal
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: python cloud/motion_shots.py "${{ github.event.inputs.seed }}" "${{ github.event.inputs.only }}" "${{ github.event.inputs.variant }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clips
+          path: out/
+          retention-days: 30

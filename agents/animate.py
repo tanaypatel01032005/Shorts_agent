@@ -302,6 +302,10 @@ def make_jobs(cfg: dict, state: dict, skip: set, base=None) -> list[dict]:
                 job = {"key": f"{i}.{k}", "seed": 1000 + 10 * i + k, "frames": frames_for(seconds / n, a),
                        "prompt": f"{a.get('motion', 'gentle slow camera push-in, subtle natural motion')}, "
                                  f"{shots[k] if k < len(shots) else seg.get('scene', '')}, keep the picture exactly as it is"}
+                clip = Path(base or ".") / "clips" / f"{Path(url).stem}.mp4"
+                if not url.startswith("http") and clip.exists():  # a checked moving clip of this picture
+                    jobs.append({**job, "image": None, "clip": str(clip), "seconds": seconds / n})
+                    continue
                 try:
                     buf = io.BytesIO()
                     data = fetch(url).content if url.startswith("http") else (Path(base or ".") / url).read_bytes()
@@ -376,7 +380,8 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
     # Pictures drawn beforehand move with a smooth camera move (zoom/pan): clean, free and never smeared.
     # picture_motion = "ai" asks the video model to animate them instead.
     zoomed = a.get("picture_motion", "zoom") == "zoom"
-    gpu_jobs = [j for j in jobs if not (j.get("image") and "." in j["key"] and zoomed)] if has_gpu else []
+    gpu_jobs = [j for j in jobs if not (j.get("image") and "." in j["key"] and zoomed) and not j.get("clip")] \
+        if has_gpu else []
     free_llm_memory(cfg)
     started = time.time()
     result = {"clips": {}, "stills": {}}
@@ -403,9 +408,13 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
             shots.setdefault(seg, []).append((int(k), path))
         else:
             clips[key] = str(path)
-    from .visuals import ken_burns
+    from .visuals import fit_clip, ken_burns
     for job in jobs:
         seg, _, k = job["key"].partition(".")
+        if job.get("clip"):  # real motion, made and checked before the render
+            path = fit_clip(Path(job["clip"]), job["seconds"] + 0.5, out_dir / f"seg{int(seg):02d}_{k}.mp4")
+            shots.setdefault(seg, []).append((int(k), path))
+            continue
         if k and job.get("image") and job["key"] not in result["clips"]:
             still = out_dir / f"shot{int(seg):02d}_{k}.png"
             still.write_bytes(job["image"])
@@ -420,7 +429,8 @@ def run(cfg: dict, state: dict, run_dir) -> dict:
         path.write_bytes(data)
         stills[key] = str(path)
     photos = sum(1 for j in jobs if j["image"] and j["key"] in result["clips"])
-    log("animate", f"{sum(len(v) for v in shots.values())} shots from pictures drawn beforehand.")
+    log("animate", f"{sum(len(v) for v in shots.values())} shots from pictures drawn beforehand "
+                   f"({sum(1 for j in jobs if j.get('clip'))} as moving clips).")
     log("animate", f"{len(result['clips'])} clips ({photos} animated photos), {len(stills)} stills.")
     return {"clips": clips, "stills": stills, "stock": stock,
             "animated_photos": [j["key"] for j in jobs if j["image"] and j["key"] in result["clips"]],
