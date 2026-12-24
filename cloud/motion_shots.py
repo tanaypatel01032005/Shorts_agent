@@ -24,6 +24,27 @@ def todo(shots: list, clips: Path, only: set) -> list:
     return [s for s in shots if (int(s["n"]) in only if only else not (clips / f"{s['n']}.mp4").exists())]
 
 
+def movement(clip: Path) -> float:
+    """Average change between frames 0.25 s apart (0-255 grey levels); under ~1.5 looks like a still photo."""
+    import numpy as np
+
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(clip), "-vf", "scale=128:224,format=gray",
+                          "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    f = np.frombuffer(raw, np.uint8).reshape(-1, 224, 128).astype(np.int16)
+    return float(np.abs(np.diff(f[::6], axis=0)).mean()) if len(f) > 6 else 0.0
+
+
+def push_in(clip: Path):
+    """Add a smooth, eased camera push-in (to 1.15x) on top of a clip that barely moves on its own."""
+    tmp = clip.with_suffix(".tmp.mp4")
+    z = "1+0.15*(0.5-0.5*cos(PI*on/96))"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(clip), "-vf",
+                    f"scale=2048:3584,zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1024x1792:fps=24",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(tmp)],
+                   check=True)
+    tmp.replace(clip)
+
+
 def frame(clip: Path, t: float, dst: Path):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t}", "-i", str(clip), "-frames:v", "1",
                     "-vf", "scale=180:-1", str(dst)], check=True)
@@ -79,7 +100,11 @@ def main():
         with modal.enable_output(), modal_app.app.run():
             videos = modal_app.make_motion.remote(items)
         for s, data in zip(jobs, videos):
-            (clips / f"{s['n']}.mp4").write_bytes(data)
+            clip = clips / f"{s['n']}.mp4"
+            clip.write_bytes(data)
+            if movement(clip) < 1.5:  # the model kept it almost still: move the camera instead
+                push_in(clip)
+                print(f"Shot {s['n']}: barely moved, added a camera push-in.")
         print(f"Animated {len(jobs)} shots: {', '.join(str(s['n']) for s in jobs)}")
     else:
         print("Nothing to animate.")

@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -q modal pillow && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - run: pip install -q modal pillow numpy && sudo apt-get -qq install -y ffmpeg >/dev/null
       - name: Keep the earlier clips
         if: github.event.inputs.base_run != ''
         env:
