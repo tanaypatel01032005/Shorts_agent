@@ -767,3 +767,16 @@ def test_pictured_shot_uses_its_moving_clip(tmp_path):
     jobs = make_jobs({"animate": {}}, state, set(), base=tmp_path)
     assert [bool(j.get("image")) for j in jobs] == [True, False]
     assert jobs[1]["clip"].endswith("clips/1.mp4") and abs(jobs[1]["seconds"] - 2.0) < 1e-6
+
+
+def test_label_spells_out_tilde(tmp_path):
+    from agents.visuals import add_label
+
+    clip = tmp_path / "c.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=180x320:d=1",
+                    "-pix_fmt", "yuv420p", str(clip)], check=True)
+    fonts = sorted(Path("/usr/share/fonts").rglob("*.ttf"))
+    if not fonts:
+        pytest.skip("no font installed")
+    add_label(clip, "Blue scatters ~4x more", str(fonts[0]))
+    assert (tmp_path / "label.txt").read_text() == "BLUE SCATTERS\nABOUT 4X MORE"

@@ -12,6 +12,7 @@ the top, so the video still teaches on mute.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import textwrap
