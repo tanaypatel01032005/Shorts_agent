@@ -21,28 +21,40 @@ Research it with WebSearch: at least two reliable sources that agree. No health 
 beyond well-established facts; no real people, brands, logos or copyrighted characters.
 
 ## 3. Write the seed: `seed/<YYYYMMDD>-<slug>/`
-Goal: a 40-50 second Short that really explains one question in depth, so people watch to the end
-and follow for more. Copy `seed/golfball/market.json`. Write `trend.json`, `research.json` and
-`script.json` in exactly the shape of `seed/golfball/` (same keys). The script:
-- 10-13 lines, 100-115 words in total (about 45 s of speech at Max's pace). Written for the ear: short,
+Goal: a 35-42 second Short that really explains one question, built so viewers stop scrolling, stay
+to the end and share it. (Research basis: data/retention_research.md. Shorts are ranked first on
+viewed-vs-swiped-away, then on average % viewed; Reels on watch time, then DM sends.)
+Before writing, read `data/insights.md` (lessons from our own analytics) and follow it.
+Copy `seed/golfball/market.json`. Write `trend.json`, `research.json` and `script.json` in exactly the
+shape of `seed/golfball/` (same keys). The script:
+- 9-11 lines, 85-95 words in total (about 35-38 s of speech at Max's pace). Written for the ear: short,
   vivid sentences, one idea each. Every line must teach something new: zero filler ("let's find out",
-  "have you ever wondered", "in this video", "it turns out" with nothing after it).
-- Line 1 is THE QUESTION the video answers, asked directly in plain words (max 12 words), e.g. "Why does
-  popcorn pop, when other corn just burns?" No greeting, no answer yet. The explanation starts on line 2.
-- Lines 2-3: the common wrong guess or the surprising part, and the first piece of the answer.
-- Middle (the depth): the real mechanism in 3-5 clear steps, cause then effect, in plain words a
-  12-year-old follows and an adult still learns from. Name the actual parts and processes (what it is
-  made of, what changes, why). At least three concrete specifics (numbers, dates, names, measurements),
-  plus one real-world example or consequence that makes it click.
+  "have you ever wondered", "in this video", "it turns out" with nothing after it). Keep the depth by
+  cutting words, never facts.
+- Line 1 is THE QUESTION, asked directly (max 12 words), built as a real information gap: pair the
+  everyday thing with a contradiction the viewer cannot explain yet, e.g. "Why is the sky blue all day,
+  but red at sunset?" or "Why does popcorn pop, when other corn just burns?" No greeting, no answer yet.
+- Line 2 (seconds 3-5, where hits and flops split): a surprise straight away: bust the common belief
+  ("It's not the shell cracking.") or give the most unexpected fact. Never a slow set-up.
+- Middle (the depth): the real mechanism in 3-4 clear steps, cause then effect, in plain words a
+  12-year-old follows and an adult still learns from. At least three concrete specifics (numbers,
+  dates, names, measurements).
+- Open loop: about halfway, one short line that re-opens curiosity before the last step, e.g. "But
+  that's only half of it." or "And this is the part almost nobody knows." Once per video, and it must be
+  paid off right after.
+- One shareable fact: the single most surprising, "send this to a friend" detail of the topic (like
+  Krakatoa's sunsets making New Yorkers call firefighters). Put it in the middle or as the bonus.
 - Second-last line: the payoff, answering the question in one clear sentence.
-- Last line: a satisfying wrap-up with a bonus fact or takeaway that rewards watching to the end. It must
-  sound finished: no cliffhanger, no "but...", no question. (The render then holds the last shot, dims it
-  and shows the channel end card for 2.5 s while the music finishes.)
+- Last line: a satisfying wrap-up with a bonus fact or takeaway that sounds finished (no cliffhanger, no
+  "but...", no question) and leads naturally back into the opening question, so the auto-replay feels
+  seamless, e.g. ending on "...and that's why the sky changes colour every evening." (The render then
+  holds the last shot, dims it and shows the end card for 2.5 s while the music finishes.)
 - Each line: `on_screen` (2-5 punchy words, the key fact or number, plain letters and digits: no ~ ≈ or
   emoji, which the font cannot draw; for line 1 the question in 3-5 words),
   `scene` (= its first shot), `scenes` (one description per shot), `shot_images`
   (`["shots/<n>.jpg", ...]`, numbered in order), `image: null`, `search_terms: []`.
-  14-18 shots in total, a new shot every 2.5-3.5 s: 1 shot for a short line, 2 for a long one.
+  12-15 shots in total, a new shot every 2.5-3 s: 1 shot for a short line, 2 for a long one. Shot 0 must
+  be the most striking, clearly moving image of the topic (it is what stops the scroll on mute).
 - `title` (keyword first, under 70 characters, ends with ` #shorts`), `hook_text` (max 6 words),
   `description`: written fresh, NOT the narration: no sentence may repeat 5 or more words in a row
   from the script. Open with the question in a new form, add one extra fact or detail the video does
@@ -100,8 +112,10 @@ poll it every 10 s (it takes 5-10 minutes), then download its artifact zip (`...
 `status.json` must say `"state": "done"`; the video is `runs/*/final.mp4`.
 
 ## 6. Review (do not skip)
-- Would a stranger keep watching? Line 1 asks the question, every line adds a new fact, the
-  shots change every 2.5-3.5 s, and the ending answers the question. If a line is dull or vague, rewrite it.
+- Would a stranger keep watching? Check each rule: line 1 is a question with a contradiction, line 2
+  surprises within 5 s, the middle has 3-4 steps and the open loop, there is one shareable fact, the
+  payoff answers the question, the last line sounds finished and leads back to the question, shots
+  change every 2.5-3 s. If a line is dull or vague, rewrite it.
 - Read the last line aloud in your head: it must sound like an ending. Check the description and the
   Instagram caption share no run of 5+ words with the narration.
 - One frame from the middle of every shot (shot lengths follow the line lengths in `runs/*/sound.json`):
@@ -110,7 +124,7 @@ poll it every 10 s (it takes 5-10 minutes), then download its artifact zip (`...
   pipeline log says how many shots came from moving clips: it must be all of them).
 - Transcribe the audio (`pip install faster-whisper`, model small.en, decode with ffmpeg to 16 kHz
   float32): every word of the script must be there, nothing garbled.
-- Audio and video lengths equal (within 0.5 s), 1080x1920, 40-55 s including the end card.
+- Audio and video lengths equal (within 0.5 s), 1080x1920, 37-45 s including the end card.
 If something fails, fix it once (redraw the shot or rewrite the line, push, render again). If it
 still fails, stop and tell Tanay what went wrong instead of sending a weak video.
 
