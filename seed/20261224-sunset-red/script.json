@@ -1,0 +1,182 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why does the sky turn red at sunset, when it's blue all day?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why does the sky turn red at sunset, when it's blue all day?",
+ "primary_keyword": "why are sunsets red",
+ "title": "Why Is the Sunset Red When the Sky Is Blue? #shorts",
+ "hook_text": "Why are sunsets red?",
+ "segments": [
+  {
+   "text": "Why does the sky turn red at sunset, when it's blue all day?",
+   "on_screen": "Blue sky, red sunset?",
+   "image": null,
+   "scene": "Dramatic red and orange sunset over a calm ocean, the sun touching the horizon, clouds glowing crimson",
+   "scenes": [
+    "Dramatic red and orange sunset over a calm ocean, the sun touching the horizon, clouds glowing crimson",
+    "Bright deep-blue midday sky with a few white clouds above a green meadow"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "Same sunlight; what changes is how much air it crosses.",
+   "on_screen": "Same light, more air",
+   "image": null,
+   "scene": "The sun shining high in a clear blue sky above mountain peaks, soft sun rays through thin haze",
+   "scenes": [
+    "The sun shining high in a clear blue sky above mountain peaks, soft sun rays through thin haze"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg"
+   ]
+  },
+  {
+   "text": "Sunlight mixes every colour, each with its own wavelength.",
+   "on_screen": "White light = all colours",
+   "image": null,
+   "scene": "A clear glass prism on a dark table splitting a beam of white sunlight into a vivid rainbow spectrum",
+   "scenes": [
+    "A clear glass prism on a dark table splitting a beam of white sunlight into a vivid rainbow spectrum"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/3.jpg"
+   ]
+  },
+  {
+   "text": "Blue waves are short, about 450 nanometres; red ones are about 700.",
+   "on_screen": "Blue 450 nm · Red 700 nm",
+   "image": null,
+   "scene": "Two glowing light waves side by side against a dark background: a short, tightly packed blue wave above a long, stretched red wave",
+   "scenes": [
+    "Two glowing light waves side by side against a dark background: a short, tightly packed blue wave above a long, stretched red wave"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "Air molecules scatter short waves far more, so blue bounces across the sky.",
+   "on_screen": "Blue scatters ~4x more",
+   "image": null,
+   "scene": "A beam of white sunlight entering the atmosphere through a field of tiny glowing air molecules, blue light scattering off them in all directions while red light continues straight",
+   "scenes": [
+    "A beam of white sunlight entering the atmosphere through a field of tiny glowing air molecules, blue light scattering off them in all directions while red light continues straight",
+    "Looking straight up at a deep blue sky through the green leaves of tall trees"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg",
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "That's why midday looks blue from every direction.",
+   "on_screen": "Blue from every direction",
+   "image": null,
+   "scene": "A wide sandy beach at noon under a vivid blue sky, a few people walking far away along the water",
+   "scenes": [
+    "A wide sandy beach at noon under a vivid blue sky, a few people walking far away along the water"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "At sunset, low light crosses up to 40 times more air.",
+   "on_screen": "Up to 40x more air",
+   "image": null,
+   "scene": "Earth seen from space with its thin glowing blue atmosphere, one sunbeam going straight down through it and another grazing the edge at a long, low slant",
+   "scenes": [
+    "Earth seen from space with its thin glowing blue atmosphere, one sunbeam going straight down through it and another grazing the edge at a long, low slant",
+    "The sun sitting low on the horizon over a desert, the air hazy and orange"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg",
+    "shots/9.jpg"
+   ]
+  },
+  {
+   "text": "Along the way, nearly all the blue is scattered off.",
+   "on_screen": "Blue scattered away",
+   "image": null,
+   "scene": "A beam of light travelling through a long tunnel of glowing air molecules, blue sparks peeling away from it until the beam turns deep orange-red",
+   "scenes": [
+    "A beam of light travelling through a long tunnel of glowing air molecules, blue sparks peeling away from it until the beam turns deep orange-red"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "Only red and orange make it to your eyes.",
+   "on_screen": "Red & orange survive",
+   "image": null,
+   "scene": "Silhouette of a person standing on a grassy hill watching a huge orange sunset, seen from behind",
+   "scenes": [
+    "Silhouette of a person standing on a grassy hill watching a huge orange sunset, seen from behind"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg"
+   ]
+  },
+  {
+   "text": "So a red sunset is sunlight with its blue stripped out.",
+   "on_screen": "Sunlight minus blue",
+   "image": null,
+   "scene": "A city skyline bathed in deep red-orange sunset light, windows reflecting the glow",
+   "scenes": [
+    "A city skyline bathed in deep red-orange sunset light, windows reflecting the glow"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/12.jpg"
+   ]
+  },
+  {
+   "text": "In 1883, Krakatoa's ash made sunsets so red, New Yorkers called firefighters.",
+   "on_screen": "Krakatoa, 1883",
+   "image": null,
+   "scene": "A volcanic island at sea erupting a towering grey ash cloud in 1883, an old wooden sailing ship in the foreground",
+   "scenes": [
+    "A volcanic island at sea erupting a towering grey ash cloud in 1883, an old wooden sailing ship in the foreground",
+    "A 19th-century New York street at dusk under a blood-red sky, people in 1880s coats and hats pointing up, a horse-drawn carriage"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/13.jpg",
+    "shots/14.jpg"
+   ]
+  }
+ ],
+ "description": "If air scatters blue light, why isn't the sky violet, and why does it all flip to red at dusk?\n\nExtra fact: violet light scatters even more than blue, but the Sun gives off less of it, some is absorbed high in the atmosphere, and our eyes are far more sensitive to blue. Add it all up and the sky looks blue, not purple.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://www.metoffice.gov.uk/weather/learn-about/weather/optical-effects/why-is-the-sky-blue\nhttps://www.spc.noaa.gov/publications/corfidi/sunset.html\nhttps://atoptics.co.uk/blog/sunsets\nhttps://blogs.loc.gov/headlinesandheroes/2022/03/krakatoa/\n\n#sunset #science #physics #shorts",
+ "ig_caption": "Why isn't the sky purple? 🌅\n\nViolet light scatters even more than blue, but the Sun makes less of it and our eyes are tuned to blue, so the daytime sky looks blue and sunsets glow red.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#sunset #science #physics #sky #didyouknow #funfacts #explained #tinylightbulb",
+ "tags": [
+  "why are sunsets red",
+  "why is the sky blue",
+  "rayleigh scattering",
+  "sunset science",
+  "physics",
+  "krakatoa",
+  "science shorts"
+ ],
+ "script": "Why does the sky turn red at sunset, when it's blue all day? Same sunlight; what changes is how much air it crosses. Sunlight mixes every colour, each with its own wavelength. Blue waves are short, about 450 nanometres; red ones are about 700. Air molecules scatter short waves far more, so blue bounces across the sky. That's why midday looks blue from every direction. At sunset, low light crosses up to 40 times more air. Along the way, nearly all the blue is scattered off. Only red and orange make it to your eyes. So a red sunset is sunlight with its blue stripped out. In 1883, Krakatoa's ash made sunsets so red, New Yorkers called firefighters.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (Met Office, NOAA SPC, Atmospheric Optics, Library of Congress)."
+ }
+}

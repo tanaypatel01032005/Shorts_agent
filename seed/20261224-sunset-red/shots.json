@@ -1,0 +1,92 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "Dramatic red and orange sunset over a calm ocean, the sun touching the horizon, clouds glowing crimson",
+  "motion": "Gentle waves roll toward the shore as the clouds drift and the sun slowly sinks."
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "Bright deep-blue midday sky with a few white clouds above a green meadow",
+  "motion": "White clouds drift slowly across the blue sky while the grass sways in the breeze."
+ },
+ {
+  "n": 2,
+  "engine": "photo",
+  "prompt": "The sun shining high in a clear blue sky above mountain peaks, soft sun rays through thin haze",
+  "motion": "Sun rays shimmer softly through the haze as the camera slowly tilts upward."
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "A clear glass prism on a dark table splitting a beam of white sunlight into a vivid rainbow spectrum",
+  "motion": "The rainbow band shimmers and slides gently as the prism slowly turns."
+ },
+ {
+  "n": 4,
+  "engine": "cgi",
+  "prompt": "Two glowing light waves side by side against a dark background: a short, tightly packed blue wave above a long, stretched red wave",
+  "motion": "Both waves travel smoothly from left to right, the blue one rippling fast, the red one slow."
+ },
+ {
+  "n": 5,
+  "engine": "cgi",
+  "prompt": "A beam of white sunlight entering the atmosphere through a field of tiny glowing air molecules, blue light scattering off them in all directions while red light continues straight",
+  "motion": "Blue sparks scatter outward from the molecules in every direction as the beam streams forward."
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "Looking straight up at a deep blue sky through the green leaves of tall trees",
+  "motion": "The leaves rustle gently in the wind while clouds drift across the blue sky."
+ },
+ {
+  "n": 7,
+  "engine": "photo",
+  "prompt": "A wide sandy beach at noon under a vivid blue sky, a few people walking far away along the water",
+  "motion": "Small waves wash up the sand and the distant people stroll along the shore."
+ },
+ {
+  "n": 8,
+  "engine": "cgi",
+  "prompt": "Earth seen from space with its thin glowing blue atmosphere, one sunbeam going straight down through it and another grazing the edge at a long, low slant",
+  "motion": "The camera slowly drifts around the planet as the slanted beam glows brighter along its long path."
+ },
+ {
+  "n": 9,
+  "engine": "photo",
+  "prompt": "The sun sitting low on the horizon over a desert, the air hazy and orange",
+  "motion": "Heat haze shimmers over the sand as the sun slowly sinks."
+ },
+ {
+  "n": 10,
+  "engine": "cgi",
+  "prompt": "A beam of light travelling through a long tunnel of glowing air molecules, blue sparks peeling away from it until the beam turns deep orange-red",
+  "motion": "The beam advances through the tunnel as blue sparks fly off and its colour warms to red."
+ },
+ {
+  "n": 11,
+  "engine": "photo",
+  "prompt": "Silhouette of a person standing on a grassy hill watching a huge orange sunset, seen from behind",
+  "motion": "The grass and the person's jacket move gently in the wind as the sun glows."
+ },
+ {
+  "n": 12,
+  "engine": "photo",
+  "prompt": "A city skyline bathed in deep red-orange sunset light, windows reflecting the glow",
+  "motion": "Clouds drift behind the skyline and window lights slowly flicker on."
+ },
+ {
+  "n": 13,
+  "engine": "photo",
+  "prompt": "A volcanic island at sea erupting a towering grey ash cloud in 1883, an old wooden sailing ship in the foreground",
+  "motion": "The ash cloud billows upward and spreads while the sea rolls and the ship rocks."
+ },
+ {
+  "n": 14,
+  "engine": "photo",
+  "prompt": "A 19th-century New York street at dusk under a blood-red sky, people in 1880s coats and hats pointing up, a horse-drawn carriage",
+  "motion": "People walk and point at the sky as the horse-drawn carriage moves slowly along the street."
+ }
+]
