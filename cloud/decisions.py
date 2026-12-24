@@ -21,16 +21,26 @@ from cloud import telegram  # noqa: E402
 DECISIONS = ROOT / "data" / "decisions"
 
 
-def push():
-    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=False)
+def push() -> bool:
+    """Commit and push the decision files at once (fetch + rebase, 5 tries), saying why if it fails."""
+    def run(*a):
+        r = subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode:
+            print(f"git {a[0]} failed: {(r.stderr or r.stdout).strip()[:300]}")
+        return r.returncode == 0
+
     run("add", "-f", "data/decisions")
-    if run("diff", "--cached", "--quiet").returncode:
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode:
         run("-c", "user.name=shorts-bot", "-c", "user.email=shorts-bot@users.noreply.github.com",
             "commit", "-q", "-m", "Telegram decision")
-        for _ in range(3):
-            if run("pull", "-q", "--rebase").returncode == 0 and run("push", "-q").returncode == 0:
-                break
-            time.sleep(5)
+    for attempt in range(5):
+        if run("fetch", "-q", "origin", "main") and run("rebase", "-q", "origin/main") and \
+                run("push", "-q", "origin", "HEAD:main"):
+            print("Decision pushed.")
+            return True
+        run("rebase", "--abort")
+        time.sleep(5 * (attempt + 1))
+    return False
 
 
 def watch(minutes: float):
