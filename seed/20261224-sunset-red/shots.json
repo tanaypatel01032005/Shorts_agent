@@ -20,19 +20,19 @@
  {
   "n": 3,
   "engine": "photo",
-  "prompt": "A clear glass prism on a dark table splitting a beam of white sunlight into a vivid rainbow spectrum",
+  "prompt": "A clear triangular glass prism standing on a plain dark wooden table in a dark room, a thin beam of white sunlight entering one side and a bright rainbow fan of colours coming out the other side onto the table. Nothing else on the table",
   "motion": "The rainbow band shimmers and slides gently as the prism slowly turns."
  },
  {
   "n": 4,
   "engine": "cgi",
-  "prompt": "Two glowing light waves side by side against a dark background: a short, tightly packed blue wave above a long, stretched red wave",
+  "prompt": "Two glowing light waves on a black background, one above the other: on top a blue wave with many tight, closely packed peaks; below a red wave with only three long, wide, gentle peaks. Clearly different spacing between peaks",
   "motion": "Both waves travel smoothly from left to right, the blue one rippling fast, the red one slow."
  },
  {
   "n": 5,
   "engine": "cgi",
-  "prompt": "A beam of white sunlight entering the atmosphere through a field of tiny glowing air molecules, blue light scattering off them in all directions while red light continues straight",
+  "prompt": "Close view of air in the sky as tiny glowing molecules, a beam of white sunlight passing through them; bright blue sparks bounce off the molecules and fly away in all directions while the rest of the beam continues straight, warm and yellow",
   "motion": "Blue sparks scatter outward from the molecules in every direction as the beam streams forward."
  },
  {
@@ -50,7 +50,7 @@
  {
   "n": 8,
   "engine": "cgi",
-  "prompt": "Earth seen from space with its thin glowing blue atmosphere, one sunbeam going straight down through it and another grazing the edge at a long, low slant",
+  "prompt": "The curved edge of Earth seen from space at the horizon, the thin glowing layer of atmosphere along the curve, a beam of sunlight passing through that thin layer at a very long, shallow angle, glowing orange where it exits",
   "motion": "The camera slowly drifts around the planet as the slanted beam glows brighter along its long path."
  },
  {
@@ -62,7 +62,7 @@
  {
   "n": 10,
   "engine": "cgi",
-  "prompt": "A beam of light travelling through a long tunnel of glowing air molecules, blue sparks peeling away from it until the beam turns deep orange-red",
+  "prompt": "A straight horizontal beam of light passing through a long hazy layer of air from left to right: white on the left, gradually turning yellow, then orange, then deep red on the right, small blue sparks drifting away from the beam along its length",
   "motion": "The beam advances through the tunnel as blue sparks fly off and its colour warms to red."
  },
  {
