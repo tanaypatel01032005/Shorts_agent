@@ -1,0 +1,29 @@
+{
+ "answer": "Zebra stripes deter biting flies: flies approach zebras as often as horses but fail to slow down and bump off or miss, so few land; zebras' hair is shorter than biting flies' mouthparts.",
+ "explanation_steps": [
+  "Scientists tested five theories in 2014. Only biting flies survived.",
+  "Zebras carry more stripes wherever those flies are worst.",
+  "Their short hair can't stop a fly's bite.",
+  "In 2019, researchers tracked horseflies on a British farm.",
+  "Flies reached zebras, but failed to slow down and bounced off.",
+  "Horses wearing striped coats got hardly any landings.",
+  "Fewer landings mean fewer bites, and fewer deadly fly-borne diseases."
+ ],
+ "facts": [
+  "2014 Nature Communications (Caro, UC Davis): of five hypotheses (camouflage, confusing predators, heat management, social function, biting flies) only biting flies survived.",
+  "Greater striping where biting flies are more annoying, across 7 species of zebras, horses and asses.",
+  "Zebra hair is shorter than the mouthpart length of biting flies.",
+  "2019 PLOS ONE (Caro & How): horse farm in Great Britain; flies approached zebras and horses equally but did not slow down and flew past or bumped into zebras.",
+  "Horses in striped coats: hardly any flies landed compared with black or white coats.",
+  "Biting flies carry trypanosomiasis, equine infectious anemia, African horse sickness (PBS NOVA)."
+ ],
+ "best_hook_fact": "Zebra stripes aren't camouflage; they repel biting flies.",
+ "angle": "Stripes as fly repellent, not camouflage.",
+ "sources": [
+  "https://www.ucdavis.edu/news/scientists-solve-riddle-zebras-stripes",
+  "https://www.ucdavis.edu/news/how-zebra-stripes-disrupt-flies-flight-patterns",
+  "https://www.smithsonianmag.com/smart-news/scientists-dressed-horses-zebras-determine-purpose-stripes-180971540/",
+  "https://www.pbs.org/wgbh/nova/article/zebra-stripes-keep-flies-at-bay/"
+ ],
+ "images": []
+}
