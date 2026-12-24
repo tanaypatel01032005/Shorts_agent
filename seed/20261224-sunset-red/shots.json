@@ -9,7 +9,7 @@
   "n": 1,
   "engine": "photo",
   "prompt": "Bright deep-blue midday sky with a few white clouds above a green meadow",
-  "motion": "White clouds drift slowly across the blue sky while the grass sways in the breeze."
+  "motion": "The camera glides slowly forward over the meadow; the cloud drifts across the sky and the grass ripples in a strong wind."
  },
  {
   "n": 2,
@@ -45,7 +45,7 @@
   "n": 7,
   "engine": "photo",
   "prompt": "A wide sandy beach at noon under a vivid blue sky, a few people walking far away along the water",
-  "motion": "Small waves wash up the sand and the distant people stroll along the shore."
+  "motion": "The camera tracks slowly along the beach; waves roll in and wash up the sand while the people walk away along the shore."
  },
  {
   "n": 8,
@@ -57,19 +57,19 @@
   "n": 9,
   "engine": "photo",
   "prompt": "The sun sitting low on the horizon over a desert, the air hazy and orange",
-  "motion": "Heat haze shimmers over the sand as the sun slowly sinks."
+  "motion": "The camera slowly pushes in toward the low sun; sand blows across the dunes in the wind and the sun sinks lower."
  },
  {
   "n": 10,
   "engine": "cgi",
   "prompt": "A straight horizontal beam of light passing through a long hazy layer of air from left to right: white on the left, gradually turning yellow, then orange, then deep red on the right, small blue sparks drifting away from the beam along its length",
-  "motion": "The beam advances through the tunnel as blue sparks fly off and its colour warms to red."
+  "motion": "The light beam flows smoothly from left to right and its colours slowly shift from white to deep red. Calm and steady, no sparks, no explosions, no fireworks."
  },
  {
   "n": 11,
   "engine": "photo",
   "prompt": "Silhouette of a person standing on a grassy hill watching a huge orange sunset, seen from behind",
-  "motion": "The grass and the person's jacket move gently in the wind as the sun glows."
+  "motion": "The camera slowly circles around the person; the wind blows the grass and the sun sinks lower behind the clouds."
  },
  {
   "n": 12,
