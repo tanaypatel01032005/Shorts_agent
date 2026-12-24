@@ -33,7 +33,7 @@ jobs:
           SHORTS_CONFIG: ${{ secrets.SHORTS_CONFIG }}
         run: printf '%s' "$SHORTS_CONFIG" > config.toml
       - name: Record taps
-        run: python cloud/decisions.py "${{ github.event.inputs.watch_minutes || 0 }}"
+        run: python -u cloud/decisions.py "${{ github.event.inputs.watch_minutes || 0 }}"
       - name: Commit decisions
         run: |
           git config user.name "shorts-bot"
