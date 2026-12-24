@@ -129,7 +129,7 @@ def make_motion(items: list, width: int = 512, height: int = 896) -> list:
     from PIL import Image
 
     pipe = LTXConditionPipeline.from_pretrained("Lightricks/LTX-Video-0.9.8-13B-distilled", torch_dtype=torch.bfloat16)
-    upscale = LTXLatentUpsamplePipeline.from_pretrained("Lightricks/ltxv-spatial-upscaler-0.9.8", vae=pipe.vae,
+    upscale = LTXLatentUpsamplePipeline.from_pretrained("Lightricks/ltxv-spatial-upscaler-0.9.7", vae=pipe.vae,
                                                         torch_dtype=torch.bfloat16)
     pipe.to("cuda")
     upscale.to("cuda")
