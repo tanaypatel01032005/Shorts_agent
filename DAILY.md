@@ -38,7 +38,8 @@ and follow for more. Copy `seed/golfball/market.json`. Write `trend.json`, `rese
 - Last line: a satisfying wrap-up with a bonus fact or takeaway that rewards watching to the end. It must
   sound finished: no cliffhanger, no "but...", no question. (The render then holds the last shot, dims it
   and shows the channel end card for 2.5 s while the music finishes.)
-- Each line: `on_screen` (2-5 punchy words, the key fact or number; for line 1 the hook in 3-5 words),
+- Each line: `on_screen` (2-5 punchy words, the key fact or number, plain letters and digits: no ~ ≈ or
+  emoji, which the font cannot draw; for line 1 the question in 3-5 words),
   `scene` (= its first shot), `scenes` (one description per shot), `shot_images`
   (`["shots/<n>.jpg", ...]`, numbered in order), `image: null`, `search_terms: []`.
   14-18 shots in total, a new shot every 2.5-3.5 s: 1 shot for a short line, 2 for a long one.

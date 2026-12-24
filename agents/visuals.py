@@ -325,6 +325,7 @@ def add_label(clip: Path, text: str, font_file: str) -> Path:
     """Burn the segment's key number/term near the top of its clip."""
     work = clip.parent
     shutil.copy(font_file, work / "labelfont.ttf")
+    text = re.sub(r"~\s*", "about ", text)  # the caption font has no tilde: "~4x" would read as "-4x"
     (work / "label.txt").write_text("\n".join(textwrap.wrap(text.upper(), 18)), encoding="utf-8")
     out = work / f"labelled_{clip.name}"
     subprocess.run([
