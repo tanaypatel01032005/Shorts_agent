@@ -21,26 +21,27 @@ Research it with WebSearch: at least two reliable sources that agree. No health 
 beyond well-established facts; no real people, brands, logos or copyrighted characters.
 
 ## 3. Write the seed: `seed/<YYYYMMDD>-<slug>/`
-Goal: a ~30-second Reel so rich and well paced that people watch to the end and follow for more.
-Copy `seed/golfball/market.json`. Write `trend.json`, `research.json` and `script.json` in exactly the
-shape of `seed/golfball/` (same keys). The script:
-- 7-9 lines, 68-75 words in total (about 30 s of speech with the pauses, at Max's pace). Written for the ear: short, vivid
-  sentences, one idea each. Every line must teach something new: zero filler ("let's find out", "have you
-  ever wondered", "in this video", "it turns out" with nothing after it).
-- Line 1, the hook (max 12 words): a specific, surprising claim that opens a question the viewer needs
-  answered, e.g. "A perfectly smooth golf ball would fly only half as far." No greeting.
-- Lines 2-3: the twist or the common wrong belief, and the first piece of the answer.
-- Middle: the real mechanism, step by step, cause then effect, in plain words a 12-year-old follows but
-  an adult still learns from. At least two concrete specifics (a number, a date, a name, a measurement).
-- Second-last line: the payoff, answering the hook clearly.
-- Last line: a satisfying wrap-up with a bonus fact or takeaway that rewards watching to the end, e.g.
-  "That's why every ball today carries 300 to 500 of them." It must sound finished: no cliffhanger, no
-  "but...", no question. (The render then holds the last shot, dims it and shows the channel end card
-  for 2.5 s while the music finishes.)
+Goal: a 40-50 second Short that really explains one question in depth, so people watch to the end
+and follow for more. Copy `seed/golfball/market.json`. Write `trend.json`, `research.json` and
+`script.json` in exactly the shape of `seed/golfball/` (same keys). The script:
+- 10-13 lines, 100-115 words in total (about 45 s of speech at Max's pace). Written for the ear: short,
+  vivid sentences, one idea each. Every line must teach something new: zero filler ("let's find out",
+  "have you ever wondered", "in this video", "it turns out" with nothing after it).
+- Line 1 is THE QUESTION the video answers, asked directly in plain words (max 12 words), e.g. "Why does
+  popcorn pop, when other corn just burns?" No greeting, no answer yet. The explanation starts on line 2.
+- Lines 2-3: the common wrong guess or the surprising part, and the first piece of the answer.
+- Middle (the depth): the real mechanism in 3-5 clear steps, cause then effect, in plain words a
+  12-year-old follows and an adult still learns from. Name the actual parts and processes (what it is
+  made of, what changes, why). At least three concrete specifics (numbers, dates, names, measurements),
+  plus one real-world example or consequence that makes it click.
+- Second-last line: the payoff, answering the question in one clear sentence.
+- Last line: a satisfying wrap-up with a bonus fact or takeaway that rewards watching to the end. It must
+  sound finished: no cliffhanger, no "but...", no question. (The render then holds the last shot, dims it
+  and shows the channel end card for 2.5 s while the music finishes.)
 - Each line: `on_screen` (2-5 punchy words, the key fact or number; for line 1 the hook in 3-5 words),
   `scene` (= its first shot), `scenes` (one description per shot), `shot_images`
   (`["shots/<n>.jpg", ...]`, numbered in order), `image: null`, `search_terms: []`.
-  10-12 shots in total, one new picture every 2.5-3 s: 1 shot for a short line, 2 for a long one.
+  14-18 shots in total, a new shot every 2.5-3.5 s: 1 shot for a short line, 2 for a long one.
 - `title` (keyword first, under 70 characters, ends with ` #shorts`), `hook_text` (max 6 words),
   `description`: written fresh, NOT the narration: no sentence may repeat 5 or more words in a row
   from the script. Open with the question in a new form, add one extra fact or detail the video does
@@ -53,7 +54,10 @@ shape of `seed/golfball/` (same keys). The script:
 - Check every fact against your sources before moving on.
 
 ## 4. Pictures: realistic first
-Write `shots.json` in the seed folder: one entry per shot, `{"n": <number>, "engine": ..., "prompt": ...}`.
+Write `shots.json` in the seed folder: one entry per shot, `{"n": <number>, "engine": ..., "prompt": ...,
+"motion": ...}`. `motion` is one sentence on what moves in the shot, as real footage would: the action
+(steam curls up, the kernel bursts, a bird flaps its wings) plus, if useful, a slow camera move. It is
+used in step 4b to turn the picture into a moving clip, so every shot must have something that moves.
 - `"photo"` (the default): anything a camera could film: objects, food, places, nature, people doing
   things (generic people, never a real or famous person), historical scenes (period-accurate clothes and
   objects). Describe it like a photographer: subject, action, setting, angle (macro, close-up, wide,
@@ -75,24 +79,37 @@ text, warped hands or faces, extra limbs, wrong era, or a plastic/toy look. Fix 
 `shots.json`, push, and redraw just those with `-f 'inputs[only]=3,7' -f 'inputs[variant]=1'` (max 2 rounds,
 then use `nano` for what is still wrong).
 
+## 4b. Motion: every shot becomes a moving clip
+`gh api -X POST repos/tanaypatel01032005/Shorts_agent/actions/workflows/motion.yml/dispatches -f ref=main -f 'inputs[seed]=<folder>'`
+Poll the newest motion-shots run (~3-8 min). Download its `clips` artifact
+(`gh api repos/tanaypatel01032005/Shorts_agent/actions/runs/<id>/artifacts`, then the zip) and look at
+`sheet.jpg` (start, middle and end frame of every clip) and, for any doubtful one, a few more frames.
+Reject a clip that barely moves, warps or melts (faces, hands, objects changing shape), flickers, adds
+text, or drifts away from what its line says. Fix its `motion` sentence in shots.json, push, and redo
+just those: `-f 'inputs[only]=3,7' -f 'inputs[variant]=1' -f 'inputs[base_run]=<previous motion run id>'`
+(base_run keeps the good clips). Max 2 rounds; if a shot is still bad, redraw its picture (step 4) with a
+simpler subject that moves naturally and animate that. The motion run whose clips you accept is the
+`clips_run` for the render.
+
 ## 5. Render
 Commit and push the seed folder, then:
-`gh api -X POST repos/tanaypatel01032005/Shorts_agent/actions/workflows/daily.yml/dispatches -f ref=main -f 'inputs[ai_clips]=true' -f 'inputs[seed]=<folder name>'`
+`gh api -X POST repos/tanaypatel01032005/Shorts_agent/actions/workflows/daily.yml/dispatches -f ref=main -f 'inputs[ai_clips]=true' -f 'inputs[seed]=<folder name>' -f 'inputs[clips_run]=<accepted motion run id>'`
 Get the run id from `gh api 'repos/tanaypatel01032005/Shorts_agent/actions/workflows/daily.yml/runs?per_page=1'`,
 poll it every 10 s (it takes 5-10 minutes), then download its artifact zip (`.../actions/runs/<id>/artifacts`).
 `status.json` must say `"state": "done"`; the video is `runs/*/final.mp4`.
 
 ## 6. Review (do not skip)
-- Would a stranger keep watching? The hook lands in the first 2 s, every line adds a new fact, the
-  pictures change every 2.5-3 s, and the ending pays off the hook. If a line is dull or vague, rewrite it.
+- Would a stranger keep watching? Line 1 asks the question, every line adds a new fact, the
+  shots change every 2.5-3.5 s, and the ending answers the question. If a line is dull or vague, rewrite it.
 - Read the last line aloud in your head: it must sound like an ending. Check the description and the
   Instagram caption share no run of 5+ words with the narration.
 - One frame from the middle of every shot (shot lengths follow the line lengths in `runs/*/sound.json`):
   every frame must look real (or like a realistic visualization) and show what is being said; captions
-  and labels readable.
+  and labels readable. Compare two frames 1 s apart in a few shots: things must actually move (the
+  pipeline log says how many shots came from moving clips: it must be all of them).
 - Transcribe the audio (`pip install faster-whisper`, model small.en, decode with ffmpeg to 16 kHz
   float32): every word of the script must be there, nothing garbled.
-- Audio and video lengths equal (within 0.5 s), 1080x1920, 28-40 s including the end card.
+- Audio and video lengths equal (within 0.5 s), 1080x1920, 40-55 s including the end card.
 If something fails, fix it once (redraw the shot or rewrite the line, push, render again). If it
 still fails, stop and tell Tanay what went wrong instead of sending a weak video.
 
