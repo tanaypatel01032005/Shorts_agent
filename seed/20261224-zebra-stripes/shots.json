@@ -22,7 +22,7 @@
  {
   "n": 4,
   "engine": "photo",
-  "prompt": "Extreme macro photograph of the smooth flank of a zebra: very short, flat, sleek black and white body hair lying close to the skin, like a short velvet coat, with one large horsefly standing on it in sharp focus. No mane, no long hair, natural daylight"
+  "prompt": "Extreme macro photograph filling the whole frame with the flat middle of a zebra's side: very short, flat, sleek black and white body hair lying close to the skin, like a short velvet coat, one large horsefly standing on a white stripe in sharp focus. Only body coat in frame: no mane, no head, no ears, no long hair, nothing sticking out, natural daylight"
  },
  {
   "n": 5,
@@ -36,8 +36,8 @@
  },
  {
   "n": 7,
-  "engine": "photo",
-  "prompt": "High-speed wildlife photograph of one single zebra seen from the side in the savanna, a horsefly in mid-flight a few centimetres from its black and white striped side, wings blurred. Exactly one zebra, whole body visible, natural daylight"
+  "engine": "nano",
+  "prompt": "High-speed wildlife photograph of a real horsefly (tabanid fly with two clear transparent membranous insect wings and large green compound eyes) in mid-flight a few centimetres from the black and white striped side of one zebra on the savanna, wings slightly motion blurred, shallow depth of field"
  },
  {
   "n": 8,
