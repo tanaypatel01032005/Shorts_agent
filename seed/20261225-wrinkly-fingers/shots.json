@@ -2,7 +2,7 @@
  {
   "n": 0,
   "engine": "photo",
-  "prompt": "Extreme macro close-up of a human fingertip with deep pruney water wrinkles rising out of clear bath water, water droplets running off the ridges, soft window light, shallow depth of field",
+  "prompt": "Extreme macro photograph of a human index fingertip after a long bath, the fingertip pad covered in deep prune-like wrinkles and many raised wavy ridges, pale puckered skin like a raisin, water droplets clinging to it, held just above clear bath water, soft window light",
   "motion": "The fingertip slowly lifts out of the water as drops run down the wrinkles and fall, ripples spreading."
  },
  {
@@ -20,19 +20,19 @@
  {
   "n": 3,
   "engine": "cgi",
-  "prompt": "Realistic science-documentary cross-section of the skin of a fingertip: layers of skin in pink and beige tones, tiny spiral sweat ducts leading down from the surface, small glowing blue water droplets flowing down into the ducts and spreading into the tissue",
+  "prompt": "Realistic 3D medical cross-section of a flat slab of human skin showing its layers, flat skin surface on top with tiny pores, thin coiled sweat glands deep below with narrow tubes running up to the pores, glowing blue water seeping down through the pores into the tissue, documentary visualization, realistic tissue textures, dark background",
   "motion": "Glowing blue water droplets flow down through the spiral sweat ducts and spread slowly into the skin layers."
  },
  {
   "n": 4,
   "engine": "cgi",
-  "prompt": "Realistic science-documentary visualization inside a fingertip: a network of red blood vessels beneath the skin with thin glowing nerve fibres beside them, the vessels visibly narrowing, dark background, realistic tissue textures",
+  "prompt": "Realistic 3D medical visualization of red branching blood vessels inside human tissue with a thin yellow nerve fibre running alongside, one section of the main blood vessel clearly narrowed and squeezed, dark background, realistic wet tissue textures",
   "motion": "The red blood vessels slowly narrow and squeeze while faint pulses of light travel along the nerve fibres."
  },
  {
   "n": 5,
   "engine": "photo",
-  "prompt": "Extreme macro of the pad of a wet index finger covered in deep wavy ridges and grooves like a prune, studio light grazing from the side to show the texture, dark background",
+  "prompt": "Extreme macro photograph of the pad of a human fingertip after soaking in water for half an hour, the skin deeply puckered with many wavy wrinkles and grooves exactly like a prune, side lighting showing the deep texture, water drops in the grooves, dark background",
   "motion": "The camera slowly glides across the ridged fingertip as a drop of water trickles along a groove."
  },
  {
@@ -44,13 +44,13 @@
  {
   "n": 7,
   "engine": "photo",
-  "prompt": "A young woman sitting on the edge of a swimming pool looking curiously at her wrinkled fingertips held up close to her face, bright summer daylight, blue pool water behind",
+  "prompt": "A woman in a swimsuit sitting at the edge of a swimming pool holding her hand up in front of her and looking down at her fingertips with a curious, slightly amused expression, calm, bright summer daylight, blue water behind",
   "motion": "She turns her hand slowly and rubs her wrinkled fingertips together while the pool water sparkles behind her."
  },
  {
   "n": 8,
   "engine": "photo",
-  "prompt": "Low close-up of a car tyre rolling through a puddle on a wet asphalt road in the rain, water spraying out of the tread grooves",
+  "prompt": "Low close-up of a car tyre driving fast through a deep rain puddle on a wet asphalt road, a big spray of water flying out from the tyre tread, rain falling, motion",
   "motion": "The tyre rolls forward through the puddle and water sprays out of the tread grooves in sheets."
  },
  {
