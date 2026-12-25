@@ -1,7 +1,7 @@
 [
  {
   "n": 0,
-  "engine": "photo",
+  "engine": "nano",
   "prompt": "Extreme macro photograph of a human index fingertip after a long bath, the fingertip pad covered in deep prune-like wrinkles and many raised wavy ridges, pale puckered skin like a raisin, water droplets clinging to it, held just above clear bath water, soft window light",
   "motion": "The fingertip slowly lifts out of the water as drops run down the wrinkles and fall, ripples spreading."
  },
@@ -31,7 +31,7 @@
  },
  {
   "n": 5,
-  "engine": "photo",
+  "engine": "nano",
   "prompt": "Extreme macro photograph of the pad of a human fingertip after soaking in water for half an hour, the skin deeply puckered with many wavy wrinkles and grooves exactly like a prune, side lighting showing the deep texture, water drops in the grooves, dark background",
   "motion": "The camera slowly glides across the ridged fingertip as a drop of water trickles along a groove."
  },
