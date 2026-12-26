@@ -14,8 +14,8 @@
  {
   "n": 2,
   "engine": "photo",
-  "prompt": "Close-up of a solid block of pale candle wax sinking to the bottom of a clear glass beaker filled with hot melted golden wax, on a lab bench, warm light",
-  "motion": "The solid wax block slowly sinks down through the melted wax to the bottom of the beaker."
+  "prompt": "Close-up side view through a clear glass beaker on a lab bench, full of transparent molten golden wax, an irregular opaque white chunk of solid wax resting on the bottom of the beaker under the liquid, no wick, no candle, warm light",
+  "motion": "A second white chunk of solid wax drops into the molten wax and slowly sinks to the bottom beside the first."
  },
  {
   "n": 3,
@@ -62,8 +62,8 @@
  {
   "n": 10,
   "engine": "cgi",
-  "prompt": "Realistic science documentary cutaway of a lake in winter, a sheet of white ice on top, cold blue water below it and slightly warmer deeper water settling at the bottom, faint glowing arrows showing water sinking, muddy lake bed",
-  "motion": "Faint glowing arrows slowly drift downward as the cold water layers settle beneath the ice."
+  "prompt": "Realistic science documentary cutaway cross-section of a deep lake in winter, a thick sheet of white ice floating on top, dark blue cold water under it, a slightly lighter blue layer of water pooled along the muddy lake bed, faint glowing arrows pointing DOWNWARD toward the lake bed, no waves",
+  "motion": "Faint glowing arrows slowly drift downward toward the lake bed as the water layers settle beneath the ice."
  },
  {
   "n": 11,
