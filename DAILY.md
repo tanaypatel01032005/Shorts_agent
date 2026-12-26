@@ -140,7 +140,7 @@ still fails, stop and tell Tanay what went wrong instead of sending a weak video
   Do NOT publish it.
 - Write `data/pending/<seed folder>.json`: `{"seed", "postId", "title", "render_run_id", "created"}`
   (created = now, ISO with timezone). `git add -f data/pending`, commit, push.
-- At 7:30 am IST (if you are ready earlier, `sleep` until then; if later, send it as soon as it is ready),
+- At 7:30 pm IST (if you are ready earlier, `sleep` until then; if later, send it as soon as it is ready),
   send him the checked video in Telegram with ✅ Post / ❌ Skip buttons:
   `gh api -X POST repos/tanaypatel01032005/Shorts_agent/actions/workflows/notify.yml/dispatches -f ref=main -f 'inputs[kind]=video' -f 'inputs[seed]=<seed folder>' -f 'inputs[run_id]=<render run id>' -f 'inputs[message]=<caption>'`
   Caption: "🎬 <title>", a blank line, one sentence on what the video explains, a blank line, then
@@ -148,10 +148,10 @@ still fails, stop and tell Tanay what went wrong instead of sending a weak video
 - Right after, start the tap watcher for 180 minutes:
   `gh api -X POST repos/tanaypatel01032005/Shorts_agent/actions/workflows/approve.yml/dispatches -f ref=main -f 'inputs[watch_minutes]=180'`
 - Wait for his tap: every 30 s `git pull -q` and look for `data/decisions/<seed folder>.json` with an `at`
-  later than the pending file's `created` (loop inside Bash calls of up to 9 minutes each), until 10:30 am IST.
+  later than the pending file's `created` (loop inside Bash calls of up to 9 minutes each), until 10:30 pm IST.
   - `approve`: publish straight away, exactly as PUBLISH.md step 2 says for an approve (publish the one
     draft, so YouTube and Instagram go out together; wait for both; log the links; move the pending file
     to `data/done/`; push; send him both links in Telegram). Then end with a one-line summary here.
   - `deny`: log it as skipped as PUBLISH.md says, push, and end.
-  - No tap by 10:30: end with a short message here (topic, what you checked, credits used, waiting for
+  - No tap by 10:30 pm: end with a short message here (topic, what you checked, credits used, waiting for
     his tap). The hourly publish task (PUBLISH.md) posts it as soon as he taps later in the day.
