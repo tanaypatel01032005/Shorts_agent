@@ -1,0 +1,169 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why do shoelaces come undone, even when nobody touches them?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why do shoelaces come undone, even when nobody touches them?",
+ "primary_keyword": "why do shoelaces come untied",
+ "title": "Why Do Shoelaces Come Untied? Science Explains #shorts",
+ "hook_text": "Why do laces untie?",
+ "segments": [
+  {
+   "text": "Why do shoelaces come undone, even when nobody touches them?",
+   "on_screen": "Why laces untie?",
+   "image": null,
+   "scene": "Slow-motion close-up at ground level of a plain white running shoe mid-stride on a red running track, its untied shoelace ends flying loose in the air, low evening sun, shallow depth of field, no logos",
+   "scenes": [
+    "Slow-motion close-up at ground level of a plain white running shoe mid-stride on a red running track, its untied shoelace ends flying loose in the air, low evening sun, shallow depth of field, no logos",
+    "Close-up of a person's feet walking on a city pavement in plain canvas sneakers, one shoelace bow hanging loose and half undone, natural daylight, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "Stamping won't do it. Neither will swinging.",
+   "on_screen": "Not stamping alone",
+   "image": null,
+   "scene": "Close-up of a plain sneaker with a neatly tied shoelace bow stamping down hard on a concrete floor in a gym, a little dust puff, side view, no logos",
+   "scenes": [
+    "Close-up of a plain sneaker with a neatly tied shoelace bow stamping down hard on a concrete floor in a gym, a little dust puff, side view, no logos",
+    "A person sitting on a lab table swinging one leg back and forth, wearing plain sneakers with tied laces, bright university lab, side view, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg",
+    "shots/3.jpg"
+   ]
+  },
+  {
+   "text": "In 2017, engineers filmed a runner's laces in slow motion.",
+   "on_screen": "Filmed in 2017",
+   "image": null,
+   "scene": "A young woman running on a treadmill in a university gym, a high-speed camera on a tripod pointed at her plain sneakers, lab equipment around, bright light, no logos",
+   "scenes": [
+    "A young woman running on a treadmill in a university gym, a high-speed camera on a tripod pointed at her plain sneakers, lab equipment around, bright light, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "Each step hits the knot with seven times gravity, beating roller coasters.",
+   "on_screen": "7 times gravity",
+   "image": null,
+   "scene": "Extreme slow-motion close-up of a running shoe heel striking wet asphalt, water splashing out, the tied shoelace knot jolting on impact, low angle, no logos",
+   "scenes": [
+    "Extreme slow-motion close-up of a running shoe heel striking wet asphalt, water splashing out, the tied shoelace knot jolting on impact, low angle, no logos",
+    "A roller coaster train plunging down a steep drop against a blue sky, riders with arms raised, wide shot"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg",
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "That jolt loosens the knot, just slightly.",
+   "on_screen": "Knot loosens",
+   "image": null,
+   "scene": "Extreme macro photograph of a shoelace bow knot on a sneaker, the woven cotton lace fibres visible, the centre of the knot slightly loose, soft side light, shallow depth of field, no logos",
+   "scenes": [
+    "Extreme macro photograph of a shoelace bow knot on a sneaker, the woven cotton lace fibres visible, the centre of the knot slightly loose, soft side light, shallow depth of field, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "But that's only half of it.",
+   "on_screen": "Only half of it",
+   "image": null,
+   "scene": "Low rear view of a runner's legs and feet in plain sneakers running along an empty park path at dusk, golden light, motion, no logos",
+   "scenes": [
+    "Low rear view of a runner's legs and feet in plain sneakers running along an empty park path at dusk, golden light, motion, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "Your swinging leg whips the loose ends, tugging the loops open.",
+   "on_screen": "Ends whip the loops",
+   "image": null,
+   "scene": "Slow-motion close-up of a shoelace bow on a sneaker during a running stride, the two loops and loose ends stretched and flung forward by the swinging foot, motion blur background, no logos",
+   "scenes": [
+    "Slow-motion close-up of a shoelace bow on a sneaker during a running stride, the two loops and loose ends stretched and flung forward by the swinging foot, motion blur background, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg"
+   ]
+  },
+  {
+   "text": "Then the knot fails in just one or two strides.",
+   "on_screen": "1 or 2 strides",
+   "image": null,
+   "scene": "Close-up of a runner's sneaker on a track with the shoelace just coming completely untied, both lace ends trailing on the ground, side view, no logos",
+   "scenes": [
+    "Close-up of a runner's sneaker on a track with the shoelace just coming completely untied, both lace ends trailing on the ground, side view, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "So stamp plus swing, together, unties your laces.",
+   "on_screen": "Stamp plus swing",
+   "image": null,
+   "scene": "Side view at ankle height of a jogger's feet in plain sneakers running on a forest trail, one foot landing and the other swinging forward, laces flapping, morning light, no logos",
+   "scenes": [
+    "Side view at ankle height of a jogger's feet in plain sneakers running on a forest trail, one foot landing and the other swinging forward, laces flapping, morning light, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg"
+   ]
+  },
+  {
+   "text": "Loop the other way, so the bow lies across your shoe, and it stays tied.",
+   "on_screen": "Loop the other way",
+   "image": null,
+   "scene": "Overhead close-up of two hands tying a shoelace bow on a plain white sneaker, making the second loop, wooden floor, soft daylight, no logos",
+   "scenes": [
+    "Overhead close-up of two hands tying a shoelace bow on a plain white sneaker, making the second loop, wooden floor, soft daylight, no logos",
+    "Top-down close-up of a plain sneaker with a neat, tight shoelace bow lying straight across the shoe from side to side, wooden floor, soft daylight, no logos"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/12.jpg",
+    "shots/13.jpg"
+   ]
+  }
+ ],
+ "description": "Your laces were tight this morning, so what pulls them apart while you walk?\n\nExtra fact: in lab tests, adding just a few grams of weight to the lace tips made knots fail even faster, and longer loose ends make it worse. Double knots fail less often, but they can still come loose.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://www.npr.org/sections/health-shots/2017/04/17/523636317/untangling-the-mystery-of-why-shoelaces-come-untied\nhttps://www.scientificamerican.com/article/unravelling-why-shoelace-knots-fail/\nhttps://www.pbs.org/newshour/science/science-behind-shoelace-knot-doomed-fail\n\n#science #physics #lifehacks #shorts",
+ "ig_caption": "Your shoelaces are not being lazy 👟\n\nIn lab tests, heavier lace tips and longer loose ends made knots fail even faster. A double knot helps, but it can still slip.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#science #physics #lifehacks #didyouknow #funfacts #explained #tinylightbulb",
+ "tags": [
+  "why do shoelaces come untied",
+  "shoelaces",
+  "shoelace knot",
+  "how to tie shoes",
+  "physics",
+  "science facts",
+  "science shorts"
+ ],
+ "script": "Why do shoelaces come undone, even when nobody touches them? Stamping won't do it. Neither will swinging. In 2017, engineers filmed a runner's laces in slow motion. Each step hits the knot with seven times gravity, beating roller coasters. That jolt loosens the knot, just slightly. But that's only half of it. Your swinging leg whips the loose ends, tugging the loops open. Then the knot fails in just one or two strides. So stamp plus swing, together, unties your laces. Loop the other way, so the bow lies across your shoe, and it stays tied.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (NPR, Scientific American, PBS NewsHour on Gregg, Daily-Diamond and O'Reilly 2017, Proc. R. Soc. A)."
+ }
+}
