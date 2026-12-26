@@ -2,7 +2,7 @@
  {
   "n": 0,
   "engine": "photo",
-  "prompt": "Slow-motion close-up at ground level of a plain white running shoe mid-stride on a red running track, its untied shoelace ends flying loose in the air, low evening sun, shallow depth of field, no logos",
+  "prompt": "Dramatic low-angle slow-motion action photo of a runner's foot in a plain white running shoe lifted mid-stride on a red track, the shoelaces completely untied, both long lace ends flying wildly in the air, golden evening backlight, motion blur, no logos",
   "motion": "The shoe lifts off the track and the loose shoelace ends whip and flap through the air in slow motion."
  },
  {
@@ -44,7 +44,7 @@
  {
   "n": 7,
   "engine": "photo",
-  "prompt": "Extreme macro photograph of a shoelace bow knot on a sneaker, the woven cotton lace fibres visible, the centre of the knot slightly loose, soft side light, shallow depth of field, no logos",
+  "prompt": "Extreme macro photograph of a classic shoelace bow on top of a plain grey sneaker, two neat loops and two loose ends, the central knot of the bow slightly loosened with a small gap, woven cotton fibres visible, soft side light, shallow depth of field, no logos",
   "motion": "The knot slowly slackens as the lace strands slide apart a few millimetres."
  },
  {
@@ -62,7 +62,7 @@
  {
   "n": 10,
   "engine": "photo",
-  "prompt": "Close-up of a runner's sneaker on a track with the shoelace just coming completely untied, both lace ends trailing on the ground, side view, no logos",
+  "prompt": "Side view close-up of a plain grey running shoe with no logos walking on a running track, its shoelaces completely untied and both long lace ends lying and dragging on the ground beside the shoe, no hands, daylight",
   "motion": "The last loop slips free and the untied laces drop and drag along the track as the foot moves."
  },
  {
