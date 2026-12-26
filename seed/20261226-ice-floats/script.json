@@ -1,0 +1,180 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why does ice float, when most frozen solids sink?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why does ice float, when most frozen solids sink?",
+ "primary_keyword": "why does ice float",
+ "title": "Why Does Ice Float? The Weird Science of Water #shorts",
+ "hook_text": "Why does ice float?",
+ "segments": [
+  {
+   "text": "Why does ice float, when most frozen solids sink?",
+   "on_screen": "Why does ice float?",
+   "image": null,
+   "scene": "Slow-motion close-up of three clear ice cubes plunging into a tall glass of water, a big splash and bubbles, the cubes bobbing back up to the surface, dark background, crisp side light",
+   "scenes": [
+    "Slow-motion close-up of three clear ice cubes plunging into a tall glass of water, a big splash and bubbles, the cubes bobbing back up to the surface, dark background, crisp side light",
+    "Wide photo of a huge white iceberg floating in a calm dark blue polar sea, low grey sky, small waves lapping its sides"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "Solid wax sinks in melted wax. Water doesn't.",
+   "on_screen": "Solid wax sinks",
+   "image": null,
+   "scene": "Close-up of a solid block of pale candle wax sinking to the bottom of a clear glass beaker filled with hot melted golden wax, on a lab bench, warm light",
+   "scenes": [
+    "Close-up of a solid block of pale candle wax sinking to the bottom of a clear glass beaker filled with hot melted golden wax, on a lab bench, warm light",
+    "Side view macro of a single clear ice cube floating at the surface of water in a clear glass, the part above and below the waterline visible, bright window light"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg",
+    "shots/3.jpg"
+   ]
+  },
+  {
+   "text": "Its molecules grab each other with hydrogen bonds.",
+   "on_screen": "Hydrogen bonds",
+   "image": null,
+   "scene": "Realistic science documentary visualization of water molecules, red oxygen spheres with two small white hydrogen spheres each, linked to neighbouring molecules by faint glowing blue lines, inside clear liquid water, dark background",
+   "scenes": [
+    "Realistic science documentary visualization of water molecules, red oxygen spheres with two small white hydrogen spheres each, linked to neighbouring molecules by faint glowing blue lines, inside clear liquid water, dark background"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "Freezing locks them into open six-sided rings.",
+   "on_screen": "Six-sided rings",
+   "image": null,
+   "scene": "Realistic science documentary visualization of the crystal lattice of ice, red oxygen and white hydrogen spheres arranged in open hexagonal rings with empty space in the middle, linked by glowing blue lines, frosty dark background",
+   "scenes": [
+    "Realistic science documentary visualization of the crystal lattice of ice, red oxygen and white hydrogen spheres arranged in open hexagonal rings with empty space in the middle, linked by glowing blue lines, frosty dark background",
+    "Extreme macro photograph of a single six-sided snowflake crystal resting on dark wool fabric, intricate symmetric branches, soft light, shallow depth of field"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg",
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "So ice takes nine percent more room than water.",
+   "on_screen": "9 percent bigger",
+   "image": null,
+   "scene": "Close-up of a plastic ice cube tray just out of a freezer, every cube frozen with a small rounded dome rising above the rim, frost on the edges, kitchen counter, soft light",
+   "scenes": [
+    "Close-up of a plastic ice cube tray just out of a freezer, every cube frozen with a small rounded dome rising above the rim, frost on the edges, kitchen counter, soft light"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "Ninety percent of an iceberg hides underwater.",
+   "on_screen": "90 percent hidden",
+   "image": null,
+   "scene": "Split-level over-under photo at the waterline of a floating iceberg in clear polar sea, the small white tip above the surface and the huge blue ice mass below the water, sunlight rays underwater",
+   "scenes": [
+    "Split-level over-under photo at the waterline of a floating iceberg in clear polar sea, the small white tip above the surface and the huge blue ice mass below the water, sunlight rays underwater"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "But here's the part almost nobody knows.",
+   "on_screen": "Nobody knows this",
+   "image": null,
+   "scene": "Wide photo of a frozen lake at dawn, smooth dark ice with mist drifting low over it, snowy pine forest on the far shore, soft pink light",
+   "scenes": [
+    "Wide photo of a frozen lake at dawn, smooth dark ice with mist drifting low over it, snowy pine forest on the far shore, soft pink light"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg"
+   ]
+  },
+  {
+   "text": "Water is densest at four degrees Celsius, so that layer sinks.",
+   "on_screen": "Densest at 4 C",
+   "image": null,
+   "scene": "Realistic science documentary cutaway of a lake in winter, a sheet of white ice on top, cold blue water below it and slightly warmer deeper water settling at the bottom, faint glowing arrows showing water sinking, muddy lake bed",
+   "scenes": [
+    "Realistic science documentary cutaway of a lake in winter, a sheet of white ice on top, cold blue water below it and slightly warmer deeper water settling at the bottom, faint glowing arrows showing water sinking, muddy lake bed"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "Lakes freeze from the top, and fish survive below.",
+   "on_screen": "Fish survive below",
+   "image": null,
+   "scene": "Underwater photo beneath a frozen lake, a few perch fish swimming slowly below the flat white ice ceiling, pale light filtering through the ice, green water",
+   "scenes": [
+    "Underwater photo beneath a frozen lake, a few perch fish swimming slowly below the flat white ice ceiling, pale light filtering through the ice, green water"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg"
+   ]
+  },
+  {
+   "text": "So ice floats because freezing spreads its molecules apart.",
+   "on_screen": "Freezing spreads it",
+   "image": null,
+   "scene": "Macro photo of a clear ice cube floating and melting in a glass of water, tiny air bubbles trapped inside, water droplets, backlit, dark background",
+   "scenes": [
+    "Macro photo of a clear ice cube floating and melting in a glass of water, tiny air bubbles trapped inside, water droplets, backlit, dark background"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/12.jpg"
+   ]
+  },
+  {
+   "text": "And that icy lid keeps lakes liquid all winter.",
+   "on_screen": "Icy lid all winter",
+   "image": null,
+   "scene": "Wide low-angle photo of a vast frozen lake at sunset, clear dark ice with white cracks in the foreground, snow-covered hills in the distance, golden light",
+   "scenes": [
+    "Wide low-angle photo of a vast frozen lake at sunset, clear dark ice with white cracks in the foreground, snow-covered hills in the distance, golden light"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/13.jpg"
+   ]
+  }
+ ],
+ "description": "Almost every solid is heavier than its own liquid, so how does frozen water end up on top?\n\nExtra fact: a cube of ice weighs about 0.917 grams per cubic centimetre, while liquid water is close to 1.000. That swelling on freezing is also what cracks water pipes on cold nights.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://www.livescience.com/chemistry/why-does-ice-float\nhttps://chem.libretexts.org/Bookshelves/Introductory_Chemistry/Introductory_Chemistry_(CK-12)/15:_Water/15.02:_Structure_of_Ice\nhttp://www.wtamu.edu/~cbaird/sq/2013/12/05/why-does-ice-form-on-the-top-of-a-lake/\nhttps://usgs.gov/media/images/ninety-percent-iceberg-below-waterline\n\n#science #chemistry #water #shorts",
+ "ig_caption": "Ice should sink. It doesn't 🧊\n\nWhen water freezes it swells, which is the same reason pipes can crack on a frosty night.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#science #chemistry #water #didyouknow #funfacts #explained #tinylightbulb",
+ "tags": [
+  "why does ice float",
+  "ice",
+  "water density",
+  "hydrogen bonds",
+  "chemistry",
+  "science facts",
+  "science shorts"
+ ],
+ "script": "Why does ice float, when most frozen solids sink? Solid wax sinks in melted wax. Water doesn't. Its molecules grab each other with hydrogen bonds. Freezing locks them into open six-sided rings. So ice takes nine percent more room than water. Ninety percent of an iceberg hides underwater. But here's the part almost nobody knows. Water is densest at four degrees Celsius, so that layer sinks. Lakes freeze from the top, and fish survive below. So ice floats because freezing spreads its molecules apart. And that icy lid keeps lakes liquid all winter.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (Live Science, LibreTexts CK-12, WTAMU Baird, USGS, USCG NAVCEN)."
+ }
+}

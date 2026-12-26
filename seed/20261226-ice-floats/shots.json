@@ -1,0 +1,86 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "Slow-motion close-up of three clear ice cubes plunging into a tall glass of water, a big splash and bubbles, the cubes bobbing back up to the surface, dark background, crisp side light",
+  "motion": "The ice cubes plunge into the water with a splash, bubbles swirl, and the cubes bob back up to float at the surface."
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "Wide photo of a huge white iceberg floating in a calm dark blue polar sea, low grey sky, small waves lapping its sides",
+  "motion": "Small waves lap against the iceberg and slow clouds drift behind it, gentle slow camera push-in."
+ },
+ {
+  "n": 2,
+  "engine": "photo",
+  "prompt": "Close-up of a solid block of pale candle wax sinking to the bottom of a clear glass beaker filled with hot melted golden wax, on a lab bench, warm light",
+  "motion": "The solid wax block slowly sinks down through the melted wax to the bottom of the beaker."
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "Side view macro of a single clear ice cube floating at the surface of water in a clear glass, the part above and below the waterline visible, bright window light",
+  "motion": "The ice cube bobs gently at the surface and tiny ripples spread across the water."
+ },
+ {
+  "n": 4,
+  "engine": "cgi",
+  "prompt": "Realistic science documentary visualization of water molecules, red oxygen spheres with two small white hydrogen spheres each, linked to neighbouring molecules by faint glowing blue lines, inside clear liquid water, dark background",
+  "motion": "The water molecules jostle and tumble while the faint glowing bonds between them flicker on and off."
+ },
+ {
+  "n": 5,
+  "engine": "cgi",
+  "prompt": "Realistic science documentary visualization of the crystal lattice of ice, red oxygen and white hydrogen spheres arranged in open hexagonal rings with empty space in the middle, linked by glowing blue lines, frosty dark background",
+  "motion": "The camera slowly glides through the hexagonal lattice as the molecules settle and lock into place."
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "Extreme macro photograph of a single six-sided snowflake crystal resting on dark wool fabric, intricate symmetric branches, soft light, shallow depth of field",
+  "motion": "Tiny ice crystals sparkle as the snowflake slowly rotates, gentle camera push-in."
+ },
+ {
+  "n": 7,
+  "engine": "photo",
+  "prompt": "Close-up of a plastic ice cube tray just out of a freezer, every cube frozen with a small rounded dome rising above the rim, frost on the edges, kitchen counter, soft light",
+  "motion": "Frosty mist drifts off the tray and the camera slowly pushes in on the domed ice cubes."
+ },
+ {
+  "n": 8,
+  "engine": "photo",
+  "prompt": "Split-level over-under photo at the waterline of a floating iceberg in clear polar sea, the small white tip above the surface and the huge blue ice mass below the water, sunlight rays underwater",
+  "motion": "Light rays shimmer through the water and the waterline gently rises and falls against the iceberg."
+ },
+ {
+  "n": 9,
+  "engine": "photo",
+  "prompt": "Wide photo of a frozen lake at dawn, smooth dark ice with mist drifting low over it, snowy pine forest on the far shore, soft pink light",
+  "motion": "Mist drifts slowly across the frozen lake surface as the morning light grows."
+ },
+ {
+  "n": 10,
+  "engine": "cgi",
+  "prompt": "Realistic science documentary cutaway of a lake in winter, a sheet of white ice on top, cold blue water below it and slightly warmer deeper water settling at the bottom, faint glowing arrows showing water sinking, muddy lake bed",
+  "motion": "Faint glowing arrows slowly drift downward as the cold water layers settle beneath the ice."
+ },
+ {
+  "n": 11,
+  "engine": "photo",
+  "prompt": "Underwater photo beneath a frozen lake, a few perch fish swimming slowly below the flat white ice ceiling, pale light filtering through the ice, green water",
+  "motion": "The fish swim slowly under the ice, fins moving, as pale light flickers through from above."
+ },
+ {
+  "n": 12,
+  "engine": "photo",
+  "prompt": "Macro photo of a clear ice cube floating and melting in a glass of water, tiny air bubbles trapped inside, water droplets, backlit, dark background",
+  "motion": "The ice cube slowly turns as it floats and drops of meltwater slide down its sides."
+ },
+ {
+  "n": 13,
+  "engine": "photo",
+  "prompt": "Wide low-angle photo of a vast frozen lake at sunset, clear dark ice with white cracks in the foreground, snow-covered hills in the distance, golden light",
+  "motion": "Fine snow blows across the ice surface and the sunset light slowly shifts, gentle camera glide forward."
+ }
+]
