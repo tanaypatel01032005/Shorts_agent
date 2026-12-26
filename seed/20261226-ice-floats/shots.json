@@ -3,7 +3,7 @@
   "n": 0,
   "engine": "photo",
   "prompt": "Slow-motion close-up of three clear ice cubes plunging into a tall glass of water, a big splash and bubbles, the cubes bobbing back up to the surface, dark background, crisp side light",
-  "motion": "The ice cubes plunge into the water with a splash, bubbles swirl, and the cubes bob back up to float at the surface."
+  "motion": "Bubbles fizz upward and the ice cubes drift up through the water to the surface, where they bob and float, static camera."
  },
  {
   "n": 1,
@@ -15,7 +15,7 @@
   "n": 2,
   "engine": "photo",
   "prompt": "Close-up side view through a clear glass beaker on a lab bench, full of transparent molten golden wax, an irregular opaque white chunk of solid wax resting on the bottom of the beaker under the liquid, no wick, no candle, warm light",
-  "motion": "A second white chunk of solid wax drops into the molten wax and slowly sinks to the bottom beside the first."
+  "motion": "The white wax block stays resting on the bottom of the beaker while the molten golden wax above it gently shimmers and swirls, slow camera push-in, nothing is added."
  },
  {
   "n": 3,
@@ -45,7 +45,7 @@
   "n": 7,
   "engine": "photo",
   "prompt": "Close-up of a plastic ice cube tray just out of a freezer, every cube frozen with a small rounded dome rising above the rim, frost on the edges, kitchen counter, soft light",
-  "motion": "Frosty mist drifts off the tray and the camera slowly pushes in on the domed ice cubes."
+  "motion": "Static ice cube tray on the counter, cold frosty mist curls up from the domed ice cubes, very slow camera push-in, the tray does not move."
  },
  {
   "n": 8,
