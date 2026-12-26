@@ -69,7 +69,7 @@
    ]
   },
   {
-   "text": "So ice takes nine percent more room than water.",
+   "text": "So ice takes nine percent more room.",
    "on_screen": "9 percent bigger",
    "image": null,
    "scene": "Close-up of a plastic ice cube tray just out of a freezer, every cube frozen with a small rounded dome rising above the rim, frost on the edges, kitchen counter, soft light",
@@ -108,7 +108,7 @@
    ]
   },
   {
-   "text": "Water is densest at four degrees Celsius, so that layer sinks.",
+   "text": "Water at four degrees is densest, so it sinks.",
    "on_screen": "Densest at 4 C",
    "image": null,
    "scene": "Realistic science documentary cutaway cross-section of a deep lake in winter, a thick sheet of white ice floating on top, dark blue cold water under it, a slightly lighter blue layer of water pooled along the muddy lake bed, faint glowing arrows pointing DOWNWARD toward the lake bed, no waves",
@@ -134,8 +134,8 @@
    ]
   },
   {
-   "text": "So ice floats because freezing spreads its molecules apart.",
-   "on_screen": "Freezing spreads it",
+   "text": "Freezing spreads water out, so ice floats.",
+   "on_screen": "Ice is less dense",
    "image": null,
    "scene": "Macro photo of a clear ice cube floating and melting in a glass of water, tiny air bubbles trapped inside, water droplets, backlit, dark background",
    "scenes": [
@@ -171,7 +171,7 @@
   "science facts",
   "science shorts"
  ],
- "script": "Why does ice float, when most frozen solids sink? Solid wax sinks in melted wax. Water doesn't. Its molecules grab each other with hydrogen bonds. Freezing locks them into open six-sided rings. So ice takes nine percent more room than water. Ninety percent of an iceberg hides underwater. But here's the part almost nobody knows. Water is densest at four degrees Celsius, so that layer sinks. Lakes freeze from the top, and fish survive below. So ice floats because freezing spreads its molecules apart. And that icy lid keeps lakes liquid all winter.",
+ "script": "Why does ice float, when most frozen solids sink? Solid wax sinks in melted wax. Water doesn't. Its molecules grab each other with hydrogen bonds. Freezing locks them into open six-sided rings. So ice takes nine percent more room. Ninety percent of an iceberg hides underwater. But here's the part almost nobody knows. Water at four degrees is densest, so it sinks. Lakes freeze from the top, and fish survive below. Freezing spreads water out, so ice floats. And that icy lid keeps lakes liquid all winter.",
  "image_credits": [],
  "editor_review": {
   "score": 9,
