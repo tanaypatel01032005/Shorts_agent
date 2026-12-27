@@ -1,0 +1,86 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "Dramatic slow-motion photo of a slice of golden buttered toast tumbling through the air in mid-fall above a kitchen floor, tilted on its side, crumbs flying off, morning window light, dark blurred kitchen background",
+  "motion": "The slice of toast tumbles and spins through the air as it falls, crumbs scatter, slow motion, static camera."
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "Close-up of a slice of buttered toast lying butter side down on a grey tiled kitchen floor, a greasy smear of butter on the tiles at its edge, crumbs around it, soft morning light, low angle",
+  "motion": "The toast lands flat with a small bounce and crumbs skitter across the tiles, slow camera push-in."
+ },
+ {
+  "n": 2,
+  "engine": "photo",
+  "prompt": "Macro close-up of a pat of yellow butter melting on a slice of golden toast, glistening, shallow depth of field, warm morning light",
+  "motion": "The butter slowly melts and slides across the hot toast, glistening, slow camera push-in."
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "Side view of the edge of a wooden kitchen table at seat height, a white plate with a slice of buttered toast sitting near the edge, kitchen floor visible below, soft daylight",
+  "motion": "Soft sunlight shifts across the table while the plate is gently nudged toward the edge, slow camera push-in."
+ },
+ {
+  "n": 4,
+  "engine": "photo",
+  "prompt": "Close-up side view of a slice of buttered toast sliding off the edge of a white plate at the edge of a wooden table, half of the slice hanging over the edge and tipping downward, butter side up, kitchen background",
+  "motion": "The toast slides off the plate, its overhanging edge dips down and the slice starts to tip and rotate over the table edge."
+ },
+ {
+  "n": 5,
+  "engine": "cgi",
+  "prompt": "Realistic science documentary visualization of a slice of buttered toast falling from the edge of a wooden table, a faint glowing blue curved arrow arcing around the slice showing its rotation, dark studio background, realistic materials",
+  "motion": "The toast rotates slowly as it falls while the glowing curved arrow traces the direction of the spin."
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "Side view of a slice of buttered toast mid-fall halfway between a wooden kitchen table top and the tiled floor, the slice turned on its edge, the table leg beside it, crisp daylight, motion blur",
+  "motion": "The toast turns over in the air as it drops past the table leg toward the floor, slow motion."
+ },
+ {
+  "n": 7,
+  "engine": "photo",
+  "prompt": "Overhead close-up of a slice of toast face down on a white tiled kitchen floor, only the plain crust side visible, a little melted butter oozing out at the edges, crumbs",
+  "motion": "Melted butter oozes slowly out from under the toast onto the tiles, very slow camera push-in."
+ },
+ {
+  "n": 8,
+  "engine": "photo",
+  "prompt": "Cozy empty kitchen at sunrise, beams of golden sunlight through a window with dust floating in the light, a wooden table with a plate of toast and a cup of coffee, warm tones",
+  "motion": "Dust drifts through the sunbeams and steam curls up from the coffee cup, slow camera push-in."
+ },
+ {
+  "n": 9,
+  "engine": "photo",
+  "prompt": "Wide photo of an absurdly tall wooden dining table, its top three metres high, in a high-ceilinged empty hall, an ordinary adult standing beside one of its long legs reaching only a third of its height, a plate on the very top, soft daylight",
+  "motion": "The person looks up and slowly walks around the towering table leg, slow camera tilt upward."
+ },
+ {
+  "n": 10,
+  "engine": "photo",
+  "prompt": "Photo of an ordinary adult man standing beside a kitchen table, the table top reaching roughly his hip, both fully visible, plain modern kitchen, natural light, full body shot",
+  "motion": "The man rests a hand on the table and leans slightly, curtains sway gently, slow camera push-in."
+ },
+ {
+  "n": 11,
+  "engine": "photo",
+  "prompt": "Close-up of a wooden door frame with pencil height marks and a measuring tape hanging down beside it, an adult hand pressing a flat book on top of a head at the frame, warm home light",
+  "motion": "The hand slides the book down onto the head and the measuring tape sways gently."
+ },
+ {
+  "n": 12,
+  "engine": "photo",
+  "prompt": "Family breakfast scene, a child's hand knocking a slice of buttered toast off the edge of a wooden kitchen table, the toast just leaving the table and tipping, milk glass and plates nearby, morning light, shallow depth of field",
+  "motion": "The toast slips off the table edge and starts to tumble, the child's hand pulls back, slow motion."
+ },
+ {
+  "n": 13,
+  "engine": "photo",
+  "prompt": "Slow-motion close-up at floor level of a slice of buttered toast hitting a tiled kitchen floor butter side down, crumbs bursting outward, soft morning light",
+  "motion": "The toast slaps onto the floor and crumbs burst outward in slow motion, static camera."
+ }
+]

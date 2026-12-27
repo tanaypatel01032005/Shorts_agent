@@ -1,0 +1,158 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why does toast land butter down, when it should be fifty-fifty?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why does toast land butter down, when it should be fifty-fifty?",
+ "primary_keyword": "why does toast land butter side down",
+ "title": "Why Does Toast Land Butter Side Down? Physics Explains #shorts",
+ "hook_text": "Why toast lands butter down",
+ "segments": [
+  {
+   "text": "Why does toast land butter down, when it should be fifty-fifty?",
+   "on_screen": "Butter side down?",
+   "image": null,
+   "scene": "Dramatic slow-motion photo of a slice of golden buttered toast tumbling through the air in mid-fall above a kitchen floor, tilted on its side, crumbs flying off, morning window light, dark blurred kitchen background",
+   "scenes": [
+    "Dramatic slow-motion photo of a slice of golden buttered toast tumbling through the air in mid-fall above a kitchen floor, tilted on its side, crumbs flying off, morning window light, dark blurred kitchen background",
+    "Close-up of a slice of buttered toast lying butter side down on a grey tiled kitchen floor, a greasy smear of butter on the tiles at its edge, crumbs around it, soft morning light, low angle"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "It's not the butter. It's the table.",
+   "on_screen": "Blame the table",
+   "image": null,
+   "scene": "Macro close-up of a pat of yellow butter melting on a slice of golden toast, glistening, shallow depth of field, warm morning light",
+   "scenes": [
+    "Macro close-up of a pat of yellow butter melting on a slice of golden toast, glistening, shallow depth of field, warm morning light",
+    "Side view of the edge of a wooden kitchen table at seat height, a white plate with a slice of buttered toast sitting near the edge, kitchen floor visible below, soft daylight"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg",
+    "shots/3.jpg"
+   ]
+  },
+  {
+   "text": "Sliding off a plate, the tipping edge starts it spinning.",
+   "on_screen": "Edge tips, it spins",
+   "image": null,
+   "scene": "Close-up side view of a slice of buttered toast sliding off the edge of a white plate at the edge of a wooden table, half of the slice hanging over the edge and tipping downward, butter side up, kitchen background",
+   "scenes": [
+    "Close-up side view of a slice of buttered toast sliding off the edge of a white plate at the edge of a wooden table, half of the slice hanging over the edge and tipping downward, butter side up, kitchen background",
+    "Realistic science documentary visualization of a slice of buttered toast falling from the edge of a wooden table, a faint glowing blue curved arrow arcing around the slice showing its rotation, dark studio background, realistic materials"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/4.jpg",
+    "shots/5.jpg"
+   ]
+  },
+  {
+   "text": "A 75 centimetre fall gives only half a turn: butter down.",
+   "on_screen": "Only half a turn",
+   "image": null,
+   "scene": "Side view of a slice of buttered toast mid-fall halfway between a wooden kitchen table top and the tiled floor, the slice turned on its edge, the table leg beside it, crisp daylight, motion blur",
+   "scenes": [
+    "Side view of a slice of buttered toast mid-fall halfway between a wooden kitchen table top and the tiled floor, the slice turned on its edge, the table leg beside it, crisp daylight, motion blur",
+    "Overhead close-up of a slice of toast face down on a white tiled kitchen floor, only the plain crust side visible, a little melted butter oozing out at the edges, crumbs"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/6.jpg",
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "But here's the part almost nobody knows.",
+   "on_screen": "Nobody knows this",
+   "image": null,
+   "scene": "Cozy empty kitchen at sunrise, beams of golden sunlight through a window with dust floating in the light, a wooden table with a plate of toast and a cup of coffee, warm tones",
+   "scenes": [
+    "Cozy empty kitchen at sunrise, beams of golden sunlight through a window with dust floating in the light, a wooden table with a plate of toast and a cup of coffee, warm tones"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "A full flip needs a three metre table.",
+   "on_screen": "3 metre table",
+   "image": null,
+   "scene": "Wide photo of an absurdly tall wooden dining table, its top three metres high, in a high-ceilinged empty hall, an ordinary adult standing beside one of its long legs reaching only a third of its height, a plate on the very top, soft daylight",
+   "scenes": [
+    "Wide photo of an absurdly tall wooden dining table, its top three metres high, in a high-ceilinged empty hall, an ordinary adult standing beside one of its long legs reaching only a third of its height, a plate on the very top, soft daylight"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg"
+   ]
+  },
+  {
+   "text": "Tables are half our height, and we can't grow twice as tall.",
+   "on_screen": "We cannot grow taller",
+   "image": null,
+   "scene": "Photo of an ordinary adult man standing beside a kitchen table, the table top reaching roughly his hip, both fully visible, plain modern kitchen, natural light, full body shot",
+   "scenes": [
+    "Photo of an ordinary adult man standing beside a kitchen table, the table top reaching roughly his hip, both fully visible, plain modern kitchen, natural light, full body shot",
+    "Close-up of a wooden door frame with pencil height marks and a measuring tape hanging down beside it, an adult hand pressing a flat book on top of a head at the frame, warm home light"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/10.jpg",
+    "shots/11.jpg"
+   ]
+  },
+  {
+   "text": "So toast lands butter down because we're short.",
+   "on_screen": "Because we are short",
+   "image": null,
+   "scene": "Family breakfast scene, a child's hand knocking a slice of buttered toast off the edge of a wooden kitchen table, the toast just leaving the table and tipping, milk glass and plates nearby, morning light, shallow depth of field",
+   "scenes": [
+    "Family breakfast scene, a child's hand knocking a slice of buttered toast off the edge of a wooden kitchen table, the toast just leaving the table and tipping, milk glass and plates nearby, morning light, shallow depth of field"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/12.jpg"
+   ]
+  },
+  {
+   "text": "It won an Ig Nobel Prize, and toast still lands butter down.",
+   "on_screen": "Ig Nobel 1996",
+   "image": null,
+   "scene": "Slow-motion close-up at floor level of a slice of buttered toast hitting a tiled kitchen floor butter side down, crumbs bursting outward, soft morning light",
+   "scenes": [
+    "Slow-motion close-up at floor level of a slice of buttered toast hitting a tiled kitchen floor butter side down, crumbs bursting outward, soft morning light"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/13.jpg"
+   ]
+  }
+ ],
+ "description": "Murphy's Law says dropped toast always picks the messy side. Is that just bad luck?\n\nExtra fact: the butter on a slice weighs roughly 4 grams against about 35 grams of bread, and it soaks into the middle, so its weight barely changes how the slice tumbles. Push the slice off fast enough, above about 1.6 metres per second, and it hardly spins at all.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://en.wikipedia.org/wiki/Buttered_toast_phenomenon\nhttps://www.sciencefocus.com/science/why-does-toast-often-land-butter-side-down\nhttps://www.scientificamerican.com/article/falling-buttered-toast/\nhttps://fermatslibrary.com/s/tumbling-toast-murphy-s-law-and-i-i-the-fundamental-constants\n\n#science #physics #breakfast #shorts",
+ "ig_caption": "Your toast isn't unlucky. It's doing physics 🍞\n\nThe butter weighs about 4 grams, far too little to matter. Shove the slice off fast and it barely spins.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#science #physics #toast #breakfast #didyouknow #funfacts #explained #tinylightbulb",
+ "tags": [
+  "why does toast land butter side down",
+  "buttered toast",
+  "murphys law",
+  "physics",
+  "rotation",
+  "science facts",
+  "science shorts"
+ ],
+ "script": "Why does toast land butter down, when it should be fifty-fifty? It's not the butter. It's the table. Sliding off a plate, the tipping edge starts it spinning. A 75 centimetre fall gives only half a turn: butter down. But here's the part almost nobody knows. A full flip needs a three metre table. Tables are half our height, and we can't grow twice as tall. So toast lands butter down because we're short. It won an Ig Nobel Prize, and toast still lands butter down.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (Wikipedia, BBC Science Focus, Scientific American / Science Buddies, Matthews 1995 Eur. J. Phys. via Fermat's Library)."
+ }
+}
