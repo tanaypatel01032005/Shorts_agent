@@ -27,7 +27,7 @@
   "n": 4,
   "engine": "cgi",
   "prompt": "Side close-up of a young man with his mouth wide open around a big spoonful of vanilla ice cream, the cold scoop pressed against the roof of his mouth, a faint icy blue glow on his upper palate, eyes starting to squint, dark background, realistic skin, no lines, no text",
-  "motion": "He closes his lips around the spoonful and squints, the spoon stays still at the edge of the frame, nothing else appears, slow camera push-in."
+  "motion": "Almost still: he holds the pose with the spoonful in his open mouth and only his eyes squint slightly, his face keeps its shape, very slow camera push-in."
  },
  {
   "n": 5,
@@ -38,8 +38,8 @@
  {
   "n": 6,
   "engine": "photo",
-  "prompt": "A man sitting on a park bench in summer holding a melting ice cream cone, pressing his other palm to his forehead with eyes closed in pain, warm afternoon light",
-  "motion": "He keeps both palms pressed over his eyes and slowly rubs his forehead while the ice cream cone stays still in his hand, leaves sway behind him, static camera."
+  "prompt": "A young man sitting on a park bench in summer, his right hand holding a soft-serve ice cream cone resting on his knee, his left hand pressed flat against his forehead, eyes shut, wincing, warm afternoon light, full body, exactly two hands",
+  "motion": "He winces and slowly rubs his forehead with his one free hand while the cone stays still in his other hand, leaves sway behind him, static camera."
  },
  {
   "n": 7,
@@ -51,7 +51,7 @@
   "n": 8,
   "engine": "photo",
   "prompt": "Close-up of a woman's face, her fingertips pressing firmly on her forehead and temples, eyes squeezed shut, soft daylight",
-  "motion": "She keeps her eyes closed and slowly massages her temples with her fingertips, her face stays the same person with the same expression, very slow camera push-in."
+  "motion": "Almost still: she holds the pose with her eyes closed and hands on her forehead, only gentle breathing, her face keeps its shape, very slow camera push-in."
  },
  {
   "n": 9,
