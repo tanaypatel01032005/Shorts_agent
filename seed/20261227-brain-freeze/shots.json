@@ -20,8 +20,8 @@
  {
   "n": 3,
   "engine": "photo",
-  "prompt": "Extreme macro of a spoonful of frozen ice cream with frost crystals and cold mist curling off it, dark background, crisp light",
-  "motion": "Cold white mist curls slowly off the frosty ice cream, slow camera push-in."
+  "prompt": "Extreme macro of a frosty scoop of vanilla ice cream on a metal spoon, covered in white frost crystals, faint cold fog sinking downward off it, dark background, crisp light",
+  "motion": "Faint cold fog drifts down off the frosty ice cream, slow camera push-in."
  },
  {
   "n": 4,
@@ -44,7 +44,7 @@
  {
   "n": 7,
   "engine": "cgi",
-  "prompt": "Side profile of a translucent human head, the trigeminal nerve glowing bright yellow with its three branches spreading across the jaw, the cheek and up over the forehead, realistic science documentary visualization, realistic materials and lighting, subtle glowing guide lines, dark background, no text",
+  "prompt": "Side profile of a translucent glass-like human head, a glowing bright yellow nerve starting in front of the ear and fanning into three branches: one along the lower jaw, one across the cheek to the upper lip, and one curving up over the eye socket across the forehead, realistic science documentary visualization, realistic materials and lighting, dark background, no text",
   "motion": "Pulses of light travel along the glowing nerve branches from the mouth up to the forehead, slow camera rotation."
  },
  {
@@ -74,7 +74,7 @@
  {
   "n": 12,
   "engine": "photo",
-  "prompt": "Two friends laughing and eating ice cream cones slowly on a sunny summer day, small bites, blurred park background",
+  "prompt": "Two friends laughing and eating ice cream cones slowly on a park bench on a sunny summer day, blurred green park background, nothing in their laps, no camera",
   "motion": "The friends laugh, lick their ice cream slowly and the trees sway behind them, slow camera push-in."
  }
 ]
