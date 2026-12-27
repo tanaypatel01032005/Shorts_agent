@@ -1,0 +1,80 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "Close-up of a young woman biting a big bite out of a scoop of pink strawberry ice cream on a cone, squeezing her eyes shut and wincing in sudden pain, sunny summer park background, shallow depth of field",
+  "motion": "She bites the ice cream, then squeezes her eyes shut, scrunches her face and lifts her free hand to her forehead."
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "Macro close-up of a scoop of vanilla ice cream on a waffle cone melting in hot sunshine, a creamy drip running down the cone, blurred summer street background",
+  "motion": "Melted ice cream drips slowly down the side of the cone, slow camera push-in."
+ },
+ {
+  "n": 2,
+  "engine": "photo",
+  "prompt": "Close-up of a teenage boy sipping a bright blue icy slushie through a straw from a clear cup, wincing with one eye shut, outdoor summer light",
+  "motion": "He sips through the straw, then winces and shuts his eyes, the crushed ice in the cup shifts."
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "Extreme macro of a spoonful of frozen ice cream with frost crystals and cold mist curling off it, dark background, crisp light",
+  "motion": "Cold white mist curls slowly off the frosty ice cream, slow camera push-in."
+ },
+ {
+  "n": 4,
+  "engine": "cgi",
+  "prompt": "Side cutaway view of a human head showing the inside of the mouth, a lump of ice cream pressed against the roof of the mouth, the palate glowing icy blue where the cold touches it, realistic science documentary visualization, realistic materials and lighting, subtle glowing guide lines, dark background, no text",
+  "motion": "An icy blue glow spreads across the roof of the mouth from the ice cream, slow camera push-in."
+ },
+ {
+  "n": 5,
+  "engine": "cgi",
+  "prompt": "Close-up of red blood vessels inside tissue, the vessels narrowing tightly, a faint icy blue tint around them, realistic science documentary visualization, realistic materials and lighting, subtle glowing guide lines, dark background, no text",
+  "motion": "The red blood vessels squeeze narrow, then suddenly swell wide open as blood rushes through them."
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "A man sitting on a park bench in summer holding a melting ice cream cone, pressing his other palm to his forehead with eyes closed in pain, warm afternoon light",
+  "motion": "He winces and rubs his forehead slowly while the ice cream drips, leaves sway behind him."
+ },
+ {
+  "n": 7,
+  "engine": "cgi",
+  "prompt": "Side profile of a translucent human head, the trigeminal nerve glowing bright yellow with its three branches spreading across the jaw, the cheek and up over the forehead, realistic science documentary visualization, realistic materials and lighting, subtle glowing guide lines, dark background, no text",
+  "motion": "Pulses of light travel along the glowing nerve branches from the mouth up to the forehead, slow camera rotation."
+ },
+ {
+  "n": 8,
+  "engine": "photo",
+  "prompt": "Close-up of a woman's face, her fingertips pressing firmly on her forehead and temples, eyes squeezed shut, soft daylight",
+  "motion": "Her fingertips press and rub her forehead as her eyebrows scrunch, slow camera push-in."
+ },
+ {
+  "n": 9,
+  "engine": "cgi",
+  "prompt": "Translucent human head seen from the front, a red glowing spot of pain on the forehead connected by a thin glowing line down to an icy blue spot at the roof of the mouth, realistic science documentary visualization, realistic materials and lighting, subtle glowing guide lines, dark background, no text",
+  "motion": "The red spot on the forehead pulses brighter as light flows up the line from the mouth."
+ },
+ {
+  "n": 10,
+  "engine": "photo",
+  "prompt": "Medium shot of a young man in a kitchen holding a bowl of ice cream and a spoon, grimacing with his hand on his forehead, natural light",
+  "motion": "He grimaces and rubs his forehead, then shakes his head slowly."
+ },
+ {
+  "n": 11,
+  "engine": "photo",
+  "prompt": "Close-up of a young woman with her eyes closed and lips pressed together, relaxing her face and smiling as pain fades, holding an ice cream cone, sunny park",
+  "motion": "Her tense face slowly relaxes into a relieved smile and she opens her eyes."
+ },
+ {
+  "n": 12,
+  "engine": "photo",
+  "prompt": "Two friends laughing and eating ice cream cones slowly on a sunny summer day, small bites, blurred park background",
+  "motion": "The friends laugh, lick their ice cream slowly and the trees sway behind them, slow camera push-in."
+ }
+]
