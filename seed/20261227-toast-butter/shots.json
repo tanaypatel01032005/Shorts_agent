@@ -7,9 +7,9 @@
  },
  {
   "n": 1,
-  "engine": "photo",
-  "prompt": "Close-up of a glossy yellow butter smear on white kitchen floor tiles, toast crumbs scattered around it, a butter knife lying nearby, low angle, soft morning light, no toast, no camera",
-  "motion": "Crumbs settle around the butter smear and soft light shifts across the tiles, slow camera push-in."
+  "engine": "nano",
+  "prompt": "Low-angle close-up photo of a slice of toast that has fallen butter side down on white kitchen floor tiles: only the plain dry underside of the bread faces up, and yellow butter is squashed against the tiles and oozing out from under its edges, crumbs scattered around, soft morning light",
+  "motion": "Melted butter slowly oozes out from under the toast across the tiles and a few crumbs settle, very slow camera push-in, the toast does not move."
  },
  {
   "n": 2,
@@ -75,7 +75,7 @@
   "n": 12,
   "engine": "photo",
   "prompt": "Breakfast table close-up, a child's elbow bumping a white plate so a slice of buttered toast slides off the edge of a wooden kitchen table and starts tipping into the air, a glass of milk nearby, morning light, shallow depth of field, no camera",
-  "motion": "The toast slips off the table edge and starts to tumble, the child's hand pulls back, slow motion."
+  "motion": "The child's hand lifts the slice of toast and tilts it as if about to drop it, the milk glasses stay still, slow camera push-in."
  },
  {
   "n": 13,
