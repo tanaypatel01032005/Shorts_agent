@@ -2,8 +2,8 @@
  {
   "n": 0,
   "engine": "photo",
-  "prompt": "Close-up of a young woman biting a big bite out of a scoop of pink strawberry ice cream on a cone, squeezing her eyes shut and wincing in sudden pain, sunny summer park background, shallow depth of field",
-  "motion": "She bites the ice cream, then squeezes her eyes shut, scrunches her face and lifts her free hand to her forehead."
+  "prompt": "Close-up of a young woman holding a scoop of pink strawberry ice cream on a cone in her right hand only, her left hand out of the picture, taking a big bite and squeezing her eyes shut, wincing in sudden pain, sunny summer park background, shallow depth of field, exactly two arms",
+  "motion": "She bites the ice cream and scrunches her face and squeezes her eyes shut in pain; her one hand keeps holding the cone, no other hands appear, static camera."
  },
  {
   "n": 1,
@@ -26,8 +26,8 @@
  {
   "n": 4,
   "engine": "cgi",
-  "prompt": "Side cutaway view of a human head showing the inside of the mouth, a lump of ice cream pressed against the roof of the mouth, the palate glowing icy blue where the cold touches it, realistic science documentary visualization, realistic materials and lighting, subtle glowing guide lines, dark background, no text",
-  "motion": "An icy blue glow spreads across the roof of the mouth from the ice cream, slow camera push-in."
+  "prompt": "Side close-up of a young man with his mouth wide open around a big spoonful of vanilla ice cream, the cold scoop pressed against the roof of his mouth, a faint icy blue glow on his upper palate, eyes starting to squint, dark background, realistic skin, no lines, no text",
+  "motion": "He closes his mouth on the spoonful and squints as the faint blue glow fades, the spoon stays in his one hand, slow camera push-in."
  },
  {
   "n": 5,
@@ -39,7 +39,7 @@
   "n": 6,
   "engine": "photo",
   "prompt": "A man sitting on a park bench in summer holding a melting ice cream cone, pressing his other palm to his forehead with eyes closed in pain, warm afternoon light",
-  "motion": "He winces and rubs his forehead slowly while the ice cream drips, leaves sway behind him."
+  "motion": "He keeps both palms pressed over his eyes and slowly rubs his forehead while the ice cream cone stays still in his hand, leaves sway behind him, static camera."
  },
  {
   "n": 7,
@@ -51,7 +51,7 @@
   "n": 8,
   "engine": "photo",
   "prompt": "Close-up of a woman's face, her fingertips pressing firmly on her forehead and temples, eyes squeezed shut, soft daylight",
-  "motion": "Her fingertips press and rub her forehead as her eyebrows scrunch, slow camera push-in."
+  "motion": "She keeps her eyes closed and slowly massages her temples with her fingertips, her face stays the same person with the same expression, very slow camera push-in."
  },
  {
   "n": 9,
