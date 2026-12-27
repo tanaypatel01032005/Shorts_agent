@@ -8,8 +8,8 @@
  {
   "n": 1,
   "engine": "photo",
-  "prompt": "Close-up of a hand lifting a slice of toast off a white tiled kitchen floor, the underside of the toast facing the camera is covered in smeared yellow butter and dirt crumbs, a greasy butter smear left on the tiles below, soft morning light, no camera",
-  "motion": "The toast lands flat with a small bounce and crumbs skitter across the tiles, slow camera push-in."
+  "prompt": "Close-up of a glossy yellow butter smear on white kitchen floor tiles, toast crumbs scattered around it, a butter knife lying nearby, low angle, soft morning light, no toast, no camera",
+  "motion": "Crumbs settle around the butter smear and soft light shifts across the tiles, slow camera push-in."
  },
  {
   "n": 2,
@@ -38,14 +38,14 @@
  {
   "n": 6,
   "engine": "photo",
-  "prompt": "Side view of one single slice of toast falling in mid-air between a wooden table top and a tiled floor, the slice turned vertical on its edge, one wooden table leg beside it, crisp daylight, slight motion blur, only one slice, no camera",
-  "motion": "The toast turns over in the air as it drops past the table leg toward the floor, slow motion."
+  "prompt": "Close-up of a single slice of toast in mid-air just below the edge of a wooden table top, the slice tilted steeply at an angle as it spins, blurred tiled kitchen floor in the background, crisp daylight, one slice only, no camera",
+  "motion": "The single slice spins and drops past the table edge toward the floor, slow motion."
  },
  {
   "n": 7,
   "engine": "photo",
-  "prompt": "Extreme low-angle photo at floor level, side view of a slice of toast lying upside down flat on white floor tiles, a layer of yellow butter squashed between the toast and the floor and squeezing out at its edge, crumbs, soft light, no camera",
-  "motion": "Melted butter oozes slowly out from under the toast onto the tiles, very slow camera push-in."
+  "prompt": "A golden retriever dog licking a yellow butter smear off white kitchen floor tiles, crumbs around it, low angle, soft morning light, no camera",
+  "motion": "The dog licks the butter off the tiles and wags its tail, static camera."
  },
  {
   "n": 8,
@@ -80,7 +80,7 @@
  {
   "n": 13,
   "engine": "photo",
-  "prompt": "Slow-motion close-up at floor level of a slice of toast slapping upside down onto a tiled kitchen floor, the buttered side pressed against the tiles, yellow butter squirting out at the edges, crumbs bursting outward, soft morning light, no camera",
-  "motion": "The toast slaps onto the floor and crumbs burst outward in slow motion, static camera."
+  "prompt": "A man in pyjamas in a kitchen holding an empty plate and looking down at the floor in disappointment, morning light through the window, medium shot, generic person, no camera",
+  "motion": "The man sighs, his shoulders drop and he slowly shakes his head, slow camera push-in."
  }
 ]
