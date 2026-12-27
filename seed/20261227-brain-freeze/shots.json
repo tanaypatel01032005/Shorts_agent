@@ -3,7 +3,7 @@
   "n": 0,
   "engine": "photo",
   "prompt": "Close-up of a young woman holding a scoop of pink strawberry ice cream on a cone in her right hand only, her left hand out of the picture, taking a big bite and squeezing her eyes shut, wincing in sudden pain, sunny summer park background, shallow depth of field, exactly two arms",
-  "motion": "She bites the ice cream and scrunches her face and squeezes her eyes shut in pain; her one hand keeps holding the cone, no other hands appear, static camera."
+  "motion": "She bites the ice cream, scrunches her face and squeezes her eyes shut in pain; both of her hands stay wrapped around the cone the whole time, no other hand appears, static camera."
  },
  {
   "n": 1,
@@ -27,7 +27,7 @@
   "n": 4,
   "engine": "cgi",
   "prompt": "Side close-up of a young man with his mouth wide open around a big spoonful of vanilla ice cream, the cold scoop pressed against the roof of his mouth, a faint icy blue glow on his upper palate, eyes starting to squint, dark background, realistic skin, no lines, no text",
-  "motion": "He closes his mouth on the spoonful and squints as the faint blue glow fades, the spoon stays in his one hand, slow camera push-in."
+  "motion": "He closes his lips around the spoonful and squints, the spoon stays still at the edge of the frame, nothing else appears, slow camera push-in."
  },
  {
   "n": 5,
@@ -44,8 +44,8 @@
  {
   "n": 7,
   "engine": "nano",
-  "prompt": "Side profile of a translucent glass-like human head on a dark background, the trigeminal nerve glowing bright yellow from in front of the ear into three branches along the jaw, the cheek, and up across the forehead",
-  "motion": "Pulses of light run along the glowing yellow nerve branches from the jaw up to the forehead, slow camera push-in, the head does not change shape."
+  "prompt": "Realistic close-up of a real man's face in side profile, eyes squeezed shut in pain, a soft glowing yellow trigeminal nerve faintly visible beneath the skin from in front of the ear across the cheek, jaw and up onto the forehead",
+  "motion": "Soft pulses of light travel along the glowing nerve under his skin from the ear up to the forehead as he winces a little more, his face stays the same, static camera."
  },
  {
   "n": 8,
