@@ -27,7 +27,7 @@
   "n": 4,
   "engine": "photo",
   "prompt": "Close-up side view of a slice of buttered toast sliding off the edge of a white plate at the edge of a wooden table, half of the slice hanging over the edge and tipping downward, butter side up, kitchen background",
-  "motion": "The toast slides off the plate, its overhanging edge dips down and the slice starts to tip and rotate over the table edge."
+  "motion": "Gravity pulls the overhanging half of the toast down so the slice tips over the plate edge and starts to tumble off, no hands, no other objects enter, static camera."
  },
  {
   "n": 5,
@@ -75,7 +75,7 @@
   "n": 12,
   "engine": "photo",
   "prompt": "Breakfast table close-up, a child's elbow bumping a white plate so a slice of buttered toast slides off the edge of a wooden kitchen table and starts tipping into the air, a glass of milk nearby, morning light, shallow depth of field, no camera",
-  "motion": "The child's hand lifts the slice of toast and tilts it as if about to drop it, the milk glasses stay still, slow camera push-in."
+  "motion": "The child's fingers let go and the slice of toast drops flat onto the table, landing beside the other slice, nothing else appears, static camera."
  },
  {
   "n": 13,
