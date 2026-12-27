@@ -43,9 +43,9 @@
  },
  {
   "n": 7,
-  "engine": "cgi",
-  "prompt": "Side profile of a translucent glass-like human head, a glowing bright yellow nerve starting in front of the ear and fanning into three branches: one along the lower jaw, one across the cheek to the upper lip, and one curving up over the eye socket across the forehead, realistic science documentary visualization, realistic materials and lighting, dark background, no text",
-  "motion": "Pulses of light travel along the glowing nerve branches from the mouth up to the forehead, slow camera rotation."
+  "engine": "nano",
+  "prompt": "Side profile of a translucent glass-like human head on a dark background, the trigeminal nerve glowing bright yellow from in front of the ear into three branches along the jaw, the cheek, and up across the forehead",
+  "motion": "Pulses of light run along the glowing yellow nerve branches from the jaw up to the forehead, slow camera push-in, the head does not change shape."
  },
  {
   "n": 8,
