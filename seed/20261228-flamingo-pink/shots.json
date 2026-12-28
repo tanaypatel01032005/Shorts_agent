@@ -33,7 +33,7 @@
   "n": 5,
   "engine": "cgi",
   "prompt": "Macro of a single soft flamingo feather on a dark background, pink colour flowing into it from the quill at the base and spreading out through the pale fibres like ink, realistic science documentary visualization, realistic materials and lighting, no text",
-  "motion": "Pink colour flows up from the quill and spreads through the pale feather fibres like ink, the feather sways gently."
+  "motion": "The feather keeps exactly its shape and stays in place; only its soft fluffy fibres sway gently as if in a light breeze, very slow camera push-in."
  },
  {
   "n": 6,
@@ -51,7 +51,7 @@
   "n": 8,
   "engine": "photo",
   "prompt": "Close-up of an adult flamingo bending its long neck down to feed a fluffy grey chick beak to beak, a drop of red liquid at the tip of the adult's beak, mud nest, soft light, wildlife photography",
-  "motion": "The adult lowers its beak to the chick and the chick reaches up and takes the red drop, both heads move gently."
+  "motion": "Almost still: the adult in front slowly lowers its beak a little closer to the chick, the chick lifts its head slightly; the second flamingo on the right stays completely still, no other birds or heads appear, static camera."
  },
  {
   "n": 9,
