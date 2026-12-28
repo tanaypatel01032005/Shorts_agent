@@ -1,0 +1,80 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "Telephoto shot of a flock of bright pink flamingos running across a shallow lake and taking off into flight at sunrise, wings spread wide showing pink and black feathers, water splashing under their feet, golden light, natural wildlife photography",
+  "motion": "The flamingos run across the water and lift off, wings flapping hard, water splashing up behind their feet, slow camera pan following them."
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "A fluffy grey flamingo chick with a short straight black bill standing on a round mud nest mound next to the long pink legs of an adult flamingo, shallow lake behind, soft morning light, wildlife photography, eye level",
+  "motion": "The fluffy grey chick shuffles on the mud nest and fluffs its down, the adult's legs step slightly, ripples move on the water behind."
+ },
+ {
+  "n": 2,
+  "engine": "photo",
+  "prompt": "Close-up of a pink flamingo with its head upside down in shallow salty water, sweeping its bent beak side to side to filter food, ripples around its head, bright daylight, wildlife photography",
+  "motion": "The flamingo sweeps its upside-down head side to side through the water, ripples and small splashes spread out, static camera."
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "Extreme macro photo of tiny translucent orange-red brine shrimp swimming in clear salty water, sunlight shining through, dark blue background, sharp detail",
+  "motion": "The tiny brine shrimp swim and twitch through the water, beating their little legs, small particles drift past."
+ },
+ {
+  "n": 4,
+  "engine": "cgi",
+  "prompt": "Microscope-style view of tiny single-celled green and orange algae floating in water, each cell holding bright orange-red pigment droplets, realistic science documentary visualization, realistic materials and lighting, subtle glow, dark background, no text",
+  "motion": "The algae cells slowly drift and rotate in the water, the orange pigment droplets inside them glow softly, slow camera push-in."
+ },
+ {
+  "n": 5,
+  "engine": "cgi",
+  "prompt": "Macro of a single soft flamingo feather on a dark background, pink colour flowing into it from the quill at the base and spreading out through the pale fibres like ink, realistic science documentary visualization, realistic materials and lighting, no text",
+  "motion": "Pink colour flows up from the quill and spreads through the pale feather fibres like ink, the feather sways gently."
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "Close-up of the bright pink and coral feathers on a flamingo's back and folded wing, fine feather detail, soft sunlight, wildlife photography",
+  "motion": "A light breeze ruffles the pink feathers, the bird breathes slowly, slow camera push-in."
+ },
+ {
+  "n": 7,
+  "engine": "photo",
+  "prompt": "Two adult pink flamingos standing together on a mud nest mound in a crowded breeding colony, a grey fluffy chick between their legs, shallow lake, golden evening light, wildlife photography",
+  "motion": "The adults bow their long necks down toward the chick, the chick wobbles and looks up, other flamingos walk in the background."
+ },
+ {
+  "n": 8,
+  "engine": "photo",
+  "prompt": "Close-up of an adult flamingo bending its long neck down to feed a fluffy grey chick beak to beak, a drop of red liquid at the tip of the adult's beak, mud nest, soft light, wildlife photography",
+  "motion": "The adult lowers its beak to the chick and the chick reaches up and takes the red drop, both heads move gently."
+ },
+ {
+  "n": 9,
+  "engine": "photo",
+  "prompt": "A group of very pale, almost white adult flamingos with only a faint pink blush standing in a breeding colony among grey fluffy chicks, shallow water, overcast soft light, wildlife photography",
+  "motion": "The pale flamingos walk slowly through the colony, the grey chicks wander between their legs, water ripples."
+ },
+ {
+  "n": 10,
+  "engine": "photo",
+  "prompt": "Wide shot of many bright pink flamingos wading and feeding with their heads down in a shallow salt lake with reddish water, mountains in the distance, bright daylight, wildlife photography",
+  "motion": "The flamingos wade slowly, dipping their heads into the water and lifting them, ripples spread, slow camera pan."
+ },
+ {
+  "n": 11,
+  "engine": "photo",
+  "prompt": "A young grey-brown juvenile flamingo with a few pale pink feathers walking through shallow water beside bright pink adult flamingos, wildlife photography, golden light",
+  "motion": "The grey juvenile walks forward through the shallow water beside the pink adults, legs lifting and splashing gently, static camera."
+ },
+ {
+  "n": 12,
+  "engine": "photo",
+  "prompt": "A huge flock of pink flamingos flying in formation across a golden sunset sky over a lake, long necks stretched forward, legs trailing behind, wildlife photography",
+  "motion": "The flamingos fly across the sky with steady wingbeats, slow camera pan following the flock."
+ }
+]

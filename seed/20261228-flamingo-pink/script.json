@@ -1,0 +1,156 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why are flamingos pink, when their chicks hatch grey?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why are flamingos pink, when their chicks hatch grey?",
+ "primary_keyword": "why are flamingos pink",
+ "title": "Why Are Flamingos Pink? They're Born Grey #shorts",
+ "hook_text": "Why are flamingos pink?",
+ "segments": [
+  {
+   "text": "Why are flamingos pink, when their chicks hatch grey?",
+   "on_screen": "Why are they pink?",
+   "image": null,
+   "scene": "Telephoto shot of a flock of bright pink flamingos running across a shallow lake and taking off into flight at sunrise, wings spread wide showing pink and black feathers, water splashing under their feet, golden light, natural wildlife photography",
+   "scenes": [
+    "Telephoto shot of a flock of bright pink flamingos running across a shallow lake and taking off into flight at sunrise, wings spread wide showing pink and black feathers, water splashing under their feet, golden light, natural wildlife photography",
+    "A fluffy grey flamingo chick with a short straight black bill standing on a round mud nest mound next to the long pink legs of an adult flamingo, shallow lake behind, soft morning light, wildlife photography, eye level"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "Their bodies can't make pink. They eat it.",
+   "on_screen": "They eat their pink",
+   "image": null,
+   "scene": "Close-up of a pink flamingo with its head upside down in shallow salty water, sweeping its bent beak side to side to filter food, ripples around its head, bright daylight, wildlife photography",
+   "scenes": [
+    "Close-up of a pink flamingo with its head upside down in shallow salty water, sweeping its bent beak side to side to filter food, ripples around its head, bright daylight, wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg"
+   ]
+  },
+  {
+   "text": "Algae and brine shrimp carry orange-red pigments called carotenoids.",
+   "on_screen": "Carotenoids",
+   "image": null,
+   "scene": "Extreme macro photo of tiny translucent orange-red brine shrimp swimming in clear salty water, sunlight shining through, dark blue background, sharp detail",
+   "scenes": [
+    "Extreme macro photo of tiny translucent orange-red brine shrimp swimming in clear salty water, sunlight shining through, dark blue background, sharp detail",
+    "Microscope-style view of tiny single-celled green and orange algae floating in water, each cell holding bright orange-red pigment droplets, realistic science documentary visualization, realistic materials and lighting, subtle glow, dark background, no text"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/3.jpg",
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "The liver turns them into pink pigment that stains each new feather.",
+   "on_screen": "Liver to feathers",
+   "image": null,
+   "scene": "Macro of a single soft flamingo feather on a dark background, pink colour flowing into it from the quill at the base and spreading out through the pale fibres like ink, realistic science documentary visualization, realistic materials and lighting, no text",
+   "scenes": [
+    "Macro of a single soft flamingo feather on a dark background, pink colour flowing into it from the quill at the base and spreading out through the pale fibres like ink, realistic science documentary visualization, realistic materials and lighting, no text",
+    "Close-up of the bright pink and coral feathers on a flamingo's back and folded wing, fine feather detail, soft sunlight, wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg",
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "And here's the wild part.",
+   "on_screen": "The wild part",
+   "image": null,
+   "scene": "Two adult pink flamingos standing together on a mud nest mound in a crowded breeding colony, a grey fluffy chick between their legs, shallow lake, golden evening light, wildlife photography",
+   "scenes": [
+    "Two adult pink flamingos standing together on a mud nest mound in a crowded breeding colony, a grey fluffy chick between their legs, shallow lake, golden evening light, wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "Both parents feed their chick red milk from their throat.",
+   "on_screen": "Red milk from the throat",
+   "image": null,
+   "scene": "Close-up of an adult flamingo bending its long neck down to feed a fluffy grey chick beak to beak, a drop of red liquid at the tip of the adult's beak, mud nest, soft light, wildlife photography",
+   "scenes": [
+    "Close-up of an adult flamingo bending its long neck down to feed a fluffy grey chick beak to beak, a drop of red liquid at the tip of the adult's beak, mud nest, soft light, wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "By season's end, it drains them almost white.",
+   "on_screen": "Parents fade white",
+   "image": null,
+   "scene": "A group of very pale, almost white adult flamingos with only a faint pink blush standing in a breeding colony among grey fluffy chicks, shallow water, overcast soft light, wildlife photography",
+   "scenes": [
+    "A group of very pale, almost white adult flamingos with only a faint pink blush standing in a breeding colony among grey fluffy chicks, shallow water, overcast soft light, wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg"
+   ]
+  },
+  {
+   "text": "So a flamingo's pink is literally its dinner.",
+   "on_screen": "Pink is dinner",
+   "image": null,
+   "scene": "Wide shot of many bright pink flamingos wading and feeding with their heads down in a shallow salt lake with reddish water, mountains in the distance, bright daylight, wildlife photography",
+   "scenes": [
+    "Wide shot of many bright pink flamingos wading and feeding with their heads down in a shallow salt lake with reddish water, mountains in the distance, bright daylight, wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "That's why grey chicks need two to three years of that food to turn pink.",
+   "on_screen": "2 to 3 years to turn pink",
+   "image": null,
+   "scene": "A young grey-brown juvenile flamingo with a few pale pink feathers walking through shallow water beside bright pink adult flamingos, wildlife photography, golden light",
+   "scenes": [
+    "A young grey-brown juvenile flamingo with a few pale pink feathers walking through shallow water beside bright pink adult flamingos, wildlife photography, golden light",
+    "A huge flock of pink flamingos flying in formation across a golden sunset sky over a lake, long necks stretched forward, legs trailing behind, wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg",
+    "shots/12.jpg"
+   ]
+  }
+ ],
+ "description": "What turns a grey baby bird into the pinkest animal on the lake?\n\nExtra fact: it's not only the feathers. The same pigment tints a flamingo's skin, its fat and even its egg yolks, so these birds are pink on the inside too.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://nationalzoo.si.edu/animals/news/why-are-flamingos-pink-and-other-flamingo-facts\nhttps://www.sciencefocus.com/nature/why-are-flamingos-pink/\nhttps://seaworld.org/animals/all-about/flamingos/care-of-young/\nhttps://www.discoverwildlife.com/animal-facts/birds/why-are-flamingos-pink\nhttps://blogs.sandiegozoo.org/zoonooz/growing-up-flamingo/\nhttps://lazoo.org/explore-your-zoo/our-animals/birds/flamingos\n\n#science #flamingo #animals #shorts",
+ "ig_caption": "Flamingos aren't born pink 🦩\n\nThe same pigment colours their skin, fat and even egg yolks, so they're pink on the inside too.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#science #flamingo #flamingos #animals #wildlife #didyouknow #funfacts #tinylightbulb",
+ "tags": [
+  "why are flamingos pink",
+  "flamingo",
+  "flamingo color",
+  "carotenoids",
+  "brine shrimp",
+  "animal facts",
+  "science shorts"
+ ],
+ "script": "Why are flamingos pink, when their chicks hatch grey? Their bodies can't make pink. They eat it. Algae and brine shrimp carry orange-red pigments called carotenoids. The liver turns them into pink pigment that stains each new feather. And here's the wild part. Both parents feed their chick red milk from their throat. By season's end, it drains them almost white. So a flamingo's pink is literally its dinner. That's why grey chicks need two to three years of that food to turn pink.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (Smithsonian National Zoo, BBC Science Focus, SeaWorld, Discover Wildlife, San Diego Zoo, LA Zoo)."
+ }
+}
