@@ -38,8 +38,8 @@
  {
   "n": 6,
   "engine": "photo",
-  "prompt": "Aerial view straight down at the sharp line where a green river meets dark blue sea water, waves rolling across the boundary, bright sunlight, landscape photography",
-  "motion": "Small waves roll across the boundary line, the two colours of water swirl and mix, slow drone drift."
+  "prompt": "High aerial photo of a coastline where a muddy brown river flows out of the land into clear turquoise sea, a sharp curved line where the brown water meets the blue water, sandy beach on both sides of the river mouth, bright sunny day, landscape photography",
+  "motion": "Small waves roll in along the beach and the brown river water slowly swirls into the blue sea, slow drone drift."
  },
  {
   "n": 7,
@@ -50,7 +50,7 @@
  {
   "n": 8,
   "engine": "cgi",
-  "prompt": "Deep-sea hydrothermal vent chimney on the dark ocean floor, a tall rocky mineral chimney billowing thick black smoke-like mineral-rich water upward, lit by a submarine's lights, realistic deep-sea documentary visualization, realistic materials and lighting, no text",
+  "prompt": "Deep-sea black smoker hydrothermal vent: a rough dark rocky mineral chimney standing on the dark ocean floor, thick black cloud of hot mineral-rich water billowing from its top, lit by a single soft spotlight from the side, plain dark water around it, realistic deep-sea documentary photograph, natural rock texture, no text",
   "motion": "Thick dark mineral-rich water billows and churns upward out of the chimney top, swirling into the dark water, slow camera rise."
  },
  {
@@ -74,7 +74,7 @@
  {
   "n": 12,
   "engine": "photo",
-  "prompt": "Aerial view of a winding river flowing through green land into the ocean at golden sunset, light reflecting on the water, waves at the river mouth, landscape photography",
+  "prompt": "Aerial photo of a winding river crossing a sandy beach and flowing into the open ocean at golden sunset, the river mouth meeting rolling waves, sunlight reflecting on both waters, wide landscape photography",
   "motion": "The river glints as it flows into the sea, waves roll in at the river mouth, slow drone glide forward."
  },
  {
