@@ -1,0 +1,33 @@
+{
+ "answer": "Rain absorbs CO2 and is slightly acidic (carbonic acid); it erodes and chemically breaks down rock, releasing ions carried by rivers to the ocean (~4 billion tons of dissolved salts a year). Rivers taste fresh because rain keeps replenishing them with fresh water. Hydrothermal vents and undersea volcanoes add dissolved minerals. Sodium and chloride (over 90% of dissolved ions) are not used by organisms, so they build up. Average salinity ~35 ppt (3.5%). Spread over land, the salt would form a layer over 500 ft (166 m) thick.",
+ "explanation_steps": [
+  "Why is the ocean salty, when the rivers feeding it are fresh?",
+  "Rivers are salty too, just too faintly to taste.",
+  "Rain turns slightly acidic and slowly dissolves rock.",
+  "Rivers carry four billion tons of that salt to the sea yearly.",
+  "But that's only half of it.",
+  "Hot seafloor vents pump in even more.",
+  "Sea life uses some minerals, but not salt, so it piles up.",
+  "Spread over land, it would stand 166 metres deep.",
+  "Every river's salt ends up in the sea, and stays.",
+  "That's why rivers taste fresh, but the ocean tastes salty."
+ ],
+ "facts": [
+  "Rain is slightly acidic from carbonic acid and breaks down rock (USGS; WHOI).",
+  "Rivers carry salt but rain replenishes them so they don't taste salty (NOAA; WHOI).",
+  "Rivers carry an estimated four billion tons of dissolved salts to the ocean annually (NOAA).",
+  "Hydrothermal vents add dissolved minerals from the crust (USGS; WHOI).",
+  "Sodium and chloride are not removed by organisms, so they build up (WHOI); they are over 90% of dissolved ions (USGS).",
+  "Salt spread over land would form a layer more than 500 ft (166 m) thick (USGS citing NOAA).",
+  "Average salinity about 35 ppt, 3.5% (USGS; WHOI)."
+ ],
+ "best_hook_fact": "Rivers are salty too, just too faintly to taste.",
+ "angle": "The sea is where every river's salt ends up.",
+ "sources": [
+  "https://oceanservice.noaa.gov/facts/riversnotsalty.html",
+  "https://www.usgs.gov/faqs/why-ocean-salty-0",
+  "https://www.usgs.gov/water-science-school/science/why-ocean-salty",
+  "https://www.whoi.edu/ocean-learning-hub/ocean-facts/what-makes-the-ocean-salty/"
+ ],
+ "images": []
+}

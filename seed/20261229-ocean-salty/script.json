@@ -1,0 +1,169 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why is the ocean salty, when the rivers feeding it are fresh?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why is the ocean salty, when the rivers feeding it are fresh?",
+ "primary_keyword": "why is the ocean salty",
+ "title": "Why Is the Ocean Salty? Rivers Are Salty Too #shorts",
+ "hook_text": "Why is the sea salty?",
+ "segments": [
+  {
+   "text": "Why is the ocean salty, when the rivers feeding it are fresh?",
+   "on_screen": "Salty sea, fresh rivers?",
+   "image": null,
+   "scene": "Huge dark-blue ocean wave curling and crashing against black coastal rocks, white spray exploding into the air, dramatic overcast light, fast shutter, wide shot, natural documentary photography",
+   "scenes": [
+    "Huge dark-blue ocean wave curling and crashing against black coastal rocks, white spray exploding into the air, dramatic overcast light, fast shutter, wide shot, natural documentary photography",
+    "Clear fresh mountain river rushing over rounded grey stones through a green forest valley, crystal clear water, bright daylight, wide shot, nature photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "Rivers are salty too, just too faintly to taste.",
+   "on_screen": "Rivers carry salt",
+   "image": null,
+   "scene": "Extreme close-up of crystal clear river water flowing over smooth pebbles, tiny sparkling mineral grains glinting in the sunlit water, shallow depth of field, macro nature photography",
+   "scenes": [
+    "Extreme close-up of crystal clear river water flowing over smooth pebbles, tiny sparkling mineral grains glinting in the sunlit water, shallow depth of field, macro nature photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg"
+   ]
+  },
+  {
+   "text": "Rain turns slightly acidic and slowly dissolves rock.",
+   "on_screen": "Acid rain eats rock",
+   "image": null,
+   "scene": "Heavy rain pouring onto a dark weathered rock cliff face, raindrops splashing on the stone, water streaming down cracks, grey stormy light, close-up nature photography",
+   "scenes": [
+    "Heavy rain pouring onto a dark weathered rock cliff face, raindrops splashing on the stone, water streaming down cracks, grey stormy light, close-up nature photography",
+    "Extreme macro of a wet grey rock surface with tiny glowing mineral particles slowly lifting off and dissolving into a thin film of water flowing over it, realistic science documentary visualization, realistic materials and lighting, subtle glow, dark background, no text"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/3.jpg",
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "Rivers carry four billion tons of that salt to the sea yearly.",
+   "on_screen": "4 billion tons a year",
+   "image": null,
+   "scene": "Aerial drone view of a wide brown river delta flowing into a deep blue ocean, the muddy river water spreading in plumes into the sea, sunny day, high altitude landscape photography",
+   "scenes": [
+    "Aerial drone view of a wide brown river delta flowing into a deep blue ocean, the muddy river water spreading in plumes into the sea, sunny day, high altitude landscape photography",
+    "Aerial view straight down at the sharp line where a green river meets dark blue sea water, waves rolling across the boundary, bright sunlight, landscape photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg",
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "But that's only half of it.",
+   "on_screen": "Only half of it",
+   "image": null,
+   "scene": "Underwater view looking down into the deep dark-blue open ocean, sun rays shining down from the surface and fading into the darkness below, a few tiny particles floating, underwater photography",
+   "scenes": [
+    "Underwater view looking down into the deep dark-blue open ocean, sun rays shining down from the surface and fading into the darkness below, a few tiny particles floating, underwater photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "Hot seafloor vents pump in even more.",
+   "on_screen": "Seafloor vents",
+   "image": null,
+   "scene": "Deep-sea hydrothermal vent chimney on the dark ocean floor, a tall rocky mineral chimney billowing thick black smoke-like mineral-rich water upward, lit by a submarine's lights, realistic deep-sea documentary visualization, realistic materials and lighting, no text",
+   "scenes": [
+    "Deep-sea hydrothermal vent chimney on the dark ocean floor, a tall rocky mineral chimney billowing thick black smoke-like mineral-rich water upward, lit by a submarine's lights, realistic deep-sea documentary visualization, realistic materials and lighting, no text"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "Sea life uses some minerals, but not salt, so it piles up.",
+   "on_screen": "Salt piles up",
+   "image": null,
+   "scene": "A colourful coral reef with a school of small orange and blue reef fish swimming over it, clear turquoise water, sun rays from above, underwater photography",
+   "scenes": [
+    "A colourful coral reef with a school of small orange and blue reef fish swimming over it, clear turquoise water, sun rays from above, underwater photography",
+    "Macro close-up of white sea salt crystals forming on a wet dark rock at the edge of a tide pool, sparkling cube-shaped crystals, sea water glistening, soft sunlight, macro photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg",
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "Spread over land, it would stand 166 metres deep.",
+   "on_screen": "166 metres of salt",
+   "image": null,
+   "scene": "Vast flat white salt desert stretching to the horizon under a deep blue sky, hexagon-patterned salt crust, distant mountains, cloud shadows on the ground, wide landscape photography",
+   "scenes": [
+    "Vast flat white salt desert stretching to the horizon under a deep blue sky, hexagon-patterned salt crust, distant mountains, cloud shadows on the ground, wide landscape photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg"
+   ]
+  },
+  {
+   "text": "Every river's salt ends up in the sea, and stays.",
+   "on_screen": "Salt ends up in the sea",
+   "image": null,
+   "scene": "Aerial view of a winding river flowing through green land into the ocean at golden sunset, light reflecting on the water, waves at the river mouth, landscape photography",
+   "scenes": [
+    "Aerial view of a winding river flowing through green land into the ocean at golden sunset, light reflecting on the water, waves at the river mouth, landscape photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/12.jpg"
+   ]
+  },
+  {
+   "text": "That's why rivers taste fresh, but the ocean tastes salty.",
+   "on_screen": "Fresh rivers, salty sea",
+   "image": null,
+   "scene": "Ocean waves washing up onto a sandy beach at sunset, white foam spreading over the wet sand, warm orange sky reflected in the water, low angle, nature photography",
+   "scenes": [
+    "Ocean waves washing up onto a sandy beach at sunset, white foam spreading over the wet sand, warm orange sky reflected in the water, low angle, nature photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/13.jpg"
+   ]
+  }
+ ],
+ "description": "If rivers taste fresh, where does all the sea's salt come from?\n\nExtra fact: about 3.5% of seawater's weight is dissolved salt, and sodium plus chloride make up over 90% of everything dissolved in it. Rain does this by mixing with carbon dioxide in the air to form weak carbonic acid.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://oceanservice.noaa.gov/facts/riversnotsalty.html\nhttps://www.usgs.gov/faqs/why-ocean-salty-0\nhttps://www.usgs.gov/water-science-school/science/why-ocean-salty\nhttps://www.whoi.edu/ocean-learning-hub/ocean-facts/what-makes-the-ocean-salty/\n\n#science #ocean #nature #shorts",
+ "ig_caption": "The sea's salt comes from rivers that taste fresh 🌊\n\nAbout 3.5% of seawater's weight is dissolved salt, mostly sodium and chloride.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#science #ocean #sea #nature #earthscience #didyouknow #funfacts #tinylightbulb",
+ "tags": [
+  "why is the ocean salty",
+  "ocean salt",
+  "why is the sea salty",
+  "rivers",
+  "hydrothermal vents",
+  "earth science",
+  "science shorts"
+ ],
+ "script": "Why is the ocean salty, when the rivers feeding it are fresh? Rivers are salty too, just too faintly to taste. Rain turns slightly acidic and slowly dissolves rock. Rivers carry four billion tons of that salt to the sea yearly. But that's only half of it. Hot seafloor vents pump in even more. Sea life uses some minerals, but not salt, so it piles up. Spread over land, it would stand 166 metres deep. Every river's salt ends up in the sea, and stays. That's why rivers taste fresh, but the ocean tastes salty.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (NOAA, USGS, WHOI)."
+ }
+}

@@ -1,0 +1,86 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "Huge dark-blue ocean wave curling and crashing against black coastal rocks, white spray exploding into the air, dramatic overcast light, fast shutter, wide shot, natural documentary photography",
+  "motion": "The wave curls over and smashes into the rocks, white spray bursts high into the air and falls back, foam rushes across the rocks."
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "Clear fresh mountain river rushing over rounded grey stones through a green forest valley, crystal clear water, bright daylight, wide shot, nature photography",
+  "motion": "The clear river water rushes and swirls over the stones, small white ripples flow downstream, slow camera push forward."
+ },
+ {
+  "n": 2,
+  "engine": "photo",
+  "prompt": "Extreme close-up of crystal clear river water flowing over smooth pebbles, tiny sparkling mineral grains glinting in the sunlit water, shallow depth of field, macro nature photography",
+  "motion": "The clear water flows steadily over the pebbles, light sparkles shimmer and move across the surface, tiny grains drift along."
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "Heavy rain pouring onto a dark weathered rock cliff face, raindrops splashing on the stone, water streaming down cracks, grey stormy light, close-up nature photography",
+  "motion": "Rain pours down, drops splash on the rock surface and thin streams of water run down the cracks."
+ },
+ {
+  "n": 4,
+  "engine": "cgi",
+  "prompt": "Extreme macro of a wet grey rock surface with tiny glowing mineral particles slowly lifting off and dissolving into a thin film of water flowing over it, realistic science documentary visualization, realistic materials and lighting, subtle glow, dark background, no text",
+  "motion": "Water slides slowly across the rock and tiny glowing mineral particles lift away and drift off with the flow, very slow camera push-in."
+ },
+ {
+  "n": 5,
+  "engine": "photo",
+  "prompt": "Aerial drone view of a wide brown river delta flowing into a deep blue ocean, the muddy river water spreading in plumes into the sea, sunny day, high altitude landscape photography",
+  "motion": "The river water flows outward into the sea, brown plumes slowly swirl and spread into the blue, slow drone glide forward."
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "Aerial view straight down at the sharp line where a green river meets dark blue sea water, waves rolling across the boundary, bright sunlight, landscape photography",
+  "motion": "Small waves roll across the boundary line, the two colours of water swirl and mix, slow drone drift."
+ },
+ {
+  "n": 7,
+  "engine": "photo",
+  "prompt": "Underwater view looking down into the deep dark-blue open ocean, sun rays shining down from the surface and fading into the darkness below, a few tiny particles floating, underwater photography",
+  "motion": "Sun rays shimmer and sway down through the water, tiny particles drift, slow camera sinking downward."
+ },
+ {
+  "n": 8,
+  "engine": "cgi",
+  "prompt": "Deep-sea hydrothermal vent chimney on the dark ocean floor, a tall rocky mineral chimney billowing thick black smoke-like mineral-rich water upward, lit by a submarine's lights, realistic deep-sea documentary visualization, realistic materials and lighting, no text",
+  "motion": "Thick dark mineral-rich water billows and churns upward out of the chimney top, swirling into the dark water, slow camera rise."
+ },
+ {
+  "n": 9,
+  "engine": "photo",
+  "prompt": "A colourful coral reef with a school of small orange and blue reef fish swimming over it, clear turquoise water, sun rays from above, underwater photography",
+  "motion": "The school of fish swims and turns together over the coral, sea plants sway, light ripples across the reef."
+ },
+ {
+  "n": 10,
+  "engine": "photo",
+  "prompt": "Macro close-up of white sea salt crystals forming on a wet dark rock at the edge of a tide pool, sparkling cube-shaped crystals, sea water glistening, soft sunlight, macro photography",
+  "motion": "Tiny ripples of sea water wash gently against the crystals, light sparkles shift across them, very slow camera push-in."
+ },
+ {
+  "n": 11,
+  "engine": "photo",
+  "prompt": "Vast flat white salt desert stretching to the horizon under a deep blue sky, hexagon-patterned salt crust, distant mountains, cloud shadows on the ground, wide landscape photography",
+  "motion": "Cloud shadows glide slowly across the white salt plain, slow camera pan across the horizon."
+ },
+ {
+  "n": 12,
+  "engine": "photo",
+  "prompt": "Aerial view of a winding river flowing through green land into the ocean at golden sunset, light reflecting on the water, waves at the river mouth, landscape photography",
+  "motion": "The river glints as it flows into the sea, waves roll in at the river mouth, slow drone glide forward."
+ },
+ {
+  "n": 13,
+  "engine": "photo",
+  "prompt": "Ocean waves washing up onto a sandy beach at sunset, white foam spreading over the wet sand, warm orange sky reflected in the water, low angle, nature photography",
+  "motion": "A wave rolls in and spreads white foam across the wet sand, then slides back, the sunset light glimmers on the water."
+ }
+]
