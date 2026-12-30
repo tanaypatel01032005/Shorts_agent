@@ -1,0 +1,156 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why do cats' eyes glow at night, but ours don't?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why do cats' eyes glow at night, but ours don't?",
+ "primary_keyword": "why do cats eyes glow",
+ "title": "Why Do Cats' Eyes Glow? They Make No Light #shorts",
+ "hook_text": "Why do cat eyes glow?",
+ "segments": [
+  {
+   "text": "Why do cats' eyes glow at night, but ours don't?",
+   "on_screen": "Why do cat eyes glow?",
+   "image": null,
+   "scene": "A tabby cat walking straight toward the camera down a dark wet cobblestone alley at night, its eyes glowing bright green from reflected light, low angle, faint streetlight behind, cinematic night photography",
+   "scenes": [
+    "A tabby cat walking straight toward the camera down a dark wet cobblestone alley at night, its eyes glowing bright green from reflected light, low angle, faint streetlight behind, cinematic night photography",
+    "Close-up of a black cat's face in a dark garden at night lit by a torch beam, both eyes glowing bright yellow-green, whiskers visible, shallow depth of field, night wildlife photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "They make no light. They bounce it back.",
+   "on_screen": "No light, just bounced",
+   "image": null,
+   "scene": "A bright torch beam cutting through a dark night garden, a cat crouched in the grass at the end of the beam with its two eyes reflecting the light back as glowing green dots, wide shot, night photography",
+   "scenes": [
+    "A bright torch beam cutting through a dark night garden, a cat crouched in the grass at the end of the beam with its two eyes reflecting the light back as glowing green dots, wide shot, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg"
+   ]
+  },
+  {
+   "text": "Behind the retina sits a mirror called the tapetum.",
+   "on_screen": "A mirror behind the retina",
+   "image": null,
+   "scene": "Realistic cutaway cross-section of a cat's eyeball seen from the side, showing the clear lens at the front, the thin pink retina lining the back, and a shimmering reflective blue-green mirror layer directly behind the retina, science documentary visualization, realistic tissue and lighting, dark background, no text",
+   "scenes": [
+    "Realistic cutaway cross-section of a cat's eyeball seen from the side, showing the clear lens at the front, the thin pink retina lining the back, and a shimmering reflective blue-green mirror layer directly behind the retina, science documentary visualization, realistic tissue and lighting, dark background, no text",
+    "Extreme macro of a real cat's eye, green-gold iris with a vertical slit pupil, sharp detail of the iris fibres, soft light, macro photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/3.jpg",
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "Light crosses the retina twice, a second chance to see.",
+   "on_screen": "Light passes twice",
+   "image": null,
+   "scene": "Realistic science documentary visualization of a cutaway cat eyeball, a single thin beam of glowing white light entering through the pupil, passing through the retina at the back, hitting a shiny reflective layer and bouncing straight back out through the retina, realistic tissue, subtle glowing guide line, dark background, no text",
+   "scenes": [
+    "Realistic science documentary visualization of a cutaway cat eyeball, a single thin beam of glowing white light entering through the pupil, passing through the retina at the back, hitting a shiny reflective layer and bouncing straight back out through the retina, realistic tissue, subtle glowing guide line, dark background, no text",
+    "A grey cat sitting in a dim room at night, its pupils wide open and round, faint moonlight from a window falling across its face, eyes faintly glowing, moody low-light photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg",
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "Humans don't have one, and neither do most primates.",
+   "on_screen": "Humans have none",
+   "image": null,
+   "scene": "Close-up of a young adult's face in a dark room lit by a torch from the front, plain dark eyes with no glow, natural skin texture, documentary photography",
+   "scenes": [
+    "Close-up of a young adult's face in a dark room lit by a torch from the front, plain dark eyes with no glow, natural skin texture, documentary photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "And here's what almost nobody knows.",
+   "on_screen": "Almost nobody knows",
+   "image": null,
+   "scene": "A cat sitting on top of a brick garden wall at night, silhouetted against a dark blue sky, its eyes catching a distant light and glowing, wide shot, night photography",
+   "scenes": [
+    "A cat sitting on top of a brick garden wall at night, silhouetted against a dark blue sky, its eyes catching a distant light and glowing, wide shot, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "Road reflectors patented in 1934 were named after this glow.",
+   "on_screen": "Named cat's eyes, 1934",
+   "image": null,
+   "scene": "A dark two-lane country road at night seen from a car, a long line of small glowing white road reflectors set in the centre line shining in the headlights and stretching into the distance, light rain, driver point of view, night photography",
+   "scenes": [
+    "A dark two-lane country road at night seen from a car, a long line of small glowing white road reflectors set in the centre line shining in the headlights and stretching into the distance, light rain, driver point of view, night photography",
+    "Close-up of a single road stud reflector set in wet black asphalt at night, its two reflective lenses glowing bright white in car headlights, rain drops splashing around it, low angle, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg",
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "The glow is light their eyes missed, bouncing back out.",
+   "on_screen": "Leftover light escapes",
+   "image": null,
+   "scene": "A cat at the edge of a dark country road at night caught in car headlights, both eyes glowing bright green, grass around it, low angle, night photography",
+   "scenes": [
+    "A cat at the edge of a dark country road at night caught in car headlights, both eyes glowing bright green, grass around it, low angle, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg"
+   ]
+  },
+  {
+   "text": "That's why cats' eyes shine at night, and ours stay dark.",
+   "on_screen": "Cats shine, we don't",
+   "image": null,
+   "scene": "A tabby cat walking away down a dark alley at night, turning its head to look back over its shoulder at the camera with both eyes glowing green, wet ground reflecting streetlight, cinematic night photography",
+   "scenes": [
+    "A tabby cat walking away down a dark alley at night, turning its head to look back over its shoulder at the camera with both eyes glowing green, wet ground reflecting streetlight, cinematic night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/12.jpg"
+   ]
+  }
+ ],
+ "description": "What makes a cat's eyes light up in the dark like tiny lamps?\n\nExtra fact: many animals share this reflective layer, including most dogs, which is why their eyes shine in photos too. Squirrels and pigs lack it.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://www.popsci.com/environment/why-cat-eyes-glow/\nhttps://www.npr.org/2008/10/31/96414364/why-do-animals-eyes-glow-in-the-dark\nhttps://www.cats.org.uk/cats-blog/why-do-cats-eyes-glow-in-dark\nhttps://en.wikipedia.org/wiki/Cat%27s_eye_(road)\n\n#science #cats #animals #shorts",
+ "ig_caption": "Your cat's eyes aren't making light 🐱\n\nMost dogs have the same hidden mirror layer. Squirrels and pigs do not.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#science #cats #catsofinstagram #animals #biology #didyouknow #funfacts #tinylightbulb",
+ "tags": [
+  "why do cats eyes glow",
+  "cat eyes",
+  "tapetum lucidum",
+  "eyeshine",
+  "cat night vision",
+  "animal science",
+  "science shorts"
+ ],
+ "script": "Why do cats' eyes glow at night, but ours don't? They make no light. They bounce it back. Behind the retina sits a mirror called the tapetum. Light crosses the retina twice, a second chance to see. Humans don't have one, and neither do most primates. And here's what almost nobody knows. Road reflectors patented in 1934 were named after this glow. The glow is light their eyes missed, bouncing back out. That's why cats' eyes shine at night, and ours stay dark.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (Popular Science, NPR, Cats Protection, Wikipedia)."
+ }
+}

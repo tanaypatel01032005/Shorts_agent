@@ -1,0 +1,31 @@
+{
+ "answer": "Behind a cat's retina is a mirror-like layer, the tapetum lucidum. Light that passes through the retina without being absorbed hits it and is reflected back through the retina, a second chance to be detected. The glow is this reflected light. Humans and most primates lack it. Road 'cat's eyes' reflectors were patented in 1934 and named after cat eyeshine.",
+ "explanation_steps": [
+  "Why do cats' eyes glow at night, but ours don't?",
+  "They make no light. They bounce it back.",
+  "Behind the retina sits a mirror called the tapetum.",
+  "Light crosses the retina twice, a second chance to see.",
+  "Humans don't have one, and neither do most primates.",
+  "And here's what almost nobody knows.",
+  "Road reflectors patented in 1934 were named after this glow.",
+  "The glow is light their eyes missed, bouncing back out.",
+  "That's why cats' eyes shine at night, and ours stay dark."
+ ],
+ "facts": [
+  "Tapetum lucidum sits behind the retina (PopSci; Cats Protection).",
+  "It reflects light back through the retina, a second chance to capture it (PopSci; NPR; Cats Protection).",
+  "The glow is reflected light (PopSci; Cats Protection).",
+  "Humans don't have it, nor most primates (PopSci; NPR).",
+  "Road cat's eyes patented 1934, named after cat eyeshine (Wikipedia; PopSci).",
+  "Most dogs have it; squirrels and pigs do not (PopSci)."
+ ],
+ "best_hook_fact": "They make no light. They bounce it back.",
+ "angle": "A living mirror behind the retina.",
+ "sources": [
+  "https://www.popsci.com/environment/why-cat-eyes-glow/",
+  "https://www.npr.org/2008/10/31/96414364/why-do-animals-eyes-glow-in-the-dark",
+  "https://www.cats.org.uk/cats-blog/why-do-cats-eyes-glow-in-dark",
+  "https://en.wikipedia.org/wiki/Cat%27s_eye_(road)"
+ ],
+ "images": []
+}
