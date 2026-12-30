@@ -21,7 +21,7 @@
   "n": 3,
   "engine": "nano",
   "prompt": "Realistic cutaway cross-section of a cat's eyeball seen from the side, showing the clear lens at the front, the thin pink retina lining the back, and a shimmering reflective blue-green mirror layer directly behind the retina, science documentary visualization, realistic tissue and lighting, dark background, no text",
-  "motion": "The camera slowly orbits around the cutaway eyeball while the reflective layer at the back softly shimmers."
+  "motion": "Static camera, the eyeball model stays exactly the same shape and size; only the blue-green reflective layer at the back softly shimmers and glints, as if light moves across it."
  },
  {
   "n": 4,
@@ -33,7 +33,7 @@
   "n": 5,
   "engine": "nano",
   "prompt": "Realistic science documentary visualization of a cutaway cat eyeball, a single thin beam of glowing white light entering through the pupil, passing through the retina at the back, hitting a shiny reflective layer and bouncing straight back out through the retina, realistic tissue, subtle glowing guide line, dark background, no text",
-  "motion": "The beam of light travels into the eye, reaches the back, bounces off the shiny layer and travels back out the way it came."
+  "motion": "Static camera, the eyeball model stays exactly the same shape and size; only the thin white light beam pulses brighter as it travels in, and the glowing spot at the back flickers."
  },
  {
   "n": 6,
