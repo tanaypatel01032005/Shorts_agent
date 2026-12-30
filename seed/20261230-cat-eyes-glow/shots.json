@@ -19,7 +19,7 @@
  },
  {
   "n": 3,
-  "engine": "cgi",
+  "engine": "nano",
   "prompt": "Realistic cutaway cross-section of a cat's eyeball seen from the side, showing the clear lens at the front, the thin pink retina lining the back, and a shimmering reflective blue-green mirror layer directly behind the retina, science documentary visualization, realistic tissue and lighting, dark background, no text",
   "motion": "The camera slowly orbits around the cutaway eyeball while the reflective layer at the back softly shimmers."
  },
@@ -31,7 +31,7 @@
  },
  {
   "n": 5,
-  "engine": "cgi",
+  "engine": "nano",
   "prompt": "Realistic science documentary visualization of a cutaway cat eyeball, a single thin beam of glowing white light entering through the pupil, passing through the retina at the back, hitting a shiny reflective layer and bouncing straight back out through the retina, realistic tissue, subtle glowing guide line, dark background, no text",
   "motion": "The beam of light travels into the eye, reaches the back, bounces off the shiny layer and travels back out the way it came."
  },
@@ -44,7 +44,7 @@
  {
   "n": 7,
   "engine": "photo",
-  "prompt": "Close-up of a young adult's face in a dark room lit by a torch from the front, plain dark eyes with no glow, natural skin texture, documentary photography",
+  "prompt": "Close-up of a young adult's face in a dark room, lit only by a white torch beam shining from off-camera to the side, plain dark brown eyes with no glow and no reflection, natural skin texture, no objects in frame, documentary photography",
   "motion": "The person blinks and glances to the side, the torch light flickers slightly across the face."
  },
  {
@@ -62,7 +62,7 @@
  {
   "n": 10,
   "engine": "photo",
-  "prompt": "Close-up of a single road stud reflector set in wet black asphalt at night, its two reflective lenses glowing bright white in car headlights, rain drops splashing around it, low angle, night photography",
+  "prompt": "Low-angle close-up of a wet black asphalt road at night with a line of small square white reflective road studs along the centre line, each stud glowing bright white in car headlights, rain puddles, road disappearing into darkness, night photography",
   "motion": "Rain drops splash on the asphalt around the reflector while headlights sweep past and make it flash brighter."
  },
  {
