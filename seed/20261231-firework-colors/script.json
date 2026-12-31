@@ -1,0 +1,167 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why do fireworks burn blue and green, when fire is orange?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why do fireworks burn blue and green, when fire is orange?",
+ "primary_keyword": "why are fireworks different colors",
+ "title": "Why Are Fireworks Different Colors? Burning Metal #shorts",
+ "hook_text": "Why are fireworks colorful?",
+ "segments": [
+  {
+   "text": "Why do fireworks burn blue and green, when fire is orange?",
+   "on_screen": "Why so many colors?",
+   "image": null,
+   "scene": "A huge night sky full of exploding fireworks in vivid red, green and blue bursts over a dark city waterfront, sparks raining down and reflecting in the water, long-lens night photography",
+   "scenes": [
+    "A huge night sky full of exploding fireworks in vivid red, green and blue bursts over a dark city waterfront, sparks raining down and reflecting in the water, long-lens night photography",
+    "Close-up of an ordinary orange campfire burning on logs at night, bright orange and yellow flames, glowing embers, dark background, documentary photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "There's no dye. Each color is a different metal.",
+   "on_screen": "No dye, just metal",
+   "image": null,
+   "scene": "Three small glass dishes on a dark laboratory bench, each holding a different fine mineral powder, one pale white, one light grey, one blue-green, soft side light, macro product photography, no labels",
+   "scenes": [
+    "Three small glass dishes on a dark laboratory bench, each holding a different fine mineral powder, one pale white, one light grey, one blue-green, soft side light, macro product photography, no labels"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg"
+   ]
+  },
+  {
+   "text": "Strontium burns red, barium green, copper blue.",
+   "on_screen": "Red, green, blue metals",
+   "image": null,
+   "scene": "A single giant deep red firework burst filling the night sky, perfect sphere of glowing red trails, dark sky, long-exposure night photography",
+   "scenes": [
+    "A single giant deep red firework burst filling the night sky, perfect sphere of glowing red trails, dark sky, long-exposure night photography",
+    "Bright green and blue firework bursts side by side in a black night sky, glowing trails, crisp night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/3.jpg",
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "Heat kicks their electrons up. Falling back, they shine one color.",
+   "on_screen": "Electrons release light",
+   "image": null,
+   "scene": "Realistic science documentary visualization of a single atom, a glowing nucleus with luminous electron orbit rings around it, one electron jumping to an outer ring and releasing a small burst of red light, dark background, subtle glowing guide lines, no text",
+   "scenes": [
+    "Realistic science documentary visualization of a single atom, a glowing nucleus with luminous electron orbit rings around it, one electron jumping to an outer ring and releasing a small burst of red light, dark background, subtle glowing guide lines, no text",
+    "Laboratory flame test: a thin metal wire loop held in the tip of a gas burner flame that burns a vivid blue-green colour, dark background, close-up science photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg",
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "But blue is the hardest.",
+   "on_screen": "Blue is the hardest",
+   "image": null,
+   "scene": "A single soft blue firework burst against a deep dark-blue night sky, the blue sparks faint and hard to see against the sky, night photography",
+   "scenes": [
+    "A single soft blue firework burst against a deep dark-blue night sky, the blue sparks faint and hard to see against the sky, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "Too hot, and copper's blue fades to white.",
+   "on_screen": "Too hot turns white",
+   "image": null,
+   "scene": "A bright firework burst whose sparks change from blue at the edges to glaring white in the centre, overexposed white core, black night sky, night photography",
+   "scenes": [
+    "A bright firework burst whose sparks change from blue at the edges to glaring white in the centre, overexposed white core, black night sky, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "China's first fireworks, around 800 AD, glowed only yellow.",
+   "on_screen": "800 AD: only yellow",
+   "image": null,
+   "scene": "Historical recreation in ancient China at night: a lit bamboo tube on the ground in a stone courtyard shooting a fountain of golden-yellow sparks upward, people in traditional Tang dynasty robes watching from a distance, wide shot, lantern light, cinematic period photography",
+   "scenes": [
+    "Historical recreation in ancient China at night: a lit bamboo tube on the ground in a stone courtyard shooting a fountain of golden-yellow sparks upward, people in traditional Tang dynasty robes watching from a distance, wide shot, lantern light, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg"
+   ]
+  },
+  {
+   "text": "Colors came in the 1830s, with a hotter Italian recipe.",
+   "on_screen": "1830s: a hotter mix",
+   "image": null,
+   "scene": "Historical recreation of an 1830s fireworks workshop: a craftsman in a linen shirt and waistcoat grinding powder with a stone mortar and pestle at a wooden table, paper firework tubes and jars around him, candlelight, seen from the side, cinematic period photography",
+   "scenes": [
+    "Historical recreation of an 1830s fireworks workshop: a craftsman in a linen shirt and waistcoat grinding powder with a stone mortar and pestle at a wooden table, paper firework tubes and jars around him, candlelight, seen from the side, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "So each color is one metal, glowing.",
+   "on_screen": "One metal, one color",
+   "image": null,
+   "scene": "Close-up of falling firework sparks in many colors, red, green, blue and gold trails crisscrossing against a black sky, shallow depth of field, night photography",
+   "scenes": [
+    "Close-up of falling firework sparks in many colors, red, green, blue and gold trails crisscrossing against a black sky, shallow depth of field, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg"
+   ]
+  },
+  {
+   "text": "That's why fireworks shine in colors plain fire never could.",
+   "on_screen": "Colors fire never makes",
+   "image": null,
+   "scene": "Silhouettes of a crowd of people seen from behind on a hill, watching a huge multicolored fireworks finale over a city at night, bursts of red, green and blue lighting the sky, wide shot, night photography",
+   "scenes": [
+    "Silhouettes of a crowd of people seen from behind on a hill, watching a huge multicolored fireworks finale over a city at night, bursts of red, green and blue lighting the sky, wide shot, night photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/12.jpg"
+   ]
+  }
+ ],
+ "description": "How does a firework turn the night sky ruby red or emerald green?\n\nExtra fact: the gold sparks are not gold at all. They are glowing iron filings and bits of charcoal.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://www.usgs.gov/faqs/what-minerals-produce-colors-fireworks\nhttps://theconversation.com/red-white-but-rarely-blue-the-science-of-fireworks-colors-explained-119284\nhttps://www.pbs.org/wgbh/nova/article/fireworks-chemistry-colors\n\n#science #fireworks #chemistry #shorts",
+ "ig_caption": "Fireworks aren't dyed. They're burning metals 🎆\n\nThose gold sparks? Hot iron filings and charcoal, no gold involved.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#science #fireworks #newyearseve #chemistry #didyouknow #funfacts #tinylightbulb",
+ "tags": [
+  "why are fireworks different colors",
+  "firework colors",
+  "fireworks chemistry",
+  "flame test",
+  "new years eve fireworks",
+  "chemistry shorts",
+  "science shorts"
+ ],
+ "script": "Why do fireworks burn blue and green, when fire is orange? There's no dye. Each color is a different metal. Strontium burns red, barium green, copper blue. Heat kicks their electrons up. Falling back, they shine one color. But blue is the hardest. Too hot, and copper's blue fades to white. China's first fireworks, around 800 AD, glowed only yellow. Colors came in the 1830s, with a hotter Italian recipe. So each color is one metal, glowing. That's why fireworks shine in colors plain fire never could.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (USGS, The Conversation, PBS NOVA)."
+ }
+}

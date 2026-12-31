@@ -1,0 +1,80 @@
+[
+ {
+  "n": 0,
+  "engine": "photo",
+  "prompt": "A huge night sky full of exploding fireworks in vivid red, green and blue bursts over a dark city waterfront, sparks raining down and reflecting in the water, long-lens night photography",
+  "motion": "Firework shells burst open one after another, glowing sparks spread outward and rain slowly down, reflections shimmer on the water."
+ },
+ {
+  "n": 1,
+  "engine": "photo",
+  "prompt": "Close-up of an ordinary orange campfire burning on logs at night, bright orange and yellow flames, glowing embers, dark background, documentary photography",
+  "motion": "The orange flames flicker and dance upward, embers glow and small sparks drift into the dark."
+ },
+ {
+  "n": 2,
+  "engine": "photo",
+  "prompt": "Three small glass dishes on a dark laboratory bench, each holding a different fine mineral powder, one pale white, one light grey, one blue-green, soft side light, macro product photography, no labels",
+  "motion": "Slow camera slide past the three dishes, a fine powder is poured from a spatula into the middle dish, dust glinting in the light."
+ },
+ {
+  "n": 3,
+  "engine": "photo",
+  "prompt": "A single giant deep red firework burst filling the night sky, perfect sphere of glowing red trails, dark sky, long-exposure night photography",
+  "motion": "The red firework bursts open from the centre, its glowing trails stretch outward and begin to fall."
+ },
+ {
+  "n": 4,
+  "engine": "photo",
+  "prompt": "Bright green and blue firework bursts side by side in a black night sky, glowing trails, crisp night photography",
+  "motion": "The green and blue bursts expand outward, sparks twinkle and drift downward."
+ },
+ {
+  "n": 5,
+  "engine": "cgi",
+  "prompt": "Realistic science documentary visualization of a single atom, a glowing nucleus with luminous electron orbit rings around it, one electron jumping to an outer ring and releasing a small burst of red light, dark background, subtle glowing guide lines, no text",
+  "motion": "Locked-off camera, the electrons glide around their glowing rings and a small flash of red light pulses outward from the atom."
+ },
+ {
+  "n": 6,
+  "engine": "photo",
+  "prompt": "Laboratory flame test: a thin metal wire loop held in the tip of a gas burner flame that burns a vivid blue-green colour, dark background, close-up science photography",
+  "motion": "The blue-green flame flickers and wavers around the wire loop, small wisps of colour rise from it."
+ },
+ {
+  "n": 7,
+  "engine": "photo",
+  "prompt": "A single soft blue firework burst against a deep dark-blue night sky, the blue sparks faint and hard to see against the sky, night photography",
+  "motion": "The blue firework blooms open slowly, its faint sparks fade as they fall."
+ },
+ {
+  "n": 8,
+  "engine": "photo",
+  "prompt": "A bright firework burst whose sparks change from blue at the edges to glaring white in the centre, overexposed white core, black night sky, night photography",
+  "motion": "The burst flares from blue to bright white, the white sparks streak outward and fizzle."
+ },
+ {
+  "n": 9,
+  "engine": "photo",
+  "prompt": "Historical recreation in ancient China at night: a lit bamboo tube on the ground in a stone courtyard shooting a fountain of golden-yellow sparks upward, people in traditional Tang dynasty robes watching from a distance, wide shot, lantern light, cinematic period photography",
+  "motion": "The bamboo tube sprays a fountain of golden sparks upward, sparks fall and scatter on the stones, lanterns sway gently."
+ },
+ {
+  "n": 10,
+  "engine": "photo",
+  "prompt": "Historical recreation of an 1830s fireworks workshop: a craftsman in a linen shirt and waistcoat grinding powder with a stone mortar and pestle at a wooden table, paper firework tubes and jars around him, candlelight, seen from the side, cinematic period photography",
+  "motion": "The craftsman grinds the powder in slow circles with the pestle, candle flames flicker and dust drifts in the light."
+ },
+ {
+  "n": 11,
+  "engine": "photo",
+  "prompt": "Close-up of falling firework sparks in many colors, red, green, blue and gold trails crisscrossing against a black sky, shallow depth of field, night photography",
+  "motion": "Colorful sparks fall slowly through the frame, twinkling and leaving short glowing trails."
+ },
+ {
+  "n": 12,
+  "engine": "photo",
+  "prompt": "Silhouettes of a crowd of people seen from behind on a hill, watching a huge multicolored fireworks finale over a city at night, bursts of red, green and blue lighting the sky, wide shot, night photography",
+  "motion": "A grand finale of fireworks bursts across the sky, the crowd's silhouettes stay still while colored light flashes over them."
+ }
+]

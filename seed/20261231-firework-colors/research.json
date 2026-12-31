@@ -1,0 +1,32 @@
+{
+ "answer": "Firework colours come from metal compounds packed in 'stars'. The burning powder heats them, exciting the metal's electrons; as they fall back they release light of a specific wavelength. Strontium gives red, barium green, copper blue, sodium yellow. Blue is hardest: copper's colour washes out to white if it overheats and blue barely shows against the night sky. The first fireworks (China, around 800 CE) glowed yellow from sulfur; in the 1830s Italian makers switched to potassium chlorate, which burns hotter (1,700 to 2,000 C), allowing metal salts to give colour.",
+ "explanation_steps": [
+  "Why do fireworks burn blue and green, when fire is orange?",
+  "There's no dye. Each color is a different metal.",
+  "Strontium burns red, barium green, copper blue.",
+  "Heat kicks their electrons up. Falling back, they shine one color.",
+  "But blue is the hardest.",
+  "Too hot, and copper's blue fades to white.",
+  "China's first fireworks, around 800 AD, glowed only yellow.",
+  "Colors came in the 1830s, with a hotter Italian recipe.",
+  "So each color is one metal, glowing.",
+  "That's why fireworks shine in colors plain fire never could."
+ ],
+ "facts": [
+  "Strontium red, barium green, copper blue, sodium yellow (USGS; The Conversation; PBS NOVA).",
+  "Heat excites electrons; falling back they emit light of a specific wavelength/colour (The Conversation; PBS NOVA).",
+  "Blue is the hardest colour (The Conversation); overheating copper washes blue to white (PBS NOVA).",
+  "Fireworks invented in China around 800 AD (PBS NOVA; The Conversation).",
+  "Original potassium nitrate fireworks glowed yellow from sulfur (PBS NOVA).",
+  "Italians added colour (The Conversation); 1830s potassium chlorate raised combustion temperature 1,700 to 2,000 C (PBS NOVA).",
+  "Gold sparks are iron filings and charcoal (USGS) - description only."
+ ],
+ "best_hook_fact": "There's no dye. Each color is a different metal.",
+ "angle": "Fireworks are burning metals.",
+ "sources": [
+  "https://www.usgs.gov/faqs/what-minerals-produce-colors-fireworks",
+  "https://theconversation.com/red-white-but-rarely-blue-the-science-of-fireworks-colors-explained-119284",
+  "https://www.pbs.org/wgbh/nova/article/fireworks-chemistry-colors"
+ ],
+ "images": []
+}
