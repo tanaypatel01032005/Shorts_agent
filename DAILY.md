@@ -17,6 +17,8 @@ pictures a day (103 each). All other pictures are drawn free with Z-Image-Turbo 
 One "Why does [everyday thing] [do odd thing]?" question people have seen but never questioned, that
 pictures can show (objects, food, sport, travel, the body, nature, history of everyday things).
 Never a topic already in `data/published.txt` or `seed/`. Rotate across those areas.
+If `data/next_topic.txt` exists, Tanay chose today's topic: use the first line of that file as today's topic instead
+of picking one, then delete the line (delete the file when it is empty) in the seed commit.
 Research it with WebSearch: at least two reliable sources that agree. No health or safety advice
 beyond well-established facts; no real people, brands, logos or copyrighted characters.
 
