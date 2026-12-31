@@ -32,13 +32,13 @@
  {
   "n": 5,
   "engine": "cgi",
-  "prompt": "Realistic science documentary visualization of a single atom, a glowing nucleus with luminous electron orbit rings around it, one electron jumping to an outer ring and releasing a small burst of red light, dark background, subtle glowing guide lines, no text",
+  "prompt": "Realistic science documentary visualization of one atom in black space: a small smooth bright nucleus at the centre, three thin glowing circular electron orbit rings around it, tiny bright points of light for electrons on the rings, one electron leaping from an inner ring to an outer ring with a soft streak of light, clean and minimal, black background, no text, no numbers",
   "motion": "Locked-off camera, the electrons glide around their glowing rings and a small flash of red light pulses outward from the atom."
  },
  {
   "n": 6,
   "engine": "photo",
-  "prompt": "Laboratory flame test: a thin metal wire loop held in the tip of a gas burner flame that burns a vivid blue-green colour, dark background, close-up science photography",
+  "prompt": "Extreme close-up of a tall vivid blue-green gas flame in a dark laboratory, a thin copper wire held into the flame from the side, the flame is the only thing in frame, no equipment visible, black background, science photography, no text",
   "motion": "The blue-green flame flickers and wavers around the wire loop, small wisps of colour rise from it."
  },
  {
