@@ -38,7 +38,7 @@
  {
   "n": 6,
   "engine": "photo",
-  "prompt": "Historical recreation, close-up from the side: a maid facing a lady fastens small pearl buttons down the front of the lady's cream silk bodice with her right hand, warm candlelight, shallow depth of field, cinematic period photography",
+  "prompt": "Historical recreation, close-up: the hands of an 18th-century maid in a grey linen sleeve fastening small pearl buttons down the front of a lady's cream silk bodice, warm candlelight, shallow depth of field, only the bodice and the two hands in frame, cinematic period photography, no modern objects",
   "motion": "The maid's fingers fasten one button after another down the bodice, candlelight flickers."
  },
  {
@@ -56,13 +56,13 @@
  {
   "n": 9,
   "engine": "photo",
-  "prompt": "Historical recreation of a 17th-century gentleman in a buttoned coat drawing a sword across his body from his left hip with his right hand, courtyard, dramatic light, cinematic period photography",
+  "prompt": "Historical recreation of a 17th-century gentleman in a long buttoned blue wool coat pulling a single sword out of the scabbard on his left hip with his right hand, the blade half drawn, courtyard, dramatic light, medium shot, cinematic period photography, only one sword",
   "motion": "He draws the sword smoothly from the scabbard across his body, his coat flaps with the movement."
  },
  {
   "n": 10,
   "engine": "photo",
-  "prompt": "Flat lay of a period women's silk bodice with pearl buttons next to a period men's wool coat with brass buttons on an old wooden table, overhead shot, soft light, museum photography, no text",
+  "prompt": "Overhead flat lay on an old wooden table: an antique cream silk women's bodice with a row of pearl buttons lying next to an antique dark wool men's coat with brass buttons, nothing else on the table, soft light, museum photography, no text, no modern objects",
   "motion": "Slow overhead camera drift across the two garments, soft light shifts over the buttons."
  },
  {
@@ -74,7 +74,7 @@
  {
   "n": 12,
   "engine": "photo",
-  "prompt": "A man and a woman seen from the side standing in front of a bedroom mirror in the morning, each buttoning their own shirt, soft daylight, lifestyle photography",
+  "prompt": "Close-up of a woman in a white blouse and a man in a light blue shirt standing side by side, both fastening the buttons of their own shirts, seen from the front at chest height, faces cropped out, soft morning daylight in a bedroom, lifestyle photography",
   "motion": "Both button their shirts as morning light shifts across the room, slow camera push in."
  }
 ]
