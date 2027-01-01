@@ -51,13 +51,13 @@
   "n": 8,
   "engine": "photo",
   "prompt": "Historical recreation of a 17th-century gentleman in a long buttoned coat fastening a sword belt with the sword hanging on his left hip, standing in a stone hallway, window light, full body, cinematic period photography",
-  "motion": "The gentleman tightens his sword belt and the scabbard swings slightly at his left hip."
+  "motion": "The gentleman stands still and rests his right hand on the sword hilt at his left hip, his coat sways slightly, slow camera push in."
  },
  {
   "n": 9,
   "engine": "photo",
   "prompt": "Historical recreation of a 17th-century gentleman in a long buttoned blue wool coat pulling a single sword out of the scabbard on his left hip with his right hand, the blade half drawn, courtyard, dramatic light, medium shot, cinematic period photography, only one sword",
-  "motion": "He draws the sword smoothly from the scabbard across his body, his coat flaps with the movement."
+  "motion": "The gentleman slowly slides the same single sword a little further out of its scabbard, the blade stays straight and rigid, locked-off camera."
  },
  {
   "n": 10,
