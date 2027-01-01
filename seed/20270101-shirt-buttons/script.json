@@ -1,0 +1,167 @@
+{
+ "hook_candidates": [
+  {
+   "hook": "Why do women's shirts button left, when men's button right?",
+   "mechanism": "question"
+  }
+ ],
+ "chosen_hook": "Why do women's shirts button left, when men's button right?",
+ "primary_keyword": "why do women's shirts button on the left",
+ "title": "Why Do Women's Shirts Button on the Left? Blame Maids #shorts",
+ "hook_text": "Why opposite button sides?",
+ "segments": [
+  {
+   "text": "Why do women's shirts button left, when men's button right?",
+   "on_screen": "Why opposite sides?",
+   "image": null,
+   "scene": "Two crisp button-up shirts hanging side by side on a wooden clothes rail in a bright minimal boutique, one pale blue men's shirt and one white women's blouse, the button plackets clearly visible, soft window light, fashion photography",
+   "scenes": [
+    "Two crisp button-up shirts hanging side by side on a wooden clothes rail in a bright minimal boutique, one pale blue men's shirt and one white women's blouse, the button plackets clearly visible, soft window light, fashion photography",
+    "Close-up of a person's hands fastening a small white button on a light blue cotton shirt front, natural daylight, shallow depth of field, lifestyle photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/0.jpg",
+    "shots/1.jpg"
+   ]
+  },
+  {
+   "text": "Nobody knows for sure. The best clue: maids.",
+   "on_screen": "The clue: maids",
+   "image": null,
+   "scene": "Historical recreation of a young lady's maid in an 18th-century grey linen dress and white apron and cap standing in a candlelit bedroom of a grand house, holding a folded silk garment, cinematic period photography",
+   "scenes": [
+    "Historical recreation of a young lady's maid in an 18th-century grey linen dress and white apron and cap standing in a candlelit bedroom of a grand house, holding a folded silk garment, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/2.jpg"
+   ]
+  },
+  {
+   "text": "In the 1200s, buttons were a luxury: gold, silver, ivory.",
+   "on_screen": "1200s: a luxury",
+   "image": null,
+   "scene": "Macro photograph of antique ornate buttons made of gold, silver and carved ivory scattered on dark red velvet, warm side light, museum product photography, no text",
+   "scenes": [
+    "Macro photograph of antique ornate buttons made of gold, silver and carved ivory scattered on dark red velvet, warm side light, museum product photography, no text",
+    "Historical recreation of a medieval tailor in a wool tunic sewing a gold button onto a rich blue garment at a wooden workbench, window light, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/3.jpg",
+    "shots/4.jpg"
+   ]
+  },
+  {
+   "text": "Rich women didn't dress themselves. Their maids did.",
+   "on_screen": "Maids dressed them",
+   "image": null,
+   "scene": "Historical recreation in an elegant 18th-century dressing room: a wealthy woman in an elaborate silk gown stands before a tall mirror while a maid behind her adjusts the gown, soft daylight, cinematic period photography",
+   "scenes": [
+    "Historical recreation in an elegant 18th-century dressing room: a wealthy woman in an elaborate silk gown stands before a tall mirror while a maid behind her adjusts the gown, soft daylight, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/5.jpg"
+   ]
+  },
+  {
+   "text": "A right-handed maid facing her finds left buttons easier.",
+   "on_screen": "Easier for the maid",
+   "image": null,
+   "scene": "Historical recreation, close-up from the side: a maid facing a lady fastens small pearl buttons down the front of the lady's cream silk bodice with her right hand, warm candlelight, shallow depth of field, cinematic period photography",
+   "scenes": [
+    "Historical recreation, close-up from the side: a maid facing a lady fastens small pearl buttons down the front of the lady's cream silk bodice with her right hand, warm candlelight, shallow depth of field, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/6.jpg"
+   ]
+  },
+  {
+   "text": "But that's only half of it.",
+   "on_screen": "Only half of it",
+   "image": null,
+   "scene": "Close-up of the button placket of a crisp white men's dress shirt on a tailor's mannequin, fabric texture visible, dramatic side light, dark background, fashion photography",
+   "scenes": [
+    "Close-up of the button placket of a crisp white men's dress shirt on a tailor's mannequin, fabric texture visible, dramatic side light, dark background, fashion photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/7.jpg"
+   ]
+  },
+  {
+   "text": "Men dressed themselves, with a sword on the left.",
+   "on_screen": "Sword on the left",
+   "image": null,
+   "scene": "Historical recreation of a 17th-century gentleman in a long buttoned coat fastening a sword belt with the sword hanging on his left hip, standing in a stone hallway, window light, full body, cinematic period photography",
+   "scenes": [
+    "Historical recreation of a 17th-century gentleman in a long buttoned coat fastening a sword belt with the sword hanging on his left hip, standing in a stone hallway, window light, full body, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/8.jpg"
+   ]
+  },
+  {
+   "text": "Right-side buttons kept the blade from snagging.",
+   "on_screen": "No snagged blade",
+   "image": null,
+   "scene": "Historical recreation of a 17th-century gentleman in a buttoned coat drawing a sword across his body from his left hip with his right hand, courtyard, dramatic light, cinematic period photography",
+   "scenes": [
+    "Historical recreation of a 17th-century gentleman in a buttoned coat drawing a sword across his body from his left hip with his right hand, courtyard, dramatic light, cinematic period photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/9.jpg"
+   ]
+  },
+  {
+   "text": "So women's buttons suited a maid; men's suited a sword.",
+   "on_screen": "Maid or sword",
+   "image": null,
+   "scene": "Flat lay of a period women's silk bodice with pearl buttons next to a period men's wool coat with brass buttons on an old wooden table, overhead shot, soft light, museum photography, no text",
+   "scenes": [
+    "Flat lay of a period women's silk bodice with pearl buttons next to a period men's wool coat with brass buttons on an old wooden table, overhead shot, soft light, museum photography, no text"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/10.jpg"
+   ]
+  },
+  {
+   "text": "Factories never changed it. That's why shirts still button opposite ways.",
+   "on_screen": "Still opposite today",
+   "image": null,
+   "scene": "Wide shot of a modern garment factory floor, rows of sewing machines with workers stitching shirts, bright overhead lights, documentary photography",
+   "scenes": [
+    "Wide shot of a modern garment factory floor, rows of sewing machines with workers stitching shirts, bright overhead lights, documentary photography",
+    "A man and a woman seen from the side standing in front of a bedroom mirror in the morning, each buttoning their own shirt, soft daylight, lifestyle photography"
+   ],
+   "search_terms": [],
+   "shot_images": [
+    "shots/11.jpg",
+    "shots/12.jpg"
+   ]
+  }
+ ],
+ "description": "Ever noticed a blouse fastens the opposite way to a men's shirt?\n\nExtra detail: one popular story says Napoleon ordered it so women would stop mocking his hand-in-waistcoat pose. Historians call that a myth, since the custom is older than he was.\n\nWhat everyday \"why\" should we explain next? Tell us in the comments.\n\nSources:\nhttps://www.smithsonianmag.com/smart-news/mens-shirts-button-on-the-right-why-do-womens-button-on-the-left-180957361/\nhttps://www.iflscience.com/the-reasons-why-men-and-womens-shirts-have-buttons-on-different-sides-73422\nhttps://historyfacts.com/?p=17412\nhttps://www.mentalfloss.com/culture/fashion-beauty/why-are-shirt-buttons-different-sides-men-and-women\n\n#history #fashion #didyouknow #shorts",
+ "ig_caption": "Your shirt buttons are a leftover from the 1200s 👔\n\nMyth check: Napoleon did not order women's buttons flipped. The habit is centuries older than him.\n\nFollow @thetinylightbulbyt for a new why every day 💡\n\n#history #fashion #didyouknow #funfacts #shirts #historyfacts #tinylightbulb",
+ "tags": [
+  "why do womens shirts button on the left",
+  "shirt buttons opposite sides",
+  "mens vs womens buttons",
+  "button history",
+  "fashion history",
+  "history shorts",
+  "did you know"
+ ],
+ "script": "Why do women's shirts button left, when men's button right? Nobody knows for sure. The best clue: maids. In the 1200s, buttons were a luxury: gold, silver, ivory. Rich women didn't dress themselves. Their maids did. A right-handed maid facing her finds left buttons easier. But that's only half of it. Men dressed themselves, with a sword on the left. Right-side buttons kept the blade from snagging. So women's buttons suited a maid; men's suited a sword. Factories never changed it. That's why shirts still button opposite ways.",
+ "image_credits": [],
+ "editor_review": {
+  "score": 9,
+  "note": "Written and fact-checked by Claude (Smithsonian, IFLScience, HistoryFacts, Mental Floss)."
+ }
+}
